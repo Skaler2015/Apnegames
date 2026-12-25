@@ -22,6 +22,7 @@ if ($what === 'play') { /* anonymous counter behind "Popular" and the admin dash
     }
     json_out(['ok' => true]);
 }
+if ($what === 'ludo') { require APP . '/lib/ludo.php'; ludo_api($in); } /* rooms work without an account: the key given to each seat is the proof */
 $u = user(); if (!$u) json_out(['ok' => false, 'error' => 'Please log in', 'code' => 'login'], 401);
 csrf_check(); $uid = (int)$u['id']; session_write_close();
 if (!allow("api:$uid", 1200, 3600)) json_out(['ok' => false, 'error' => 'Too many requests'], 429);

@@ -9,7 +9,7 @@ $faq = [
     ['Do I need an account to play?', 'No. Open any game and start. Your saved games, scores and streak are kept in this browser. A free account keeps the same progress on every device you log in on.'],
     ['Are the games really free?', 'Yes, all of them. There is nothing to buy, and there is no betting, entry fee or prize money.'],
     ['Can I play without the internet?', 'Yes, once a game has been opened on your device. Open it while you are online the first time, and it will also start when you are offline.'],
-    ['Can I play with friends?', 'Yes, on one shared phone, tablet or computer. Ludo and Snakes & Ladders take 2 to 4 people. Carrom, Checkers and Four in a Row take 2. There is no online play against other people yet.'],
+    ['Can I play with friends?', 'Yes, on one shared phone, tablet or computer. Ludo and Snakes & Ladders take 2 to 4 people. Carrom, Checkers and Four in a Row take 2. ' . (setting('ludo_online') === '1' ? 'In Ludo you can also open a private room and play with friends on their own phones.' : 'There is no online play against other people yet.')],
     ['When does the daily puzzle change?', 'Three new ones arrive at midnight, India time: a Sudoku, a Nonogram and a Solitaire deal that can always be won. Every player gets the same puzzles, and solving at least one on days in a row builds your streak.'],
 ];
 ob_start(); ?>

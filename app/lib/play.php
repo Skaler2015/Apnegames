@@ -69,7 +69,7 @@ function rules(string $game): ?array {
         'sudoku' => ['v' => array_keys(SUDOKU_POINTS), 'min' => fn($v) => 25, 'max' => fn($v, $s) => SUDOKU_POINTS[$v][0] + max(0, SUDOKU_POINTS[$v][1] - $s)],
         'nonogram' => ['v' => array_map('strval', array_keys(NONO_POINTS)), 'min' => fn($v) => NONO_POINTS[$v][2], 'max' => fn($v, $s) => NONO_POINTS[$v][0] + max(0, NONO_POINTS[$v][1] - $s)],
         '2048' => ['v' => [''], 'min' => fn($v) => 60, 'max' => fn($v, $s) => min(3932156, 400 * ($s + 1)), 'need' => 18432, 'keep' => true],
-        'ludo' => ['v' => ['cpu', 'friends'], 'min' => fn($v) => 25, 'max' => fn($v, $s) => 0],
+        'ludo' => ['v' => ['cpu', 'friends', 'quick', 'team', 'online'], 'min' => fn($v) => $v === 'quick' ? 8 : 20, 'max' => fn($v, $s) => 0],
         'chess' => ['v' => ['easy', 'medium', 'hard'], 'min' => fn($v) => 4, 'max' => fn($v, $s) => 0],
         'minesweeper', 'memory-match', 'word-search', 'water-sort' => ['v' => ['easy', 'medium', 'hard'], 'min' => fn($v) => LEVEL_POINTS[$game][$v][2], 'max' => fn($v, $s) => LEVEL_POINTS[$game][$v][0] + max(0, LEVEL_POINTS[$game][$v][1] - $s)],
         'carrom', 'checkers', 'four-in-a-row' => ['v' => ['easy', 'medium', 'hard', 'friends'], 'min' => fn($v) => ['carrom' => 15, 'checkers' => 8, 'four-in-a-row' => 3][$game], 'max' => fn($v, $s) => 0],
