@@ -58,12 +58,14 @@ function daily_puzzle(string $day): array {
 /* ---------- score checks ---------- */
 const SUDOKU_POINTS = ['easy' => [1000, 900], 'medium' => [2000, 1500], 'hard' => [3500, 2400], 'expert' => [5000, 3600], 'daily' => [2000, 1500]];
 const NONO_POINTS = ['5' => [100, 120, 2], '10' => [500, 900, 10], '15' => [1500, 2700, 30], 'daily' => [500, 900, 15], '20' => [3000, 5400, 60], 'color' => [700, 900, 8], 'picture' => [600, 900, 8]];
+/* Klondike: 745 for the cards. Spider: 500 and 100 for each run. FreeCell: 10 a card. Pyramid: 280 + 50 + 150 + 5 for each stock card. TriPeaks: one streak of 28, three peaks, unused stock. */
+const SOLO_POINTS = ['draw1' => [745, 600, 25], 'draw3' => [745, 600, 25], 'daily' => [745, 600, 25], 'limit' => [745, 600, 25], 'level' => [745, 600, 25], 'spider1' => [1300, 0, 40], 'spider2' => [1300, 0, 45], 'spider4' => [1300, 0, 50], 'freecell' => [520, 600, 15], 'pyramid' => [600, 300, 10], 'tripeaks' => [4935, 0, 12]];
 const LEVEL_POINTS = ['minesweeper' => ['easy' => [500, 300, 2], 'medium' => [1500, 900, 6], 'hard' => [3000, 1800, 12]], 'memory-match' => ['easy' => [300, 120, 5], 'medium' => [700, 240, 8], 'hard' => [1200, 420, 12]],
     'word-search' => ['easy' => [300, 240, 4], 'medium' => [800, 480, 8], 'hard' => [1500, 900, 12]], 'water-sort' => ['easy' => [300, 180, 5], 'medium' => [700, 360, 10], 'hard' => [1200, 600, 15]]];
 /** Variants, fastest believable win in seconds, highest possible score for that time. */
 function rules(string $game): ?array {
     return match ($game) {
-        'solitaire' => ['v' => ['draw1', 'draw3', 'daily'], 'min' => fn($v) => 25, 'max' => fn($v, $s) => 745 + max(0, 600 - $s)],
+        'solitaire' => ['v' => array_keys(SOLO_POINTS), 'min' => fn($v) => SOLO_POINTS[$v][2], 'max' => fn($v, $s) => SOLO_POINTS[$v][0] + max(0, SOLO_POINTS[$v][1] - $s)],
         'sudoku' => ['v' => array_keys(SUDOKU_POINTS), 'min' => fn($v) => 25, 'max' => fn($v, $s) => SUDOKU_POINTS[$v][0] + max(0, SUDOKU_POINTS[$v][1] - $s)],
         'nonogram' => ['v' => array_map('strval', array_keys(NONO_POINTS)), 'min' => fn($v) => NONO_POINTS[$v][2], 'max' => fn($v, $s) => NONO_POINTS[$v][0] + max(0, NONO_POINTS[$v][1] - $s)],
         '2048' => ['v' => [''], 'min' => fn($v) => 60, 'max' => fn($v, $s) => min(3932156, 400 * ($s + 1)), 'need' => 18432, 'keep' => true],

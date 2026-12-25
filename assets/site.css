@@ -504,7 +504,7 @@ table .pl{display:inline-grid;place-items:center;min-width:34px;height:34px;bord
 .relrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .relrow a{display:grid;justify-items:center;gap:7px;padding:12px 6px;border-radius:18px;background:var(--card);box-shadow:0 0 0 1px var(--hair);text-decoration:none;color:var(--ink);text-align:center;transition:transform .2s}.relrow a:hover{transform:translateY(-3px)}.relrow img{border-radius:16px}.relrow b{font:700 15px/1.2 var(--head)}
 /* dialogs of the game frame */
-.shell dialog .half{display:inline-flex;align-items:center;justify-content:center;width:calc(50% - 5px);font-size:15px;line-height:1.15;padding-inline:8px}.shell dialog .half+.half{margin-left:10px}
+.shell dialog .half{display:inline-flex;align-items:center;justify-content:center;width:calc(50% - 5px);font-size:15px;line-height:1.15;padding-inline:8px}.shell dialog .half+.half{margin-left:10px}.shell dialog .half+.half+.half{margin-left:0}.shell dialog .half+.half+.half+.half{margin-left:10px}
 .shell dialog .new{display:flex;align-items:center;justify-content:center;gap:7px;background:var(--raise);border-radius:14px;padding:9px;margin-bottom:12px}.shell dialog .new .i{color:var(--hot)}
 .shell dialog .shot{display:block;width:100%;height:auto;border-radius:18px;margin:8px 0 12px}
 .shell dialog.big{width:min(94vw,520px)}.shell dialog.big .lvbox{margin:12px 0 14px;text-align:left}

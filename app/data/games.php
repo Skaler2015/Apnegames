@@ -1,12 +1,27 @@
 <?php
 defined('APNE') || exit;
 return [
-[ 'slug' => 'solitaire', 'name' => 'Solitaire', 'cats' => 'card', 'tagline' => 'Classic Klondike, draw 1 or 3', 'color' => '#ec3f5c', 'dark' => '#a81a40',
-'meta' => 'Play Klondike Solitaire free online. Choose draw 1 or draw 3, with undo, hints, auto complete and a game that saves itself after every move.',
-'intro' => "Solitaire is the card game most people learn first and never quite stop playing. This is the Klondike version: seven columns, one stock pile, and four foundations waiting for their aces.\n\nTap a card and it goes to the best open place, or drag it exactly where you want it. Choose Draw 1 for a relaxed game or Draw 3 when you want to plan every turn of the stock.",
-'howto' => "1. Build four foundations at the top, one for each suit, from ace up to king.\n2. On the seven columns, place cards in descending order and alternating colours. A red 6 goes on a black 7.\n3. Move a face-up run together. When a face-down card is uncovered, it turns over.\n4. Only a king, or a run that starts with a king, can fill an empty column.\n5. Tap the stock when you run out of moves. When it is empty, tap again to turn the waste pile over.\n6. When every card is face up, the Auto button lights up and can finish the game for you. In Draw 3 the stock must also be used up first.",
+[ 'slug' => 'solitaire', 'name' => 'Solitaire', 'cats' => 'card', 'tagline' => 'Klondike, Spider, FreeCell and more', 'color' => '#ec3f5c', 'dark' => '#a81a40',
+'meta' => 'Play Klondike, Spider, FreeCell, Pyramid and TriPeaks free online. Winnable deals, 120 levels, hints that explain, undo and saved games.',
+'intro' => "Solitaire is the card game most people learn first and never quite stop playing. It opens with Klondike: seven columns, one stock pile, and four foundations waiting for their aces. Tap New to change to Spider, FreeCell, Pyramid or TriPeaks.\n\nTap a card and it goes to the best open place, or drag it exactly where you want it. Choose Draw 1 for a relaxed game or Draw 3 when you want to plan every turn of the stock. There are also 120 levels, each one checked by a computer so that it can be won.",
+'howto' => "1. Build four foundations at the top, one for each suit, from ace up to king.\n2. On the seven columns, place cards in descending order and alternating colours. A red 6 goes on a black 7.\n3. Move a face-up run together. When a face-down card is uncovered, it turns over.\n4. Only a king, or a run that starts with a king, can fill an empty column.\n5. Tap the stock when you run out of moves. When it is empty, tap again to turn the waste pile over.\n6. When every card is face up, the Auto button lights up and can finish the game for you. In Draw 3 the stock must also be used up first.
+
+The other games, in short:
+- Spider: build runs from king to ace in one suit. A finished run leaves the table. The stock deals one card to every column.
+- FreeCell: all cards are face up, and four free cells hold one card each. Build the foundations as in Klondike.
+- Pyramid: take away two open cards that make 13. A jack is 11, a queen 12, and a king goes alone.
+- TriPeaks: take open cards that are one higher or one lower than the card beside the stock. Ace and king are neighbours.",
 'tips' => "- Turn over face-down cards first. They matter more than quick points.\n- Do not empty a column until you have a king ready to fill it.\n- Work on the columns that hide the most cards early in the game.\n- Leave low cards on the columns while they still give the other colour a place to land.\n- In Draw 3, count the cards you skip. Playing one card changes the order of all the cards after it.",
-'faq' => "Q: Can every game be won?\nA: No. The cards are shuffled at random, so some deals have no solution. Draw 1 gives you a much better chance than Draw 3.\n\nQ: What is the difference between Draw 1 and Draw 3?\nA: Draw 1 turns over one stock card at a time. Draw 3 turns over three, and only the top one can be played, so you have to plan the order.\n\nQ: How is the score worked out?\nA: You get 10 points for each card sent to a foundation, and 5 for turning over a card or playing one from the waste pile. Turning the waste pile over costs points. A win in under 10 minutes adds a time bonus.\n\nQ: What does Restart do?\nA: It deals the same cards again, so you can try a different plan. New deals a fresh shuffle." ],
+'faq' => "Q: Can every game be won?\nA: Not with an ordinary shuffle. That is why the switch \"Only cards that can be won\" is on when you start: the computer looks for cards it can solve itself before it deals them. For Klondike, Limited it often finds none in time. Then you get an ordinary shuffle, and the game tells you so. Every level can be won.\n\nQ: What is the difference between Draw 1 and Draw 3?\nA: Draw 1 turns over one stock card at a time. Draw 3 turns over three, and only the top one can be played, so you have to plan the order.\n\nQ: How is the score worked out?\nA: You get 10 points for each card sent to a foundation, and 5 for turning over a card or playing one from the waste pile. Turning the waste pile over costs points. A win in under 10 minutes adds a time bonus.\n\nQ: What does Restart do?\nA: It deals the same cards again, so you can try a different plan. New deals a fresh shuffle.
+
+Q: How do I get three stars on a level?
+A: One star is for winning, one for doing it without a hint, and one for being quick: 5 minutes on Easy, 7 on Medium and 9 on Hard.
+
+Q: Can I see how a game is won?
+A: Yes. Tap Restart and then Show a solution. That ends the round and plays a winning line move by move. It is not offered for Spider with 4 suits or for the daily deal.
+
+Q: Can I change the cards and the table?
+A: Yes. Open the settings beside the title and choose Cards and table. There are eight card backs, five tables, large numbers and a four-colour pack." ],
 [ 'slug' => 'ludo', 'name' => 'Ludo', 'cats' => 'board', 'tagline' => 'Computer, or 2 to 4 players', 'color' => '#ffd257', 'dark' => '#94540a',
 'meta' => 'Play Ludo free online against one to three computer players, or pass one phone between two to four friends. No account and no download.',
 'intro' => "Four tokens, one die, and a lap of the board between you and home. Ludo is quick to learn and hard to stay calm in, because a rival can send your token all the way back at the last moment.\n\nPlay against one, two or three computer players, or choose Friends and pass a single phone around for two to four people.",
