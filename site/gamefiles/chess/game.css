@@ -1,0 +1,20 @@
+.chs .board{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px}
+.chs .side{display:flex;align-items:center;gap:8px;width:100%;max-width:var(--s);min-height:30px;font:600 15px/1.2 Figtree,sans-serif;flex:none}
+.chs .side b{font:700 17px/1.1 var(--head)}.chs .side i{display:flex;flex-wrap:wrap;font-style:normal;flex:1;font-size:14px;align-items:center}.chs .side i img{width:22px;height:22px;margin-right:-8px}.chs .side i em{font-style:normal;margin-left:14px}
+.chs .area{flex:1;min-height:0;width:100%;display:grid;place-items:center}
+.chs .cb{display:grid;grid-template-columns:repeat(8,1fr);width:var(--s,300px);height:var(--s,300px);border-radius:10px;overflow:hidden;box-shadow:0 0 0 4px #05392b;touch-action:none}
+.chs .cb button{border:0;padding:0;background:#e8f7ef;position:relative;border-radius:0;min-width:0;min-height:0;touch-action:none}
+.chs .cb .dk{background:#3aa583}
+.chs .cb img{position:absolute;inset:2%;width:96%;height:96%;pointer-events:none}
+.chs .cb img.lift{z-index:50;filter:none}
+.chs .cb .last{background:#f3e08a}.chs .cb .dk.last{background:#d9bd3f}
+.chs .cb .sel{background:#ffc93c!important}
+.chs .cb .chk{background:#ff6a6a!important}
+.chs .cb .to::after{content:"";position:absolute;inset:35%;border-radius:50%;background:#1b1450aa}
+.chs .cb .to.cap::after{inset:4%;background:none;border:5px solid #1b1450aa}
+.chs .cb .hintsq{box-shadow:inset 0 0 0 5px #ff7a2f}
+.chs .cb button:focus-visible{outline:4px solid #ff7a2f;outline-offset:-4px;z-index:2}
+.chs .cb small{position:absolute;font:700 11px/1 Figtree,sans-serif;color:#0b6b50}.chs .cb .dk small{color:#fff}.chs .cb .rk{left:2px;top:2px}.chs .cb .fl{right:3px;bottom:2px}
+.chs .log{width:100%;max-width:var(--s);height:30px;overflow-x:auto;overflow-y:hidden;white-space:nowrap;font:500 15px/30px Figtree,sans-serif;flex:none;scrollbar-width:none;touch-action:pan-x}
+.chs .log span{margin-right:9px}.chs .log b{color:var(--sun);font-weight:600;margin-right:3px}
+.promo{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.promo button{border:0;border-radius:14px;background:#8fd9bf;padding:4px}

@@ -1,0 +1,7 @@
+.nono .board{display:flex;flex-direction:column}
+.nono .area{flex:1;min-height:0;position:relative}
+.nono canvas{position:absolute;left:0;top:0;touch-action:none;cursor:crosshair}
+.nono .mode{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:8px 12px 10px;max-width:460px;width:100%;margin:auto}
+.nono .mode button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;border:0;border-radius:14px;background:#5a1073;font:700 18px/1 var(--head)}
+.nono .mode [aria-pressed=true]{background:var(--sun);color:var(--navy)}
+.nono .mode [data-m="1"] path{fill:currentColor}

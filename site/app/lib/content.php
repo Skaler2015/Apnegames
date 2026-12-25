@@ -1,0 +1,111 @@
+<?php
+declare(strict_types=1);
+defined('APNE') || exit;
+
+const CATS = [
+    'card' => ['name' => 'Card', 'c' => '#d92f50', 'd' => '#a81a40', 'art' => 'M50 2C60 24 97 42 97 66 97 87 68 91 56 75 58 86 64 93 71 97H29C36 93 42 86 44 75 32 91 3 87 3 66 3 42 40 24 50 2Z',
+        'title' => 'Free online card games', 'meta' => 'Play free card games in your browser. Classic Klondike Solitaire with draw one or draw three, hints, undo and saved games. No download needed.', 'text' => 'Calm card games for a short break or a long evening. Shuffle, plan a few moves ahead, and pick up later where you left off.'],
+    'puzzle' => ['name' => 'Puzzle', 'c' => '#cf4e0c', 'd' => '#a8380a', 'art' => 'M10 34H34C24 8 62 8 54 34H84V58C108 48 108 88 84 78V98H10Z',
+        'title' => 'Free online puzzle games', 'meta' => 'Sudoku, Nonogram and 2048 with endless levels. Free puzzle games that work on phones, tablets and computers and save your progress.', 'text' => 'Numbers and pictures to work out one step at a time. Every puzzle here can be solved by thinking, and there is always another one waiting.'],
+    'board' => ['name' => 'Board', 'c' => '#0b7f60', 'd' => '#075942', 'art' => 'M50 4A20 20 0 0 1 61 41C62 62 82 72 84 97H16C18 72 38 62 39 41A20 20 0 0 1 50 4Z',
+        'title' => 'Free online board games', 'meta' => 'Play Ludo and Chess free in your browser. Take on the computer, or share one phone with up to four players in Ludo.', 'text' => 'Family favourites without the box. Play the computer on your own, or pass one phone around the table.'],
+    'brain' => ['name' => 'Brain', 'c' => '#8f22b3', 'd' => '#6a1487', 'art' => 'M50 4C22 4 8 26 14 46 18 58 30 62 32 74H68C70 62 82 58 86 46 92 26 78 4 50 4ZM34 80H66V88H34ZM40 92H60V99H40Z',
+        'title' => 'Free online brain games', 'meta' => 'Brain games that reward careful thinking: Sudoku, Chess and Nonogram, from gentle to expert. Free, with no account needed.', 'text' => 'Logic and planning games that reward careful thinking. Start gently, then turn the level up when you are ready.'],
+];
+const ICONS = [
+    'home' => 'M3 11 12 4l9 7M6 9v11h12V9M10 20v-6h4v6', 'games' => 'M7 7h10a5 5 0 0 1 5 5v3a3.5 3.5 0 0 1-6.3 2H8.3A3.5 3.5 0 0 1 2 15v-3a5 5 0 0 1 5-5ZM7 10.5v4M5 12.5h4M16 11h.01M18 14h.01',
+    'daily' => 'M4 6h16v14H4ZM4 10h16M8 3v4M16 3v4M9 15l2 2 4-4', 'profile' => 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4 21c0-4 3.5-6 8-6s8 2 8 6', 'search' => 'M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13ZM15.5 15.5 21 21', 'back' => 'M15 5l-7 7 7 7', 'close' => 'M6 6l12 12M18 6 6 18'];
+function icon(string $n): string { return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' . ICONS[$n] . '"/></svg>'; }
+
+function games(bool $all = false): array { static $g = null; $g ??= rows('SELECT * FROM games ORDER BY sort, id'); return $all ? $g : array_values(array_filter($g, fn($x) => $x['visible'])); }
+function game(string $slug): ?array { foreach (games(true) as $g) if ($g['slug'] === $slug) return $g; return null; }
+function in_cat(string $c): array { return array_values(array_filter(games(), fn($g) => in_array($c, explode(',', $g['cats']), true))); }
+function thumb(array $g): string { return asset($g['thumb']); }
+function game_card(array $g, bool $lazy = true): string {
+    return '<a class="game" href="/games/' . e($g['slug']) . '" data-find="' . e(mb_strtolower($g['name'] . ' ' . str_replace(',', ' ', $g['cats']) . ' ' . $g['tagline'])) . '" style="--c:' . e($g['color']) . ';--d:' . e($g['dark']) . '"><img src="' . e(thumb($g)) . '" alt="" width="400" height="400"' . ($lazy ? ' loading="lazy"' : '') . '><div><h3>' . e($g['name']) . '</h3><span>' . e($g['tagline']) . '</span></div></a>';
+}
+const PLAY = '<b class="play"><svg viewBox="0 0 20 22" aria-hidden="true"><path d="M2 2.5v17a1.5 1.5 0 0 0 2.3 1.3l13-8.5a1.5 1.5 0 0 0 0-2.6l-13-8.5A1.5 1.5 0 0 0 2 2.5Z"/></svg></b>';
+function game_slim(array $g): string { return '<a class="slim" href="/games/' . e($g['slug']) . '"><img src="' . e(thumb($g)) . '" alt="" width="92" height="92" loading="lazy"><div><h3>' . e($g['name']) . '</h3><span>' . e($g['tagline']) . '</span></div>' . PLAY . '</a>'; }
+
+/** Is an admin signed in? Used to look at the site during maintenance. */
+function admin_peek(): bool {
+    if (empty($_COOKIE['apne_admin'])) return false;
+    session_open('apne_admin'); $ok = !empty($_SESSION['admin']) && !empty($_SESSION['ok2']); session_write_close(); $_SESSION = []; return $ok;
+}
+function ads_on(): bool { return setting('ads_on') === '1'; }
+function ad(string $slot): string { $c = ads_on() ? trim(setting("ad_$slot")) : ''; return $c === '' ? '' : '<aside class="ad" aria-label="Advertisement"><small>Advertisement</small>' . $c . '</aside>'; }
+function nonce(): string { static $n = null; return $n ??= base64_encode(random_bytes(12)); }
+function count_visit(): void {
+    if (preg_match('/bot|crawl|spider|slurp|preview|facebookexternal|curl|wget|python|headlesschrome-lighthouse/i', $_SERVER['HTTP_USER_AGENT'] ?? 'bot')) return;
+    $v = substr(hash_hmac('sha256', ip() . '|' . $_SERVER['HTTP_USER_AGENT'] . '|' . date('Y-m-d'), (string)config('app_key'), true), 0, 16);
+    q('INSERT INTO visits (day, visitor) VALUES (?, ?) ON DUPLICATE KEY UPDATE views = views + 1', [date('Y-m-d'), $v]);
+}
+
+/** Prints a full page and stops. meta: title, desc, noindex, ld (array), css[], js[], data (array), ads (bool), bare, image, nav, private */
+function render(array $m, string $body): never {
+    $live = installed(); $u = $live && empty($m['bare']) ? user() : null; $p = path(); $n = nonce(); $ads = !empty($m['ads']) && $live && ads_on();
+    if ($live && !is_post() && http_response_code() === 200) count_visit();
+    header('Content-Type: text/html; charset=utf-8');
+    header('Cache-Control: ' . (!empty($m['private']) || $u ? 'private, no-store' : 'no-cache'));
+    header('X-Frame-Options: SAMEORIGIN');
+    if (is_https()) header('Strict-Transport-Security: max-age=31536000');
+    header("Content-Security-Policy: default-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; style-src 'self' 'unsafe-inline'" . ($ads ? " https:; script-src 'self' 'unsafe-inline' 'unsafe-eval' https:; img-src 'self' data: blob: https:; frame-src 'self' https:; connect-src 'self' https:; font-src 'self' data: https:" : "; script-src 'self' 'nonce-$n'; img-src 'self' data: blob:; frame-src 'self'; connect-src 'self'"));
+    $title = $m['title'] === SITE || !empty($m['full']) ? $m['title'] : $m['title'] . ' | ' . SITE;
+    $canon = url($m['canon'] ?? $p); $img = url($m['image'] ?? '/assets/og/home.png'); $desc = $m['desc'] ?? '';
+    $nav = [['/', 'home', 'Home'], ['/games', 'games', 'Games'], ['/daily', 'daily', 'Daily'], ['/profile', 'profile', 'Profile']];
+    $on = $m['nav'] ?? '';
+    $data = ($m['data'] ?? []) + ['uid' => $u ? 'u' . $u['id'] : null, 'fresh' => time()];
+    ?><!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title><?= e($title) ?></title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<?php if ($desc): ?><meta name="description" content="<?= e($desc) ?>">
+<?php endif; if (!empty($m['noindex'])): ?><meta name="robots" content="noindex">
+<?php else: ?><link rel="canonical" href="<?= e($canon) ?>">
+<meta property="og:site_name" content="<?= SITE ?>"><meta property="og:type" content="website"><meta property="og:title" content="<?= e($title) ?>"><meta property="og:description" content="<?= e($desc) ?>"><meta property="og:url" content="<?= e($canon) ?>"><meta property="og:image" content="<?= e($img) ?>"><meta name="twitter:card" content="summary_large_image">
+<?php endif; ?>
+<meta name="theme-color" content="#110c38">
+<link rel="icon" href="<?= asset('assets/logo.svg') ?>" type="image/svg+xml"><link rel="icon" href="<?= asset('assets/icons/icon-48.png') ?>" sizes="48x48" type="image/png">
+<link rel="apple-touch-icon" href="<?= asset('assets/icons/icon-180.png') ?>">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="preload" href="/assets/fonts/baloo2.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="<?= asset('assets/site.css') ?>">
+<?php foreach ($m['css'] ?? [] as $c): ?><link rel="stylesheet" href="<?= asset($c) ?>">
+<?php endforeach; foreach ($m['ld'] ?? [] as $ld): ?><script type="application/ld+json" nonce="<?= $n ?>"><?= js(['@context' => 'https://schema.org'] + $ld) ?></script>
+<?php endforeach;
+    if ($live && $p === '/' && ($gv = setting('google_verify'))): ?><meta name="google-site-verification" content="<?= e($gv) ?>">
+<?php endif; if ($ads) echo setting('ad_head'), "\n"; ?>
+</head>
+<body<?= !empty($m['class']) ? ' class="' . e($m['class']) . '"' : '' ?>>
+<a class="skip" href="#main">Skip to content</a>
+<?php if (empty($m['bare'])):
+    if ($live && setting('notice_on') === '1' && setting('notice_text') !== '' && empty($m['play'])): ?><p class="note"><?= setting('notice_link') !== '' ? '<a href="' . e(setting('notice_link')) . '">' . e(setting('notice_text')) . '</a>' : e(setting('notice_text')) ?></p>
+<?php endif; ?>
+<header><div class="wrap">
+  <a class="brand" href="/"><img src="<?= asset('assets/logo.svg') ?>" alt="" width="38" height="38"><?= SITE ?></a>
+  <nav class="menu" aria-label="Main"><?php foreach ($nav as [$h, $i, $t]): ?><a href="<?= $h ?>"<?= $on === $i ? ' aria-current="page"' : '' ?>><?= icon($i) . $t ?></a><?php endforeach; ?></nav>
+  <?php if (!$u): ?><a class="btn" href="/signup">Sign up</a><?php endif; ?>
+</div></header>
+<?php endif; ?>
+<main id="main"><?php if ($f = flash()): ?><div class="wrap"><p class="msg <?= e($f[1]) ?>" role="status"><?= e($f[0]) ?></p></div><?php endif; ?><?= $body ?></main>
+<?php if (empty($m['bare'])): ?>
+<footer><div class="wrap">
+  <a class="brand" href="/"><img src="<?= asset('assets/logo.svg') ?>" alt="" width="38" height="38" loading="lazy"><?= SITE ?></a>
+  <nav aria-label="Footer"><a href="/about">About</a><a href="/contact">Contact</a><a href="/privacy">Privacy Policy</a><a href="/terms">Terms</a><a href="/disclaimer">Disclaimer</a><button type="button" id="install" hidden>Add to Home Screen</button></nav>
+  <p>Always free. No payments, no betting, no cash prizes.</p>
+</div></footer>
+<?php endif; ?>
+<div id="toast" role="status"></div>
+<?php if (empty($m['nojs'])): ?>
+<script nonce="<?= $n ?>">window.APNE=<?= js($data) ?>;</script>
+<script src="<?= asset('assets/apne.js') ?>"></script>
+<?php foreach ($m['js'] ?? [] as $s): ?><script src="<?= asset($s) ?>"></script>
+<?php endforeach; endif; ?>
+</body>
+</html><?php
+    exit;
+}
+function not_found(): never { http_response_code(404); render(['title' => 'Page not found', 'noindex' => true], '<div class="wrap narrow center"><img src="' . asset('assets/404.svg') . '" alt="" width="300" height="200"><h1>This page is off the board</h1><p>The link may be old, or the address has a typing mistake.</p><div class="row mid"><a class="btn" href="/">Go to Home</a><a class="btn alt" href="/games">See all games</a></div></div>'); }
+function crumbs(array $items): array { $l = []; foreach ($items as $i => [$n, $h]) $l[] = ['@type' => 'ListItem', 'position' => $i + 1, 'name' => $n, 'item' => url($h)]; return ['@type' => 'BreadcrumbList', 'itemListElement' => $l]; }

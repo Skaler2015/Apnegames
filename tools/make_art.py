@@ -119,3 +119,31 @@ b += card('K','s',930,330,1.12,-13) + card('A','h',1020,344,1.12,9) + knight(596
 b += '<path d="M0 540C260 470 520 520 760 508S1080 500 1200 490V640H0Z" fill="#1f1766"/>'
 b += pawn(885,470,1.25,'#ff4d63','#b81c3b') + die(1080,500,1.35) + pawn(560,492,1.05,'#ffc93c','#cf8a12')
 out('assets/hero.svg', b, 1200, 600, extra='<defs><linearGradient id="s" x2="0" y2="1"><stop stop-color="#17114a"/><stop offset="1" stop-color="#3f31a3"/></linearGradient></defs><path fill="url(#s)" d="M0 0H1200V600H0Z"/>')
+
+# --- avatars, 404 picture, chess pieces ---
+tilebg = lambda c: f'<rect width="100" height="100" fill="{c}"/>'
+AV = {'pawn': ('#ffd257', pawn(47,54,.62,'#ff4d63','#b81c3b')), 'knight': ('#17a27c', knight(10,8,.33,'#fff','#c9d6e8')), 'heart': ('#ec3f5c', suit('h',50,51,.72,'#fff')), 'die': ('#7a2fd0', die(50,50,.78)), 'tile': ('#f8691f', tile('8',50,47,56,'#fff','#e0b9a4','#e84e10',28,-6,7)), 'moon': ('#2b2089', '<circle cx="50" cy="50" r="30" fill="#ffe7a6"/><path d="M62 23A30 30 0 1 1 31 73 36 36 0 0 0 62 23Z" fill="#ffd36b"/><circle cx="40" cy="42" r="5" fill="#ffd97f"/>')}
+for k, (c, b) in AV.items(): out(f'assets/avatars/{k}.svg', b, 100, 100, bg=c)
+b = '<path d="M0 260Q200 190 600 250V400H0Z" fill="#2c2180"/><path d="M0 330Q280 280 600 320V400H0Z" fill="#1f1766"/><circle cx="430" cy="110" r="70" fill="#ffe7a6"/><path d="M457 45A70 70 0 1 1 385 164 84 84 0 0 0 457 45Z" fill="#ffd36b"/>'
+b += text('4', 150, 215, 130, '#fff') + text('4', 452, 215, 130, '#fff') + '<ellipse cx="318" cy="300" rx="120" ry="16" fill="#0a0630" opacity=".3"/>' + g(pawn(0,0,2.1,'#ff4d63','#b81c3b'), 300, 210, 1, 74)
+out('assets/404.svg', b, 600, 400)
+CH = {'w': ('#fffdf6', '#cfc8e6', '#2a2266'), 'b': ('#3a2f86', '#231b5c', '#120c3a')}
+def piece(kind, side):
+    c, d, ln = CH[side]; hi = ln if side == 'w' else '#a99fe8'; st = f'stroke="{ln}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"'
+    base = f'<path d="M22 88C22 78 28 75 36 74H64C72 75 78 78 78 88 78 92 22 92 22 88Z" fill="{c}" {st}/>'
+    P = {
+     'p': f'<path d="M36 75C38 62 44 56 45 46H55C56 56 62 62 64 75Z" fill="{c}" {st}/><circle cx="50" cy="35" r="13.500" fill="{c}" {st}/>',
+     'r': f'<path d="M34 75 37 42H63L66 75Z" fill="{c}" {st}/><path d="M29 20H38V27H45.500V20H54.500V27H62V20H71V36L64 43H36L29 36Z" fill="{c}" {st}/><path d="M37 50H63" {st.replace(ln, hi)} fill="none"/>',
+     'b': f'<path d="M37 75C40 66 44 62 44 56H56C56 62 60 66 63 75Z" fill="{c}" {st}/><path d="M50 18C62 27 67 36 65 45 64 52 58 56 50 56S36 52 35 45C33 36 38 27 50 18Z" fill="{c}" {st}/><circle cx="50" cy="14.500" r="5" fill="{c}" {st}/><path d="M53 30 45 42" {st.replace(ln, hi)} fill="none"/>',
+     'q': f'<path d="M35 75C34 64 30 56 24 35L37 47 40 26 50 44 60 26 63 47 76 35C70 56 66 64 65 75Z" fill="{c}" {st}/><g fill="{c}" {st}><circle cx="23" cy="31" r="4.500"/><circle cx="39.500" cy="21" r="4.500"/><circle cx="60.500" cy="21" r="4.500"/><circle cx="77" cy="31" r="4.500"/></g><path d="M35 65Q50 60 65 65" {st.replace(ln, hi)} fill="none"/>',
+     'k': f'<path d="M50 8V26M42.500 15.500H57.500" {st.replace("3", "5", 1)} fill="none"/><path d="M35 75C35 67 22 58 22 45 22 34 38 29 50 42 62 29 78 34 78 45 78 58 65 67 65 75Z" fill="{c}" {st}/><path d="M50 42C44 34 45 29 50 25 55 29 56 34 50 42Z" fill="{c}" {st}/><path d="M35 66Q50 61 65 66" {st.replace(ln, hi)} fill="none"/>',
+     'n': f'<path d="M36 75C35 62 48 57 49 46 44 50 40 50 36 54 31 58 24 57 22 51 20 46 23 42 27 37 31 32 31 26 37 21 38 16 38 12 40 8 45 10 48 13 50 16 69 18 79 36 76 57 75 65 71 70 69 75Z" fill="{c}" {st}/><path d="M59 24C67 32 69 46 65 60" {st.replace(ln, hi)} fill="none"/><circle cx="42.500" cy="28" r="3" fill="{hi}"/>'}
+    return base + P[kind]
+import re
+for s in 'wb':
+    for k in 'prnbqk':
+        out(f'gamefiles/chess/{s}{k}.svg', re.sub(r'(\d)\.500', r'\1.5', piece(k, s)), 100, 100)
+import shutil
+for k in ('solitaire','ludo','sudoku','nonogram','2048','chess'):
+    os.makedirs(f'{OUT}/gamefiles/{k}', exist_ok=True); shutil.move(f'{OUT}/thumbs/{k}.svg', f'{OUT}/gamefiles/{k}/thumb.svg')
+os.rmdir(f'{OUT}/thumbs')

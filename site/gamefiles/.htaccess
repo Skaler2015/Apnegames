@@ -1,0 +1,19 @@
+Options -Indexes -ExecCGI
+<FilesMatch "\.(php[0-9]?|phtml|phar|phps|inc|cgi|pl|py|sh|asp|aspx|jsp)$">
+<IfModule mod_authz_core.c>
+Require all denied
+</IfModule>
+</FilesMatch>
+<IfModule mod_headers.c>
+# Uploaded games run in a sandboxed frame, so their own files need this to load
+Header set Access-Control-Allow-Origin "*"
+</IfModule>
+<IfModule mod_headers.c>
+# Opened directly, a game page still stays locked away from the main site
+<FilesMatch "\.(html?|svg|xml)$">
+Header set Content-Security-Policy "sandbox allow-scripts allow-pointer-lock"
+</FilesMatch>
+<FilesMatch "\.html?$">
+Header set Cache-Control "no-cache"
+</FilesMatch>
+</IfModule>

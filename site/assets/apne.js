@@ -1,0 +1,162 @@
+/* Apne Games shared API. Every game saves progress and results only through window.Apne.
+   Guests: everything stays in this browser. Signed in: the same data is also kept in the account. */
+(() => {
+  'use strict';
+  const page = window.APNE || {}, mem = {};
+  const raw = {
+    get(k) { try { return localStorage.getItem('apne.' + k); } catch { return mem[k] ?? null; } },
+    set(k, v) { mem[k] = v; try { v === null ? localStorage.removeItem('apne.' + k) : localStorage.setItem('apne.' + k, v); } catch {} },
+    keys() { try { return Object.keys(localStorage).filter(k => k.startsWith('apne.')).map(k => k.slice(5)); } catch { return Object.keys(mem).filter(k => mem[k] !== null); } }
+  };
+  const get = (k, d) => { try { return JSON.parse(raw.get(k)) ?? d; } catch { return d; } };
+  const set = (k, v) => raw.set(k, v === null ? null : JSON.stringify(v));
+  const newId = () => { const a = new Uint8Array(16); crypto.getRandomValues(a); return [...a].map(x => 'abcdefghijklmnopqrstuvwxyz012345'[x & 31]).join(''); };
+  const online = () => navigator.onLine !== false;
+
+  /* ---------- account sync ---------- */
+  let csrf = null, signedIn = false, timer = 0, pushing = false, opened = null;
+  const api = async (what, body, keepalive = false) => {
+    const r = await fetch('/api/' + what, body ? { method: 'POST', credentials: 'same-origin', keepalive, headers: { 'Content-Type': 'application/json', 'X-Apne': '1', 'X-CSRF': csrf || '' }, body: JSON.stringify(body) } : { credentials: 'same-origin', cache: 'no-store' });
+    const j = await r.json(); if (!r.ok) throw Object.assign(new Error(j.error), { code: j.code, status: r.status }); return j;
+  };
+  const allSaves = () => Object.fromEntries(raw.keys().filter(k => k.startsWith('save.')).map(k => [k.slice(5), get(k, null)]).filter(x => x[1]));
+  const wipe = () => { for (const k of raw.keys()) if (/^(save\.|stats$|daily$|queue$|dirty$|mergeId$)/.test(k)) raw.set(k, null); };
+  const adopt = d => { /* the account copy replaces the local one, except for things not sent yet */
+    const dirty = get('dirty', []);
+    set('stats', d.stats); set('daily', { ...d.daily });
+    for (const k of raw.keys()) if (k.startsWith('save.') && !dirty.includes(k.slice(5)) && k.slice(5) !== opened && !d.saves[k.slice(5)]) raw.set(k, null);
+    for (const [g, s] of Object.entries(d.saves)) { if (g === opened || dirty.includes(g)) continue; if (s.at >= (get('save.' + g, null)?.at || 0)) set('save.' + g, s); }
+  };
+  const push = async (keepalive = false) => {
+    if (!signedIn || pushing) return; clearTimeout(timer); timer = 0;
+    const events = get('queue', []).slice(0, 100), dirty = get('dirty', []), daily = Object.fromEntries(Object.entries(get('daily', {})).filter(x => x[1].g));
+    if (!events.length && !dirty.length && !Object.keys(daily).length) return;
+    const sent = {}; for (const g of dirty) sent[g] = get('save.' + g, { at: Date.now(), data: null });
+    pushing = true;
+    try {
+      const body = { events, saves: sent, daily };
+      await api('push', body, keepalive && JSON.stringify(body).length < 60000);
+      const ids = new Set(events.map(x => x.id)); set('queue', get('queue', []).filter(x => !ids.has(x.id)));
+      set('dirty', get('dirty', []).filter(g => (get('save.' + g, null)?.at || 0) > (sent[g]?.at || 0)));
+      const dd = get('daily', {}); for (const k of Object.keys(daily)) if (dd[k]) delete dd[k].g; set('daily', dd);
+    } catch (e) { if (e.code === 'login') signedIn = false; else if (e.code === 'csrf') { try { csrf = (await api('me')).csrf; } catch {} } }
+    pushing = false;
+  };
+  const later = (ms = 5000) => { if (signedIn && !timer) timer = setTimeout(() => push(), ms); };
+  const boot = async () => {
+    const owner = get('owner', 'guest');
+    if (!page.uid && owner === 'guest') return;
+    if (!online()) { signedIn = owner !== 'guest'; return; }
+    let me; try { me = await api('me'); } catch { signedIn = owner !== 'guest'; return; }
+    if (!me.uid) { if (owner !== 'guest') { wipe(); set('owner', 'guest'); } return; }
+    csrf = me.csrf; signedIn = true;
+    try {
+      if (owner === me.uid) { await push(); adopt(await api('pull', {})); }
+      else {
+        if (owner !== 'guest') wipe();
+        const stats = get('stats', {}), saves = allSaves(), daily = get('daily', {}); let d;
+        if (owner === 'guest' && (Object.keys(stats).length || Object.keys(saves).length || Object.keys(daily).length)) {
+          let id = get('mergeId', null); if (!id) set('mergeId', id = newId());
+          d = await api('merge', { id, stats, saves, daily }); if (!d.skipped) setTimeout(() => Apne.toast('Your progress is now saved in your account.'), 600);
+        } else d = await api('pull', {});
+        wipe(); set('owner', me.uid); adopt(d);
+      }
+    } catch (e) { if (owner !== me.uid) signedIn = false; }
+  };
+
+  /* ---------- sound ---------- */
+  let ctx, sound = get('sound', true);
+  const NOTES = { move: [[420, 0, .06]], draw: [[300, 0, .05]], good: [[620, 0, .07], [830, .06, .1]], bad: [[170, 0, .12]], roll: [[240, 0, .04], [310, .06, .04], [260, .12, .04], [380, .19, .07]], take: [[520, 0, .05], [260, .05, .14]], lose: [[392, 0, .16], [330, .15, .16], [262, .3, .3]], win: [[523, 0, .14], [659, .13, .14], [784, .26, .14], [1047, .39, .32]] };
+
+  const blank = () => ({ played: 0, won: 0, bestScore: 0, bestTime: 0, time: 0 });
+  const Apne = window.Apne = {
+    /* saved games */
+    load(game) { opened = game; return get('save.' + game, null)?.data?.s ?? null; },
+    peek: game => get('save.' + game, null),
+    save(game, state, meta = {}) {
+      set('save.' + game, { at: Date.now(), data: state === null ? null : { ...meta, s: state } });
+      if (get('owner', 'guest') !== 'guest') { const d = get('dirty', []); if (!d.includes(game)) set('dirty', [...d, game]); later(); }
+    },
+    /* results */
+    stats: game => get('stats', {})[game] || {},
+    allStats: () => get('stats', {}),
+    started(game, variant = '') { this._event({ t: 'start', game, variant }); if (online()) fetch('/api/play', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json', 'X-Apne': '1' }, body: JSON.stringify({ game }) }).catch(() => {}); },
+    finished(game, variant = '', { won = false, score = 0, seconds = 0, keepScore = false } = {}) {
+      const before = this.stats(game)[variant] || blank(), sec = Math.min(86400, Math.round(seconds)), pts = Math.round(score);
+      this._event({ t: 'end', game, variant, won: !!won, score: pts, seconds: sec, keepScore });
+      return { record: (won || keepScore) && pts > before.bestScore || won && (!before.bestTime || sec < before.bestTime) };
+    },
+    _event(ev) {
+      const all = get('stats', {}), s = { ...blank(), ...(all[ev.game] ||= {})[ev.variant] };
+      if (ev.t === 'start') s.played++;
+      else {
+        s.time += ev.seconds; if (ev.won) { s.won++; s.bestTime = s.bestTime ? Math.min(s.bestTime, ev.seconds) : ev.seconds; }
+        if (ev.won || ev.keepScore) s.bestScore = Math.max(s.bestScore, ev.score); s.played = Math.max(s.played, s.won, 1);
+      }
+      all[ev.game][ev.variant] = s; set('stats', all);
+      if (get('owner', 'guest') !== 'guest') { const { keepScore, ...e } = ev; set('queue', [...get('queue', []), { id: newId(), ...e }].slice(-400)); later(1500); }
+    },
+    /* daily puzzle */
+    daily: () => get('daily', {}),
+    dailyDone(day, seconds, grid) { const d = get('daily', {}); if (!d[day]) { d[day] = { s: seconds, g: grid }; set('daily', d); later(500); } },
+    streak(today) {
+      const d = this.daily(), back = (s, n) => { const t = new Date(s + 'T12:00:00Z'); t.setUTCDate(t.getUTCDate() - n); return t.toISOString().slice(0, 10); };
+      let i = d[today] ? 0 : 1, now = 0; while (d[back(today, i)]) { now++; i++; }
+      let best = 0, run = 0, last = ''; for (const k of Object.keys(d).sort()) { run = last && back(k, 1) === last ? run + 1 : 1; best = Math.max(best, run); last = k; }
+      return { now, best, done: !!d[today], total: Object.keys(d).length, back };
+    },
+    /* small preferences */
+    pref: (k, d) => get('pref.' + k, d), setPref: (k, v) => set('pref.' + k, v),
+    get sound() { return sound; }, set sound(v) { sound = !!v; set('sound', sound); },
+    play(name) {
+      if (!sound) return;
+      try {
+        ctx ??= new (window.AudioContext || window.webkitAudioContext)(); if (ctx.state === 'suspended') ctx.resume();
+        for (const [f, at, len] of NOTES[name] || []) { const o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime + at; o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(.16, t); g.gain.exponentialRampToValueAtTime(.001, t + len); o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + len); }
+      } catch {}
+    },
+    toast(msg) { const el = document.getElementById('toast'); (document.fullscreenElement || document.body).append(el); el.textContent = msg; el.classList.add('on'); clearTimeout(this._t); this._t = setTimeout(() => el.classList.remove('on'), Math.max(2400, msg.length * 60)); },
+    time: s => s >= 3600 ? Math.floor(s / 3600) + ':' + String(Math.floor(s / 60) % 60).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0') : Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'),
+    esc: s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';'),
+    LABELS: { solitaire: { draw1: 'Draw 1', draw3: 'Draw 3' }, ludo: { cpu: 'Computer', friends: 'Friends' }, sudoku: { easy: 'Easy', medium: 'Medium', hard: 'Hard', expert: 'Expert', daily: 'Daily' }, nonogram: { 5: '5×5', 10: '10×10', 15: '15×15' }, chess: { easy: 'Easy', medium: 'Medium', hard: 'Hard' } },
+    record(el, game, only) {
+      if (!el) return; const st = this.stats(game), lab = this.LABELS[game] || { '': 'All games' };
+      const keys = Object.keys(lab).filter(k => st[k] && (!only || k === only)), score = !['ludo', 'chess'].includes(game);
+      el.innerHTML = keys.length ? `<div class="scroll"><table><thead><tr>${only || keys.length === 1 && keys[0] === '' ? '' : '<th>Mode</th>'}<th>Played</th><th>Won</th>${score ? '<th>Best score</th>' : ''}<th>Best time</th><th>Total time</th></tr></thead><tbody>${keys.map(k => { const s = st[k]; return `<tr>${only || k === '' ? '' : `<th>${lab[k]}</th>`}<td>${s.played}</td><td>${s.won}</td>${score ? `<td>${s.bestScore.toLocaleString('en-IN')}</td>` : ''}<td>${s.bestTime ? this.time(s.bestTime) : 'None yet'}</td><td>${s.time ? this.time(s.time) : '0:00'}</td></tr>`; }).join('')}</tbody></table></div>` : '<p class="soft">Finish a game to see your record here.</p>';
+    },
+    ready: null
+  };
+  Apne.ready = Promise.race([boot(), new Promise(r => setTimeout(r, 2500))]);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) setTimeout(() => push(true), 0); });
+  addEventListener('online', () => signedIn && !csrf ? boot() : push());
+
+  /* ---------- page helpers ---------- */
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-eye]'); if (!b) return;
+    const i = b.previousElementSibling, on = i.type === 'password'; i.type = on ? 'text' : 'password'; b.textContent = on ? 'Hide' : 'Show'; b.setAttribute('aria-label', on ? 'Hide password' : 'Show password');
+  });
+  document.addEventListener('submit', e => { const b = e.submitter; if (b && !e.defaultPrevented) setTimeout(() => { b.disabled = true; setTimeout(() => b.disabled = false, 12000); }, 0); });
+  for (const b of document.querySelectorAll('[data-wait]')) {
+    let n = +b.dataset.wait; const t = b.textContent, tick = () => { b.disabled = n > 0; b.textContent = n > 0 ? `${t} in ${n}s` : t; if (n-- > 0) setTimeout(tick, 1000); }; tick();
+  }
+  const offl = document.getElementById('offlist');
+  if (offl && 'caches' in window) caches.open('apne-1').then(async c => { const seen = new Set((await c.keys()).map(r => new URL(r.url).pathname).filter(p => /^\/(games\/[a-z0-9-]+|daily)$/.test(p))); offl.innerHTML = [...seen].map(p => { const n = p === '/daily' ? 'Daily Sudoku' : p.slice(7).replace(/-/g, ' ').replace(/^./, x => x.toUpperCase()); return `<a class="btn alt" href="${p}">${n}</a>`; }).join('') || '<p class="soft">No games yet. Open one while you are online and it will work offline next time.</p>'; });
+
+  /* install button */
+  let prompt; const inst = document.getElementById('install'), ios = /iphone|ipad|ipod/i.test(navigator.userAgent) && !navigator.standalone;
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); prompt = e; if (inst) inst.hidden = false; });
+  if (inst && ios) inst.hidden = false;
+  inst?.addEventListener('click', async () => { if (prompt) { prompt.prompt(); await prompt.userChoice; prompt = null; inst.hidden = true; } else Apne.toast('In Safari, tap Share, then "Add to Home Screen".'); });
+
+  /* offline: save this page and its files on the very first visit */
+  if ('serviceWorker' in navigator && page.sw !== false) addEventListener('load', async () => {
+    try {
+      await navigator.serviceWorker.register('/sw.js'); await navigator.serviceWorker.ready;
+      if (!/^\/(games\/[^/]+|daily|games|category\/[a-z]+)?$/.test(location.pathname)) return;
+      const c = await caches.open('apne-1'), files = new Set(page.files || []);
+      document.querySelectorAll('link[rel=stylesheet],script[src],main img').forEach(n => { const u = new URL(n.href || n.src); if (u.origin === location.origin) files.add(u.pathname + u.search); });
+      for (const f of files) if (!await c.match(f)) c.add(f).catch(() => {});
+      if (!navigator.serviceWorker.controller) { const r = await fetch(location.pathname); if (r.ok) await c.put(location.pathname, r); }
+    } catch {}
+  });
+})();

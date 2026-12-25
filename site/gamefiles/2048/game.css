@@ -1,0 +1,8 @@
+.g2048 .board{display:grid;place-items:center;padding:10px;cursor:grab}
+.g2048 .grid2{position:relative;width:var(--s);height:var(--s);background:#8a2c06;border-radius:calc(var(--s)*.04)}
+.g2048 .cell,.g2048 .t{position:absolute;left:0;top:0;width:var(--c);height:var(--c);border-radius:calc(var(--c)*.14)}
+.g2048 .cell{background:#a53d10}
+.g2048 .t{display:grid;place-items:center;font:800 calc(var(--c)*.42)/1 var(--head);transition:transform .11s ease-out;box-shadow:inset 0 calc(var(--c)*-.06) 0 #00000026}
+.g2048 .t.l3{font-size:calc(var(--c)*.36)}.g2048 .t.l4{font-size:calc(var(--c)*.29)}.g2048 .t.l5{font-size:calc(var(--c)*.235)}.g2048 .t.l6{font-size:calc(var(--c)*.2)}
+.g2048 .t.pop{animation:pop48 .16s ease-out}.g2048 .t.born{animation:born48 .16s ease-out}
+@keyframes pop48{50%{scale:1.13}}@keyframes born48{from{scale:.3;opacity:0}}

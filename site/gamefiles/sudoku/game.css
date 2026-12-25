@@ -1,0 +1,19 @@
+.sud .board{display:flex;flex-direction:column;align-items:center;gap:8px;padding:8px;touch-action:manipulation}
+.sud .area{flex:1;min-height:0;width:100%;display:grid;place-items:center}
+.sud .g{display:grid;grid-template-columns:repeat(9,1fr);width:var(--s,300px);height:var(--s,300px);background:#0a2a7d;border:3px solid #0a2a7d;border-radius:12px;overflow:hidden;gap:1px}
+.sud .g button{border:0;padding:0;background:#fff;color:#1746c9;font:600 calc(var(--s)*.066)/1 var(--head);display:grid;place-items:center;position:relative;border-radius:0;min-width:0;min-height:0}
+.sud .g button:nth-child(3n):not(:nth-child(9n)){margin-right:2px}
+.sud .g button:nth-child(n+19):nth-child(-n+27),.sud .g button:nth-child(n+46):nth-child(-n+54){margin-bottom:2px}
+.sud .g .giv{color:#130d40;font-weight:800}
+.sud .g .peer{background:#e2ecff}.sud .g .same{background:#a9c8ff}.sud .g .sel{background:#ffc93c}
+.sud .g .bad{color:#c4122f;background:#ffd9df}.sud .g .sel.bad{background:#ffb0a0}
+.sud .g button:focus-visible{outline:3px solid #ff7a2f;outline-offset:-3px;z-index:1}
+.sud .g small{position:absolute;inset:5%;display:grid;grid-template-columns:repeat(3,1fr);font:700 calc(var(--s)*.027)/1 Figtree,sans-serif;color:#3d5796;place-items:center}
+.sud .pad{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:5px;width:100%;max-width:560px}
+.sud .pad button{border:0;border-radius:12px;background:#fff;color:#1746c9;min-height:54px;padding:4px 0;font:800 26px/1 var(--head)}
+.sud .pad button small{display:block;font:600 13px/1 Figtree,sans-serif;color:#3d5796;margin-top:1px}
+.sud .pad button:disabled{opacity:.35}
+.sud .two{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;max-width:560px}
+.sud .two button{min-height:46px;border:0;border-radius:12px;background:#0f42ab;font:700 17px/1 var(--head);display:flex;align-items:center;justify-content:center;gap:8px}
+.sud .two [aria-pressed=true]{background:var(--sun);color:var(--navy)}
+.sud .g .pop{animation:sudpop .35s}@keyframes sudpop{50%{scale:1.18}}
