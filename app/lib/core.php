@@ -61,7 +61,14 @@ function connect(array $c): PDO {
     $pdo->exec("SET time_zone = '+05:30', sql_mode = 'STRICT_ALL_TABLES,NO_ENGINE_SUBSTITUTION'");
     return $pdo;
 }
-function db(): PDO { static $p = null; return $p ??= connect(config()); }
+function db(): PDO {
+    static $p = null; if ($p) return $p;
+    /* shared hosting allows only so many connections at once; in a rush, wait for a free one instead of failing */
+    for ($end = microtime(true) + 6; ; usleep(random_int(40000, 160000))) {
+        try { return $p = connect(config()); }
+        catch (PDOException $e) { if (!in_array((int)$e->getCode(), [1040, 1203, 1226, 2002], true) || microtime(true) > $end) throw $e; }
+    }
+}
 function q(string $sql, array $args = []): PDOStatement { $s = db()->prepare($sql); $s->execute($args); return $s; }
 function row(string $sql, array $args = []): ?array { return q($sql, $args)->fetch() ?: null; }
 function rows(string $sql, array $args = []): array { return q($sql, $args)->fetchAll(); }

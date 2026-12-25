@@ -7,7 +7,7 @@ $what = substr(path(), 5);
 if ($what === 'me') {
     $u = user();
     if ($u) json_out(['ok' => true, 'uid' => 'u' . $u['id'], 'csrf' => csrf(), 'today' => today()]);
-    json_out(['ok' => true, 'uid' => null, 'today' => today()]);
+    json_out(['ok' => true, 'uid' => null, 'today' => today(), 'seen' => [ip(), $_SERVER['HTTP_X_FORWARDED_FOR'] ?? '', $_SERVER['HTTP_X_REAL_IP'] ?? '']]);
 }
 if (!is_post()) json_out(['ok' => false, 'error' => 'Not found'], 404);
 if (($_SERVER['HTTP_X_APNE'] ?? '') !== '1') json_out(['ok' => false, 'error' => 'Bad request'], 400);
