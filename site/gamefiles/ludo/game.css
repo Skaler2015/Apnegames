@@ -16,3 +16,4 @@
 .ludo .die.wait{animation:ludobob .7s infinite alternate}
 @keyframes ludoroll{25%{rotate:80deg;scale:.85}60%{rotate:230deg;scale:1.12}to{rotate:360deg}}@keyframes ludobob{to{translate:0 -5px}}
 .ludo .die:disabled{cursor:default;opacity:1}
+@media(orientation:landscape) and (max-height:520px){.ludo .board{flex-direction:row}.ludo .turn{flex-direction:column;width:190px;text-align:center}.ludo .turn p{flex:none}}

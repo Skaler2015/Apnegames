@@ -45,6 +45,8 @@
       if (!ui.paused && o.onKey?.(e, k)) return e.preventDefault();
       if (keys[k] && (!ui.paused || k === 'p') && !e.repeat) { e.preventDefault(); act[keys[k]](); }
     });
+    /* without this the browser reads a quick swipe as a scroll and swallows the next tap */
+    board.addEventListener('touchmove', e => { if (e.cancelable && getComputedStyle(board).touchAction === 'none' && !e.target.closest('.log')) e.preventDefault(); }, { passive: false });
     document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) { root.classList.remove('full'); document.documentElement.classList.remove('noscroll'); } });
     document.addEventListener('visibilitychange', () => { if (document.hidden) { if (ui.clock && !ui.paused && ui.meta.started && !dlg.open) ui.pause(true); else o.store(); } });
     addEventListener('pagehide', () => o.store());

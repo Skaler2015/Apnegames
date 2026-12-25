@@ -1,8 +1,8 @@
 /* Page side of an uploaded game. The game runs in a locked frame and talks to us through /assets/apne-bridge.js. */
 (() => {
   'use strict';
-  const P = window.APNE, box = document.getElementById('stage'), f = box.querySelector('iframe'), rec = () => Apne.record(document.getElementById('rec'), P.game);
-  let startedAt = 0, last = 0, state = null; const lim = s => { try { return JSON.stringify(s).length < 200000; } catch { return false; } };
+  const P = window.APNE, box = document.getElementById('stage'), rec = () => Apne.record(document.getElementById('rec'), P.game);
+  let f = box.querySelector('iframe'), startedAt = 0, last = 0, state = null; const lim = s => { try { return JSON.stringify(s).length < 200000; } catch { return false; } };
   addEventListener('message', async e => {
     if (e.source !== f.contentWindow || !e.data || e.data.apne !== 1) return; const d = e.data;
     if (d.do === 'load') f.contentWindow.postMessage({ apne: 1, do: 'loaded', state: state?.s ?? null }, '*');
@@ -12,7 +12,7 @@
   });
   document.getElementById('ffull').onclick = () => { if (f.requestFullscreen) f.requestFullscreen().catch(() => box.classList.add('full')); else { box.classList.add('full'); const b = document.createElement('button'); b.className = 'btn exit'; b.textContent = 'Close'; b.onclick = () => { box.classList.remove('full'); b.remove(); }; box.append(b); } };
   document.getElementById('fagain').onclick = () => { startedAt = 0; open(); };
-  const open = () => { f.name = JSON.stringify(state?.ls || {}); f.src = f.dataset.src; };
+  const open = () => { const n = f.cloneNode(); n.src = n.dataset.src + '#apne=' + encodeURIComponent(JSON.stringify(state?.ls || {})); f.replaceWith(n); f = n; }; /* a new frame each time, so the saved data is always read */
   rec(); Apne.ready.then(() => { state = Apne.load(P.game); open(); rec(); });
   /* games that do not use the bridge still count as played once someone touches them */
   addEventListener('blur', () => { if (document.activeElement === f && !last) { last = startedAt = Date.now(); Apne.started(P.game); rec(); } });

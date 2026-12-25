@@ -3,7 +3,7 @@
     const state = await Apne.load();  Apne.save(state, "Level 3");  Apne.started();  Apne.finished({ won: true, score: 120 }); */
 (() => {
   const send = m => parent.postMessage({ apne: 1, ...m }, '*');
-  let box = {}, timer; try { box = JSON.parse(window.name || '{}') || {}; } catch {}
+  let box = {}, timer; try { if (location.hash.startsWith('#apne=')) { box = JSON.parse(decodeURIComponent(location.hash.slice(6))) || {}; history.replaceState(null, '', location.pathname + location.search); } } catch {}
   const keep = () => { clearTimeout(timer); timer = setTimeout(() => send({ do: 'store', state: box }), 400); };
   const make = data => ({ getItem: k => Object.hasOwn(data.v, k) ? data.v[k] : null, setItem(k, v) { data.v[k] = String(v); data.on?.(); }, removeItem(k) { delete data.v[k]; data.on?.(); }, clear() { for (const k in data.v) delete data.v[k]; data.on?.(); }, key: i => Object.keys(data.v)[i] ?? null });
   const wrap = d => new Proxy(make(d), { get: (t, k) => k === 'length' ? Object.keys(d.v).length : k in t ? t[k] : d.v[k], set: (t, k, v) => { t.setItem(k, v); return true; }, deleteProperty: (t, k) => { t.removeItem(k); return true; } });

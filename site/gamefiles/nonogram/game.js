@@ -49,8 +49,8 @@
   const same = (line, clue) => runs(line).join() === clue.join();
   function layout() {
     const w = area.clientWidth, h = area.clientHeight; if (!w || !h) return; D = Math.min(3, devicePixelRatio || 1);
-    const rc = Math.max(...puz.cl.r.map(x => x.length)), cc = Math.max(...puz.cl.c.map(x => x.length)), k = n > 10 ? .62 : .5;
-    S = Math.floor(Math.min((w - 12) / (n + rc * k + .35), (h - 8) / (n + cc * (k + .12) + .25), 74)); const cw = S * k * rc + S * .35, ch = S * (k + .12) * cc + S * .25;
+    const f = n > 10 ? .6 : .46, rw = Math.max(...puz.cl.r.map(x => x.join('').length * .6 * f + (x.length - 1) * .24)) + .34, cc = Math.max(...puz.cl.c.map(x => x.length)), k = n > 10 ? .62 : .5;
+    S = Math.floor(Math.min((w - 12) / (n + rw), (h - 8) / (n + cc * (k + .12) + .25), 74)); const cw = S * rw, ch = S * (k + .12) * cc + S * .25;
     OX = Math.round((w - S * n - cw) / 2 + cw); OY = Math.round((h - S * n - ch) / 2 + ch);
     cv.width = w * D; cv.height = h * D; cv.style.width = w + 'px'; cv.style.height = h + 'px'; paint();
   }
@@ -58,7 +58,7 @@
     if (!S) return; cx.setTransform(D, 0, 0, D, 0, 0); cx.clearRect(0, 0, cv.width, cv.height); const k = n > 10 ? .62 : .5, W = S * n;
     cx.fillStyle = '#fff'; cx.beginPath(); cx.roundRect(OX - 3, OY - 3, W + 6, W + 6, 8); cx.fill();
     cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.font = `700 ${Math.max(10, Math.round(S * (n > 10 ? .6 : .46)))}px Baloo, sans-serif`;
-    puz.cl.r.forEach((cl, r) => { const ok = same(row(r), cl); if (cur && cur[0] === r) { cx.fillStyle = '#ffffff24'; cx.fillRect(4, OY + r * S, OX - 8, S); } cx.fillStyle = ok ? '#e6a8f6' : '#fff'; [...cl].reverse().forEach((v, i) => cx.fillText(v, OX - S * .32 - i * S * k, OY + r * S + S * .55)); });
+    puz.cl.r.forEach((cl, r) => { const ok = same(row(r), cl); if (cur && cur[0] === r) { cx.fillStyle = '#ffffff24'; cx.fillRect(4, OY + r * S, OX - 8, S); } cx.fillStyle = ok ? '#e6a8f6' : '#fff'; cx.textAlign = 'right'; let x = OX - S * .1 - 6; for (const v of [...cl].reverse()) { cx.fillText(v, x, OY + r * S + S * .55); x -= cx.measureText(v).width + S * .24; } cx.textAlign = 'center'; });
     puz.cl.c.forEach((cl, c) => { const ok = same(col(c), cl); if (cur && cur[1] === c) { cx.fillStyle = '#ffffff24'; cx.fillRect(OX + c * S, 2, S, OY - 6); } cx.fillStyle = ok ? '#e6a8f6' : '#fff'; [...cl].reverse().forEach((v, i) => cx.fillText(v, OX + c * S + S / 2, OY - S * .36 - i * S * (k + .12))); });
     g.forEach((v, i) => { const x = OX + i % n * S, y = OY + Math.floor(i / n) * S;
       cx.fillStyle = v === 1 ? '#7d1f9c' : '#f5ebfa'; cx.beginPath(); cx.roundRect(x + 1.2, y + 1.2, S - 2.4, S - 2.4, v === 1 && over ? 0 : S * .14); cx.fill();

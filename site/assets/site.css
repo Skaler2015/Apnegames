@@ -60,9 +60,9 @@ section{margin-top:34px}
 /* game cards */
 .grid{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}
 @media(min-width:640px){.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}}
-.game{position:relative;display:block;text-decoration:none;border-radius:22px;overflow:hidden;background:var(--c);box-shadow:0 6px 0 var(--d);transition:transform .16s,box-shadow .16s}
+.game{position:relative;display:flex;flex-direction:column;text-decoration:none;border-radius:22px;overflow:hidden;background:var(--c);box-shadow:0 6px 0 var(--d);transition:transform .16s,box-shadow .16s}
 .game img{width:100%;aspect-ratio:1;transition:transform .3s}
-.game div{padding:10px 14px 13px;background:var(--d)}
+.game div{flex:1;padding:10px 14px 13px;background:var(--d)}
 .game h3{font-size:clamp(19px,2.4vw,25px);font-weight:700}
 .game span{font-size:14px;color:#fff}
 @media(hover:hover){.game:hover{transform:translateY(-4px);box-shadow:0 10px 0 var(--d)}.game:hover img{transform:scale(1.05)}}
@@ -163,6 +163,7 @@ h1{font-size:clamp(32px,4.4vw,44px);font-weight:800}
 .text a,.narrow a:not(.btn),.article a{color:var(--sun)}
 .article p+p{margin-top:10px}.intro{font-size:17px}
 .article .soft{color:var(--soft)}
+.gtop .date{margin-right:8px}
 .date{font-weight:600;color:var(--soft);text-align:right;font-size:15px;line-height:1.25}
 .msg{border-radius:14px;padding:13px 16px;margin-top:18px;font-weight:600;background:#0b6b50;color:#fff}.msg.bad{background:#a81a40}
 .empty{margin-top:14px}
@@ -213,7 +214,7 @@ footer nav button{background:none;border:0;color:var(--sun);font-weight:600;padd
 
 /* ---------- game frame ---------- */
 .stagewrap{padding-inline:max(6px,calc(var(--gut) - 10px))}
-.shell{background:var(--felt,#0d3aa8);border-radius:22px;overflow:hidden;display:flex;flex-direction:column;position:relative;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;height:calc(100vh - 210px);height:calc(100svh - 140px - var(--nav));min-height:470px;max-height:880px}
+.shell{isolation:isolate;background:var(--felt,#0d3aa8);border-radius:22px;overflow:hidden;display:flex;flex-direction:column;position:relative;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;height:calc(100vh - 210px);height:calc(100svh - 140px - var(--nav));min-height:470px;max-height:880px}
 .shell.full{position:fixed;inset:0;z-index:50;border-radius:0;height:100%;max-height:none;min-height:0;padding:env(safe-area-inset-top,0) env(safe-area-inset-right,0) env(safe-area-inset-bottom,0) env(safe-area-inset-left,0)}
 .shell .bar{display:flex;align-items:center;gap:8px;background:var(--bar);padding:6px 10px;flex:none}
 .shell .bar div{flex:1;text-align:center;font-size:13px;line-height:1.2;color:#fff}
@@ -234,7 +235,7 @@ dialog h3{font-size:16px;margin:2px 0 8px;text-align:left}
 .frame iframe{flex:1;border:0;width:100%;background:#fff}.framebar{margin-top:12px;justify-content:center}
 .exit{position:absolute;right:10px;top:10px;z-index:5}
 #toast{z-index:9999}
-.shell.full~#toast,.noscroll #toast{bottom:90px}
+body:has(#stage) #toast{bottom:auto;top:66px;transform:translate(-50%,-20px)}body:has(#stage) #toast.on{transform:translate(-50%,0)}
 .checks{list-style:none;padding:0;margin:10px 0 0}.checks li{padding:5px 0 5px 28px;position:relative}.checks li::before{content:"";position:absolute;left:4px;top:13px;width:12px;height:12px;border-radius:50%;background:#23c99b}.checks .no{color:#ffb3bf}.checks .no::before{background:#ff4d63}
 .out:empty{display:none}
 /* admin */
@@ -246,3 +247,11 @@ dialog h3{font-size:16px;margin:2px 0 8px;text-align:left}
 @media(min-width:700px){.aitem{grid-template-columns:auto minmax(0,1fr) auto}.aitem .row{grid-column:auto}}
 .mail mark{background:var(--sun);color:var(--navy);border-radius:8px;padding:2px 9px;font-size:15px}.mail p{margin-top:6px;overflow-wrap:anywhere}
 .form input[type=color]{padding:4px;width:110px}.form input[type=file]{padding:11px}
+/* phone held sideways: controls at the sides, board in the middle */
+@media(max-width:340px){.shell .bar{gap:5px;padding-inline:6px}.shell .bar div{font-size:12px}.shell .bar b{font-size:16px}}
+@media(orientation:landscape) and (max-height:520px){
+header{position:static}body:has(#stage){--nav:0px}body:has(#stage) .menu{position:static;display:none}
+.shell{display:grid;grid-template-columns:78px minmax(0,1fr) 78px;height:calc(100svh - 12px);min-height:300px;max-height:none}
+.shell .bar{flex-direction:column;justify-content:space-between;gap:2px;padding:6px 2px}.shell .bar div{flex:none}.shell .bar button{height:42px}
+.shell .tools{grid-template-columns:1fr!important;padding:4px}.shell .tools button{min-height:0}
+}
