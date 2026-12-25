@@ -13,7 +13,7 @@ RewriteCond %{HTTPS} !=on
 RewriteCond %{HTTP:X-Forwarded-Proto} !=https
 RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
 # Private folders and hidden files
-RewriteRule ^(app|storage)(/|$) - [F,L]
+RewriteRule ^(app|storage|tools|apnegames-data)(/|$) - [F,L]
 RewriteRule (^|/)\.(?!well-known/) - [F,L]
 # Only index.php may run as PHP
 RewriteCond %{REQUEST_URI} !^/index\.php$

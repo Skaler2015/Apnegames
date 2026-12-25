@@ -1,5 +1,7 @@
-site/app/config.php
-site/storage/sessions/*
-site/storage/tmp/*
+app/config.php
+storage/sessions/*
+storage/tmp/*
+storage/config.php
+storage/games/
+gamefiles/.restored
 *.log
-site/gamefiles/.restored
