@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Apne Games sample</title>
+<meta name="claude:search" content="Working design sample for Apne Games, a free browser games website. Shows a night-blue home page with colourful illustrated game cards, search and categories, and a game page with a fully playable Klondike Solitaire: draw one or three, undo, hint and auto complete.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#110c38">
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/baloo2.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="games/solitaire/game.css">
+</head>
+<body>
+<p class="note">Design sample: Solitaire is playable. Other games and their numbers are examples.</p>
+<header><div class="wrap">
+  <a class="brand" href="#home"><img src="assets/logo.svg" alt="" width="38" height="38">Apne Games</a>
+  <nav class="menu" aria-label="Main">
+    <a href="#home"><svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7M6 9v11h12V9M10 20v-6h4v6"/></svg>Home</a>
+    <a href="#games"><svg viewBox="0 0 24 24"><path d="M7 7h10a5 5 0 0 1 5 5v3a3.5 3.5 0 0 1-6.3 2H8.3A3.5 3.5 0 0 1 2 15v-3a5 5 0 0 1 5-5ZM7 10.5v4M5 12.5h4M16 11h.01M18 14h.01"/></svg>Games</a>
+    <a href="#home" data-later="Daily Sudoku"><svg viewBox="0 0 24 24"><path d="M4 6h16v14H4ZM4 10h16M8 3v4M16 3v4M9 15l2 2 4-4"/></svg>Daily</a>
+    <a href="#home" data-later="Profile"><svg viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4 21c0-4 3.5-6 8-6s8 2 8 6"/></svg>Profile</a>
+  </nav>
+  <button class="btn" data-later="Sign up">Sign up</button>
+</div></header>
+
+<main id="v-home">
+  <div class="hero">
+    <img src="assets/hero.svg" alt="" width="1200" height="600">
+    <div class="wrap">
+      <h1>Free games, ready to play</h1>
+      <p>Cards, puzzles and board games. No download and no account needed.</p>
+      <div class="row"><a class="btn" href="#solitaire">Play Solitaire</a><a class="btn alt" href="#games">All games</a></div>
+    </div>
+  </div>
+  <div class="wrap">
+    <div class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13ZM15.5 15.5 21 21"/></svg><input id="q" type="search" placeholder="Search games" aria-label="Search games" autocomplete="off"></div>
+    <div id="found" hidden><section><div class="sec"><h2 id="foundh"></h2></div><div class="grid" id="foundg"></div></section></div>
+    <div id="rest">
+      <section><div class="sec"><h2>Continue playing</h2></div><div class="wide" id="cont"></div></section>
+      <section><div class="sec"><h2>Popular games</h2><a href="#games">See all</a></div><div class="grid" id="pop"></div></section>
+    </div>
+  </div>
+  <div class="daily"><div class="wrap">
+    <div><h2>Daily Sudoku</h2><p>One new puzzle every day, the same for every player. Solve it to keep your streak alive.</p><button class="btn" data-later="Daily Sudoku">Play today's puzzle</button></div>
+    <div class="week" id="week" aria-label="Example of a weekly streak"></div>
+  </div></div>
+  <div class="wrap">
+    <section><div class="sec"><h2>New games</h2></div><div class="wide" id="new"></div></section>
+    <section><div class="sec"><h2>Categories</h2></div><div class="cats" id="cats"></div></section>
+  </div>
+</main>
+
+<main id="v-games" class="wrap" hidden>
+  <section style="margin-top:26px"><h1 id="gh" style="font-size:34px">All games</h1><p id="gd" style="color:var(--soft);margin-top:6px"></p><div class="chips" id="chips"></div><div class="grid" id="all"></div></section>
+</main>
+
+<main id="v-solitaire" hidden>
+  <div class="wrap" style="padding-inline:max(6px,min(4vw,calc(4vw - 8px)))">
+    <div class="gtop"><a class="icon" href="#home" aria-label="Back to home"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></a><h1>Solitaire</h1><button class="btn alt" id="how" style="min-height:44px;padding:4px 16px;font-size:16px;box-shadow:none">How to play</button></div>
+    <div id="sol"></div>
+  </div>
+  <div class="wrap">
+    <div class="article">
+      <div>
+        <section id="howto"><h2>How to play Solitaire</h2><ol>
+          <li>Build four foundations at the top, one per suit, from ace up to king.</li>
+          <li>On the seven columns, place cards in descending order and alternating colours: a red 6 goes on a black 7.</li>
+          <li>Move a face-up run together. When a face-down card is uncovered, it turns over.</li>
+          <li>Only a king, or a run that starts with a king, can fill an empty column.</li>
+          <li>Tap the stock when you run out of moves. When it is empty, tap again to turn the waste pile over.</li></ol>
+          <p style="margin-top:12px">Tap a card and it moves to the best place, or drag it where you want it.</p></section>
+        <section><h2>Tips</h2><ul>
+          <li>Turn over face-down cards first. They matter more than quick points.</li>
+          <li>Do not empty a column until you have a king ready to fill it.</li>
+          <li>Work on the longest columns early, since they hide the most cards.</li>
+          <li>Keep low cards on the columns if they still give the other colour a place to land.</li></ul></section>
+        <section><h2>Questions</h2>
+          <details><summary>Can every game be won?</summary><p>No. The cards are shuffled at random, so some deals have no solution. Draw 1 gives you a much better chance than Draw 3.</p></details>
+          <details><summary>What is the difference between Draw 1 and Draw 3?</summary><p>Draw 1 turns over one stock card at a time. Draw 3 turns over three, and only the top one can be played, so you have to plan the order.</p></details>
+          <details><summary>How is the score worked out?</summary><p>You get 10 points for each card sent to a foundation, and 5 for turning over a card or playing one from the waste pile. Turning the waste pile over costs points. A win in under 10 minutes adds a time bonus.</p></details>
+          <details><summary>Is my game saved?</summary><p>Yes. Your game is saved in this browser after every move, so you can close the page and carry on later.</p></details></section>
+      </div>
+      <div>
+        <section><h2>Keyboard</h2><p style="line-height:2.3"><kbd>D</kbd>Draw &nbsp; <kbd>U</kbd>Undo &nbsp; <kbd>H</kbd>Hint<br><kbd>A</kbd>Auto &nbsp; <kbd>N</kbd>New game &nbsp; <kbd>R</kbd>Restart<br><kbd>P</kbd>Pause &nbsp; <kbd>M</kbd>Sound &nbsp; <kbd>F</kbd>Full screen</p></section>
+        <section><h2>Your record</h2><div class="stats" id="rec" style="max-width:380px;margin-top:14px"></div></section>
+      </div>
+    </div>
+    <section><div class="sec"><h2>Related games</h2></div><div class="grid" id="rel"></div></section>
+  </div>
+</main>
+
+<footer><div class="wrap">
+  <a class="brand" href="#home"><img src="assets/logo.svg" alt="" width="38" height="38">Apne Games</a>
+  <nav aria-label="Footer"><a href="#home" data-later="About">About</a><a href="#home" data-later="Contact">Contact</a><a href="#home" data-later="Privacy Policy">Privacy Policy</a><a href="#home" data-later="Terms">Terms</a><a href="#home" data-later="Disclaimer">Disclaimer</a></nav>
+  <p>Always free. No payments, no betting, no cash prizes.</p>
+</div></footer>
+<dialog id="dlg"></dialog>
+<div id="toast" role="status"></div>
+<script src="assets/apne-api.js"></script>
+<script src="games/solitaire/game.js"></script>
+<script src="assets/sample.js"></script>
+</body>
+</html>

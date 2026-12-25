@@ -1,0 +1,31 @@
+#sol{background:#0d7a5c;border-radius:22px;overflow:hidden;display:flex;flex-direction:column;position:relative;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
+  height:calc(100vh - 210px);height:calc(100svh - 60px - 66px - var(--nav) - 14px);min-height:430px;max-height:860px}
+#sol.full{position:fixed;inset:0;z-index:50;border-radius:0;height:100%;max-height:none;min-height:0;padding:env(safe-area-inset-top,0) env(safe-area-inset-right,0) env(safe-area-inset-bottom,0) env(safe-area-inset-left,0)}
+#sol .bar{display:flex;align-items:center;gap:8px;background:#075040;padding:6px 10px}
+#sol .bar div{flex:1;text-align:center;font-size:13px;line-height:1.2;color:#c4f0e0}
+#sol .bar b{display:block;font:700 19px/1.1 var(--head);color:#fff;font-variant-numeric:tabular-nums}
+#sol .bar button{width:44px;height:44px;border:0;border-radius:12px;background:#0d7a5c;display:grid;place-items:center;flex:none}
+#sol svg.i{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#sol .felt{flex:1;position:relative;min-height:0;width:100%;max-width:860px;margin:auto;touch-action:none}
+#sol .tools{display:grid;grid-template-columns:repeat(5,1fr);background:#075040;padding:5px 6px}
+#sol .tools button{border:0;background:none;border-radius:12px;min-height:54px;display:grid;place-items:center;align-content:center;gap:2px;font-size:13px;font-weight:600;color:#fff}
+#sol .tools button:active{background:#0d7a5c}
+#sol .tools button.ready{background:var(--sun);color:var(--navy)}
+#sol .tools button.ready svg{stroke:var(--navy)}
+#sol .tools button:disabled{opacity:.45}
+
+#sol .slot,#sol .pc{position:absolute;left:0;top:0;width:var(--w);height:var(--h);border-radius:calc(var(--w)*.12)}
+#sol .slot{border:2px solid #4fae93;background:#0a6a50;padding:0;display:grid;place-items:center}
+#sol .slot svg{width:52%;fill:#35987c}
+#sol .slot svg.i{stroke:#8ddcc4;fill:none}
+#sol .pc{transition:transform .2s cubic-bezier(.2,.8,.3,1);background:#fff;box-shadow:0 0 0 1px #0a1c3a55,0 2px 3px #00231a55;color:#1b1646;padding:0;border:0;text-align:left;will-change:transform}
+#sol .pc.drag{transition:none;box-shadow:0 0 0 1px #0a1c3a55,0 12px 20px #00231aaa}
+#sol .pc.red{color:#d91f40}
+#sol .pc .r{position:absolute;left:7%;top:2%;font:800 calc(var(--w)*.44)/1 var(--head);letter-spacing:-.04em}
+#sol .pc .s{position:absolute;right:7%;top:5.5%;width:29%;fill:currentColor}
+#sol .pc .m{position:absolute;left:50%;bottom:7%;width:58%;transform:translateX(-50%);fill:currentColor}
+#sol .pc.down{background:#4b39c4 url(../../assets/mark.svg) center/62% no-repeat;box-shadow:inset 0 0 0 calc(var(--w)*.06) #fff,0 0 0 1px #0a1c3a55}
+#sol .pc.down *{display:none}
+#sol .hint{animation:solhint .55s ease-in-out 4 alternate}
+@keyframes solhint{to{box-shadow:0 0 0 4px #ffc93c,0 0 16px 4px #ffc93c}}
+#sol .cover{position:absolute;inset:0;z-index:9000;background:#075040;display:grid;place-content:center;justify-items:center;gap:16px;text-align:center;padding:20px}

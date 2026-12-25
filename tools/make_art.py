@@ -1,0 +1,121 @@
+"""Draws the Apne Games logo, favicon, hero and game thumbnails as SVG.
+Usage: python3 make_art.py <Baloo2-ExtraBold.ttf> <output dir>   (developer tool, not part of the site ZIP)"""
+import sys, os
+from fontTools.ttLib import TTFont
+from fontTools.pens.svgPathPen import SVGPathPen
+from fontTools.pens.transformPen import TransformPen
+F = TTFont(sys.argv[1]); OUT = sys.argv[2]
+GS, CM, HM = F.getGlyphSet(), F.getBestCmap(), F['hmtx']
+CAP = F['OS/2'].sCapHeight or 620
+
+def text(s, x, y, size, fill, extra=''):
+    """Text as a path, centred on x,y. size = cap height."""
+    k = size / CAP; w = sum(HM[CM[ord(c)]][0] for c in s) * k
+    pen = SVGPathPen(GS, ntos=lambda v: f'{v:.1f}'.rstrip('0').rstrip('.')); cx = x - w / 2
+    for c in s:
+        g = CM[ord(c)]; GS[g].draw(TransformPen(pen, (k, 0, 0, -k, cx, y + size / 2))); cx += HM[g][0] * k
+    return f'<path fill="{fill}" {extra}d="{pen.getCommands()}"/>'
+
+def g(body, x=0, y=0, s=1, r=0): return f'<g transform="translate({x} {y}) rotate({r}) scale({s})">{body}</g>'
+SUIT = {
+ 'h': '<path d="M0 44C-62 2-54-42-26-42-10-42 0-31 0-20 0-31 10-42 26-42 54-42 62 2 0 44Z"/>',
+ 's': '<path d="M0-48C10-26 47-8 47 16 47 37 18 41 6 25 8 36 14 43 21 47H-21C-14 43-8 36-6 25-18 41-47 37-47 16-47-8-10-26 0-48Z"/>',
+ 'd': '<path d="M0-48C10-28 22-12 37 0 22 12 10 28 0 48-10 28-22 12-37 0-22-12-10-28 0-48Z"/>',
+ 'c': '<path d="M-7 20C-20 40-48 30-46 8-44-10-26-16-16-8-30-26-20-48 0-48S30-26 16-8C26-16 44-10 46 8 48 30 20 40 7 20 8 34 14 42 21 47H-21C-14 42-8 34-7 20Z"/>'}
+def suit(k, x, y, s, fill): return f'<g fill="{fill}">{g(SUIT[k], x, y, s)}</g>'
+RED, INK = '#e62e4d', '#1b1646'
+def card(rank, k, x, y, s=1, r=0):
+    c = RED if k in 'hd' else INK
+    b = '<rect x="-72" y="-96" width="150" height="206" rx="17" fill="#0a0630" opacity=".28"/><rect x="-75" y="-105" width="150" height="210" rx="17" fill="#fff"/><path d="M75-10V88A17 17 0 0 1 58 105H-58A17 17 0 0 1-75 88V70Q30 70 75-10Z" fill="#e4e2f5"/>'
+    b += text(rank, -48, -76, 30, c) + suit(k, -48, -38, .3, c) + suit(k, 12, 26, .92, c)
+    return g(b, x, y, s, r)
+def pawn(x, y, s, col, dark, hi='#fff'):
+    b = f'<ellipse cx="12" cy="56" rx="50" ry="13" fill="#0a0630" opacity=".28"/><path d="M-37 46C-36 24-15 8-12-20H12C15 8 36 24 37 46 37 66-37 66-37 46Z" fill="{col}"/><path d="M4-20H12C15 8 36 24 37 46 37 57 18 61 2 61 20 40 12 6 4-20Z" fill="{dark}"/><ellipse cy="-19" rx="19" ry="6" fill="{dark}"/><circle cy="-42" r="25" fill="{col}"/><path d="M12-64A25 25 0 0 1-8-18.300 30 30 0 0 0 12-64Z" fill="{dark}"/><ellipse cx="-9" cy="-51" rx="7" ry="5" fill="{hi}" opacity=".85" transform="rotate(-30 -9 -51)"/>'
+    return g(b, x, y, s)
+PIP = {1: [(0,0)], 2: [(-1,-1),(1,1)], 3: [(-1,-1),(0,0),(1,1)], 5: [(-1,-1),(1,-1),(0,0),(-1,1),(1,1)], 6: [(-1,-1),(-1,0),(-1,1),(1,-1),(1,0),(1,1)]}
+def die(x, y, s, faces=(5,3,6), cols=('#fff','#e3e0f6','#c3bee6')):
+    b = '<ellipse cx="14" cy="50" rx="66" ry="24" fill="#0a0630" opacity=".25"/>'
+    for n, m, c in zip(faces, ('.866 .5 -.866 .5 0 -50', '.866 .5 0 1 -43.300 0', '.866 -.5 0 1 43.300 0'), cols):
+        m = {0:'.866 .5 -.866 .5 0 -25', 1:'.866 .5 0 1 -21.650 12.500', 2:'.866 -.5 0 1 21.650 12.500'}[('#fff','#e3e0f6','#c3bee6').index(c)]
+        b += f'<g transform="matrix({m})"><rect x="-25.300" y="-25.300" width="50.600" height="50.600" rx="5" fill="{c}"/>' + ''.join(f'<circle cx="{px*13}" cy="{py*13}" r="5" fill="{RED if n == 1 else INK}"/>' for px, py in PIP[n]) + '</g>'
+    return g(b, x, y, s)
+def knight(x, y, s, col, dark, eye=INK, flip=1):
+    b = f'<ellipse cx="125" cy="246" rx="104" ry="16" fill="#0a0630" opacity=".28"/><path d="M58 204C58 164 94 146 97 112 84 122 74 122 62 134 50 146 30 144 23 130 17 116 24 104 34 92 45 78 46 60 62 46 65 32 65 18 71 6 85 12 93 21 99 30 154 34 186 82 181 142 180 168 173 188 171 204Z" fill="{col}"/><path d="M99 30C154 34 186 82 181 142 180 168 173 188 171 204H132C158 160 160 78 99 30Z" fill="{dark}"/><path d="M126 58L148 52M144 88L168 82M152 120L178 118M149 152L176 154" stroke="{col}" stroke-width="7" stroke-linecap="round"/><circle cx="79" cy="68" r="7.500" fill="{eye}"/><path d="M30 122Q38 126 44 119" stroke="{eye}" stroke-width="5" stroke-linecap="round" fill="none"/><rect x="42" y="198" width="146" height="22" rx="11" fill="{col}"/><path d="M130 198H177A11 11 0 0 1 177 220H120Z" fill="{dark}"/><path d="M28 246C28 224 40 218 56 218H174C190 218 202 224 202 246 202 254 28 254 28 246Z" fill="{col}"/><path d="M130 218H174C190 218 202 224 202 246 202 251 160 252 112 252 126 242 132 230 130 218Z" fill="{dark}"/>'
+    return f'<g transform="translate({x} {y}) scale({s*flip} {s})">{b}</g>'
+def tile(t, x, y, w, col, dark, ink='#fff', h=None, r=0, d=14):
+    return g(f'<rect x="{-w/2}" y="{-w/2+d}" width="{w}" height="{w}" rx="{w*.16}" fill="{dark}"/><rect x="{-w/2}" y="{-w/2}" width="{w}" height="{w}" rx="{w*.16}" fill="{col}"/>' + (text(t, 0, 0, h or w*.4, ink) if t else ''), x, y, 1, r)
+def out(name, body, w=400, h=400, bg=None, extra=''):
+    p = os.path.join(OUT, name); os.makedirs(os.path.dirname(p), exist_ok=True)
+    open(p, 'w').write(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}">{extra}' + (f'<path fill="{bg}" d="M0 0H{w}V{h}H0Z"/>' if bg else '') + body.replace('.300', '.3').replace('.500', '.5').replace('.650', '.65') + '</svg>')
+
+# --- thumbnails ---
+rays = lambda c, o=1: f'<circle cx="200" cy="215" r="165" fill="{c}" opacity="{o}"/>'
+out('thumbs/solitaire.svg', rays('#ff6b74') + '<path d="M0 330Q200 270 400 330V400H0Z" fill="#b81c47"/>' + card('Q','d',118,232,1.18,-19) + card('K','s',205,205,1.18,-2) + card('A','h',292,236,1.18,16), bg='#ec3f5c')
+
+b = '<g transform="translate(200 236) rotate(-14)">'
+for x, y, c in ((-260,-260,'#e8384f'), (60,-260,'#1fa971'), (-260,60,'#2c6bed'), (60,60,'#ffb800')):
+    b += f'<rect x="{x}" y="{y}" width="200" height="200" rx="26" fill="{c}"/><rect x="{x+34}" y="{y+34}" width="132" height="132" rx="20" fill="#fff"/>'
+b += '<path d="M-52-260H52V260H-52ZM-260-52H260V52H-260Z" fill="#fff8e4"/>'
+for i in range(-5, 6):
+    if abs(i) > 1:
+        for j in (-1, 0, 1):
+            c = '#fff8e4' if j else ('#2c6bed' if 0 else {True:'#1fa971', False:'#2c6bed'}[i < 0])
+            b += f'<rect x="{j*34-15}" y="{i*34-15}" width="30" height="30" rx="6" fill="{c}" stroke="#e5d5a8" stroke-width="2"/>'
+            c = '#fff8e4' if j else ('#e8384f' if i < 0 else '#ffb800')
+            b += f'<rect x="{i*34-15}" y="{j*34-15}" width="30" height="30" rx="6" fill="{c}" stroke="#e5d5a8" stroke-width="2"/>'
+b += '<path d="M-52-52L0 0-52 52Z" fill="#e8384f"/><path d="M-52-52H52L0 0Z" fill="#1fa971"/><path d="M52-52V52L0 0Z" fill="#ffb800"/><path d="M-52 52H52L0 0Z" fill="#2c6bed"/></g>'
+out('thumbs/ludo.svg', b + pawn(112,212,1.55,'#ff4d63','#b81c3b') + pawn(292,170,1.25,'#3d85ff','#1a4fc0') + die(262,300,1.5), bg='#ffd257')
+
+b = '<g transform="translate(206 208) rotate(-9)"><rect x="-158" y="-146" width="330" height="330" rx="34" fill="#0d3aa8"/><rect x="-165" y="-165" width="330" height="330" rx="34" fill="#fff"/>'
+for i, v in enumerate('5 7 164 9'.ljust(9)):
+    cx, cy = (i%3-1)*102, (i//3-1)*102; hl = i == 4
+    b += f'<rect x="{cx-47}" y="{cy-47}" width="94" height="94" rx="14" fill="{"#ffc93c" if hl else "#dce8ff" if i%2 else "#eef3ff"}"/>'
+    if v != ' ': b += text(v, cx, cy, 52, '#1746c9' if not hl else INK)
+    else:
+        for n, (px,py) in zip('238', ((-24,-22),(4,-22),(-24,10))): b += text(n, cx+px, cy+py, 17, '#7b93cf')
+out('thumbs/sudoku.svg', rays('#4b94ff') + b + '</g>', bg='#2473f5')
+
+pic = ['0110110','1111111','1111111','0111110','0011100','0001000']
+pic = ['0100010','0110110','0111110','1101011','1111111','0110110']  # a cat face
+runs = lambda s: [len(r) for r in s.split('0') if r] or [0]
+b = '<g transform="translate(222 226) rotate(6)"><rect x="-184" y="-172" width="352" height="352" rx="30" fill="#6b1487"/><rect x="-190" y="-190" width="352" height="352" rx="30" fill="#fff"/>'
+S = 37; ox, oy = -112, -88
+for r, row in enumerate(pic):
+    for c, v in enumerate(row):
+        b += f'<rect x="{ox+c*S}" y="{oy+r*S}" width="{S-4}" height="{S-4}" rx="7" fill="{"#a42bc9" if v == "1" else "#f1e2f8"}"/>'
+    rr = runs(row)
+    for i, n in enumerate(reversed(rr)): b += text(str(n), ox-16-i*24, oy+r*S+S/2-2, 16, '#6b1487')
+for c in range(7):
+    for i, n in enumerate(reversed(runs(''.join(r[c] for r in pic)))): b += text(str(n), ox+c*S+S/2-2, oy-18-i*25, 16, '#6b1487')
+out('thumbs/nonogram.svg', rays('#cf59ea') + b + '</g>', bg='#b638d8')
+
+b = '<path d="M0 352Q200 316 400 352V400H0Z" fill="#c9420c"/>'
+for t, x, y, w, c, d, ink, h, r in (('8',86,274,104,'#ffe3a3','#d99a3c',INK,46,-8), ('64',320,280,112,'#ffc93c','#cf8a12',INK,44,9), ('2048',204,196,196,'#fff','#e0b9a4','#e84e10',41,-4), ('2',122,72,72,'#ffd9c2','#d98a5e',INK,32,10), ('16',318,92,84,'#7a2fd0','#4c178c','#fff',34,8)):
+    b += tile(t, x, y, w, c, d, ink, h, r)
+out('thumbs/2048.svg', rays('#ff9047') + b, bg='#f8691f')
+
+b = ''
+def pt(u, v): z = 1/(1+v*.55); return 200+(u*150)*z*1.0, 262+150*(1-z)*-1*1.7+138*0+138*z-0
+for v in range(6):
+    for u in range(-6, 6):
+        q = [pt(u,v), pt(u+1,v), pt(u+1,v+1), pt(u,v+1)]
+        b += f'<path fill="{"#e9fff6" if (u+v)%2 else "#0b7a5e"}" d="M' + 'L'.join(f'{a:.0f} {c:.0f}' for a, c in q) + 'Z"/>'
+out('thumbs/chess.svg', '<circle cx="215" cy="150" r="140" fill="#3cd7ab"/>' + b + pawn(326,232,1.05,'#2b2466','#17123f') + knight(52,62,1.13,'#fff','#c9d6e8'), bg='#19b88c')
+
+# --- brand: a game pawn that is also a letter A ---
+MARK = '<circle cx="32" cy="17" r="9.500" fill="{0}"/><path fill="{0}" fill-rule="evenodd" d="M27 27H37C38 37 43 44 48.500 50.500 50.500 53 49 56 46 56H42C40.500 56 39.300 55.300 38.500 54L36.600 50.500H27.400L25.500 54C24.700 55.300 23.500 56 22 56H18C15 56 13.500 53 15.500 50.500 21 44 26 37 27 27ZM32 35.500L28.800 43.500H35.200Z"/>'
+logo = '<rect width="64" height="64" rx="17" fill="#ffc93c"/><g transform="translate(-3.2 -3.2) scale(1.1)">' + MARK.format('#1b1450') + '</g>'
+out('assets/logo.svg', logo, 64, 64)
+out('assets/mark.svg', MARK.format('#ffc93c'), 64, 64)
+
+# --- hero: game pieces standing like monuments on night hills ---
+import random; random.seed(4)
+b = '<g fill="#cfc8ff">' + ''.join(f'<circle cx="{random.randint(0,1200)}" cy="{random.randint(0,300)}" r="{random.choice((1.5,2,3))}" opacity="{random.choice((.4,.6,.9))}"/>' for _ in range(70)) + '</g>'
+b += '<circle cx="790" cy="225" r="190" fill="#4a3bb0" opacity=".55"/><circle cx="790" cy="225" r="142" fill="#ffe7a6"/><path d="M845 94A142 142 0 1 1 700 335 165 165 0 0 0 845 94Z" fill="#ffd36b"/><circle cx="738" cy="182" r="17" fill="#ffd97f"/><circle cx="792" cy="150" r="9" fill="#ffd97f"/><circle cx="722" cy="246" r="10" fill="#ffd97f"/>'
+b += '<path d="M0 420C140 330 270 350 400 400S640 330 800 372 1060 300 1200 350V640H0Z" fill="#3a2d96"/>'
+b += tile('2048', 548, 318, 118, '#ff7a2f', '#b84409', '#fff', 25, -7, 16) + tile('8', 1110, 300, 96, '#2f86ff', '#174fb5', '#fff', 44, 8, 14)
+b += '<path d="M0 470C200 400 380 470 560 452S900 390 1200 440V640H0Z" fill="#2c2180"/>'
+b += card('K','s',930,330,1.12,-13) + card('A','h',1020,344,1.12,9) + knight(596,214,1.12,'#23c99b','#0f8768')
+b += '<path d="M0 540C260 470 520 520 760 508S1080 500 1200 490V640H0Z" fill="#1f1766"/>'
+b += pawn(885,470,1.25,'#ff4d63','#b81c3b') + die(1080,500,1.35) + pawn(560,492,1.05,'#ffc93c','#cf8a12')
+out('assets/hero.svg', b, 1200, 600, extra='<defs><linearGradient id="s" x2="0" y2="1"><stop stop-color="#17114a"/><stop offset="1" stop-color="#3f31a3"/></linearGradient></defs><path fill="url(#s)" d="M0 0H1200V600H0Z"/>')
