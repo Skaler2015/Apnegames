@@ -531,3 +531,5 @@ table .pl{display:inline-grid;place-items:center;min-width:34px;height:34px;bord
 @media not all and (orientation:landscape) and (max-height:520px){.dailypage .shell:not(.full){height:calc(100vh - 270px);height:calc(100svh - 200px - var(--nav));min-height:440px}}
 @media(min-width:1100px) and (min-height:521px){.dailypage .shell:not(.full){height:calc(100svh - 212px)}}
 .shell:not(.full) .bar [data-a=look]{display:none}
+/* phones without a full screen mode of their own (iPhone): the game must cover the header and the bottom menu */
+.noscroll .stagewrap.gwrap{z-index:60}
