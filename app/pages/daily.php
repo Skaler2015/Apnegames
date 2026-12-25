@@ -13,8 +13,8 @@ $T = [
 ][$kind];
 $data = match ($kind) { 'sudoku' => ['game' => 'daily', 'puzzle' => daily_puzzle($day)['puzzle']], 'nonogram' => ['game' => 'daily-nonogram', 'clues' => NonogramMaker::make($day)['cl']], 'solitaire' => ['game' => 'daily-solitaire', 'deck' => daily_deck($day)] };
 ob_start(); ?>
-<div class="wrap stagewrap">
-  <div class="gtop"><a class="icon" href="/" aria-label="Back to home"><?= icon('back') ?></a><h1><?= $name ?></h1><span class="date"><?= e($nice) ?></span></div>
+<div class="wrap stagewrap gwrap" style="--gc:<?= e(game($kind)['dark']) ?>">
+  <div class="gtop"><a class="icon" href="/" aria-label="Back to home"><?= icon('back') ?></a><h1><?= $name ?></h1><span class="date"><?= e($nice) ?></span><button class="icon needjs" id="look" type="button" aria-label="Board settings"><?= icon('look') ?></button></div>
   <?php if (count($kinds) > 1): ?><nav class="dtabs" aria-label="Today's puzzles"><?php foreach ($kinds as $k => $x): ?><a href="<?= $x[1] ?>" data-daily="<?= $k ?>"<?= $k === $kind ? ' aria-current="page"' : '' ?>><?= ucfirst($k) ?></a><?php endforeach; ?></nav><?php endif; ?>
   <div class="shell" id="stage"><noscript>Please turn on JavaScript to play.</noscript></div>
 </div>
@@ -32,5 +32,5 @@ ob_start(); ?>
 </div>
 <?php
 render(['title' => $T[0], 'desc' => $T[1], 'nav' => 'daily', 'play' => true, 'class' => 'gamepage dailypage', 'ads' => true, 'image' => "/assets/og/daily-$kind.png",
-    'ld' => [crumbs([['Home', '/'], [$name, $path]])], 'css' => ["$dir/game.css"], 'js' => ['assets/shell.js', "$dir/game.js", 'assets/home.js'],
-    'data' => $data + ['name' => $name, 'today' => $day, 'kinds' => array_map(fn($k, $x) => [$k, $x[0], $x[1]], array_keys($kinds), $kinds), 'files' => [asset("$dir/game.js"), asset("$dir/game.css")]]], ob_get_clean());
+    'ld' => [crumbs([['Home', '/'], [$name, $path]])], 'css' => ["$dir/game.css"], 'js' => array_merge(['assets/shell.js', 'assets/plus.js'], is_file(ROOT . "/$dir/engine.js") ? ["$dir/engine.js"] : [], ["$dir/game.js", 'assets/home.js']),
+    'data' => $data + ['name' => $name, 'thumb' => thumb(game($kind)), 'today' => $day, 'kinds' => array_map(fn($k, $x) => [$k, $x[0], $x[1]], array_keys($kinds), $kinds), 'files' => array_map(fn($f) => asset("$dir/" . basename($f)), glob(ROOT . "/$dir/*.{js,css}", GLOB_BRACE))]], ob_get_clean());

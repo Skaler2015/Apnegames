@@ -12,3 +12,4 @@
 .sol .pc.down *{display:none}
 .sol .hint{animation:solhint .55s ease-in-out 4 alternate}
 @keyframes solhint{to{box-shadow:0 0 0 4px #ffc93c,0 0 16px 4px #ffc93c}}
+.cb.sol .pc.red{color:#b34700}.cb.sol .pc.red .m{stroke:#17231f;stroke-width:1.2}

@@ -18,3 +18,4 @@
 .sud .two [aria-pressed=true]{background:var(--sun);color:var(--navy)}
 .sud .g .pop{animation:sudpop .35s}@keyframes sudpop{50%{scale:1.18}}
 @media(orientation:landscape) and (max-height:520px){.sud .board{display:grid;grid-template:1fr auto/minmax(0,1fr) 220px;align-items:center}.sud .area{grid-row:1/3;height:100%}.sud .pad{grid-template-columns:repeat(3,1fr);align-self:start;grid-area:2/2}.sud .two{align-self:end;grid-area:1/2}}
+.cb.sud .g .bad{color:#17231f;background:#ffd08a;text-decoration:line-through}

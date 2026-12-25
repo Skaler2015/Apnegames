@@ -15,6 +15,7 @@ const CATS = [
 const ICONS = [
     'home' => 'M3 11 12 4l9 7M6 9v11h12V9M10 20v-6h4v6', 'games' => 'M7 7h10a5 5 0 0 1 5 5v3a3.5 3.5 0 0 1-6.3 2H8.3A3.5 3.5 0 0 1 2 15v-3a5 5 0 0 1 5-5ZM7 10.5v4M5 12.5h4M16 11h.01M18 14h.01',
     'daily' => 'M4 6h16v14H4ZM4 10h16M8 3v4M16 3v4M9 15l2 2 4-4', 'profile' => 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4 21c0-4 3.5-6 8-6s8 2 8 6', 'search' => 'M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13ZM15.5 15.5 21 21', 'back' => 'M15 5l-7 7 7 7', 'close' => 'M6 6l12 12M18 6 6 18', 'check' => 'M4 12l5 5L20 6',
+    'look' => 'M4 7h9M17 7h3M4 17h3M11 17h9M13 7a2 2 0 1 0 4 0 2 2 0 1 0-4 0M7 17a2 2 0 1 0 4 0 2 2 0 1 0-4 0', 'help' => 'M9 9a3 3 0 1 1 4.2 2.8C12.4 12.2 12 13 12 14M12 17.5v.5M12 3a9 9 0 1 0 .01 0',
     'sun' => 'M12 16.5a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9ZM12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4', 'moon' => 'M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z'];
 /* how many people can play, and other words people search for. Uploaded games simply go without. */
 const PLAYERS = ['solitaire' => '1 player', 'ludo' => '1 to 4 players, one device', 'sudoku' => '1 player', '2048' => '1 player', 'chess' => '1 player vs computer', 'nonogram' => '1 player',

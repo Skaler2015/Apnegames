@@ -2,7 +2,7 @@
 (() => {
   'use strict';
   const ID = 'snakes-ladders', UP = { 3: 24, 7: 34, 12: 31, 20: 41, 28: 55, 36: 57, 50: 69, 63: 82, 71: 90 }, DOWN = { 98: 65, 94: 73, 88: 53, 79: 42, 61: 22, 47: 15, 39: 18, 26: 5 }, JUMP = { ...UP, ...DOWN };
-  const C = [['#e8384f', 'Red'], ['#2c6bed', 'Blue'], ['#14915f', 'Green'], ['#8f2fb5', 'Purple']], SKIN = [['#e0662f', '#ffd257'], ['#2f8f4e', '#d3f06b'], ['#7a3fc0', '#ffb3e0'], ['#c22f52', '#ffc4a3']];
+  const C = Apne.cb ? [['#c24e00', 'Orange'], ['#0072b2', 'Blue'], ['#222', 'Black'], ['#a3437c', 'Pink']] : [['#e8384f', 'Red'], ['#2c6bed', 'Blue'], ['#14915f', 'Green'], ['#8f2fb5', 'Purple']], SKIN = [['#e0662f', '#ffd257'], ['#2f8f4e', '#d3f06b'], ['#7a3fc0', '#ffb3e0'], ['#c22f52', '#ffc4a3']];
   let s = null, ui, brd, say, die, pawns = [], job = 0, moving = false;
   const xy = n => { if (!n) return [-.05, 9.5]; const r = Math.floor((n - 1) / 10), c = (n - 1) % 10; return [(r % 2 ? 9 - c : c) + .5, 9 - r + .5]; };
   const name = i => s.mode === 'friends' ? C[i][1] : i ? s.count > 2 ? `Computer ${i}` : 'Computer' : 'You', human = i => s.mode === 'friends' || !i;
@@ -38,7 +38,7 @@
   async function auto() { if (s.over || human(s.turn)) return; const id = job; await Apne.wait(Apne.still() ? 300 : 800); while (ui.busy && id === job) await Apne.wait(150); if (id === job && !moving) roll(); }
   function finish(i) { const won = human(i); ui.end({ won }); store(); Apne.play(won ? 'win' : 'lose'); ui.result(name(i) === 'You' ? 'You won!' : `${name(i)} wins!`, 'First to square 100.', [[s.rolls, 'Rolls'], [Apne.time(ui.secs), 'Time'], [s.count, 'Players']], [['Play again', () => begin(s.mode, s.count)], ['Change players', create, 'alt']]); }
   const create = () => ui.setup('New game', [['mode', 'Play with', [['cpu', 'Computer'], ['friends', 'Friends']], s?.mode || 'cpu'], ['count', 'Players in total', [[2, '2'], [3, '3'], [4, '4']], s?.count || 2]], v => begin(v.mode, +v.count), 'Friends share this device and take turns.');
-  ui = Apne.shell({ id: ID, cls: 'snl', color: ['#3f7d1f', '#285510'], info: [['time', 'Time'], ['sq', 'Square'], ['rolls', 'Rolls']], store, resultDelay: 900, tools: [], keys: [['Space', 'Roll the die']], onPause: on => { if (!on) auto(); },
+  ui = Apne.shell({ id: ID, cls: 'snl', redye: true, color: ['#3f7d1f', '#285510'], info: [['time', 'Time'], ['sq', 'Square'], ['rolls', 'Rolls']], store, resultDelay: 900, tools: [], keys: [['Space', 'Roll the die']], onPause: on => { if (!on) auto(); },
     onKey(e, k) { if (k === ' ' || k === 'enter' && e.target === document.body) { if (s && human(s.turn)) roll(); return true; } }, restart() { ui.ask('<h2>Restart this game?</h2><p>Every player goes back to the start.</p>', [['Restart', () => begin(s.mode, s.count)], ['Keep playing']]); }, create });
   ui.board.innerHTML = `<div class="col"><div class="who"></div><div class="area"><div class="sb" role="img" aria-label="Board with squares 1 to 100, nine ladders and eight snakes">${art().replaceAll('.500', '.5').replaceAll('.800', '.8').replaceAll('.600', '.6')}</div></div><div class="throw"><button class="die" type="button"></button><p class="say" role="status"></p></div></div>`;
   brd = ui.board.querySelector('.sb'); say = ui.board.querySelector('.say'); die = ui.board.querySelector('.die'); face(6); die.onclick = roll; Apne.fit(brd.parentNode, brd, 1, 640, 12);

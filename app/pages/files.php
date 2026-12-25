@@ -18,6 +18,6 @@ case '/offline':
     render(['title' => 'You are offline', 'noindex' => true], '<div class="wrap narrow center"><img src="' . asset('assets/404.svg') . '" alt="" width="300" height="200"><h1>You are offline</h1><p>This page is not saved on your device yet. These games are ready to play:</p><div class="row mid" id="offlist"></div></div>');
 case '/sw.js':
     header('Content-Type: application/javascript; charset=utf-8'); header('Cache-Control: no-cache');
-    $shell = ['/offline']; foreach (['assets/site.css', 'assets/apne.js', 'assets/shell.js', 'assets/home.js', 'assets/logo.svg', 'assets/404.svg'] as $f) $shell[] = asset($f); array_push($shell, '/assets/fonts/bricolage.woff2', '/assets/fonts/figtree.woff2', '/manifest.webmanifest');
+    $shell = ['/offline']; foreach (['assets/site.css', 'assets/apne.js', 'assets/shell.js', 'assets/plus.js', 'assets/home.js', 'assets/logo.svg', 'assets/404.svg'] as $f) $shell[] = asset($f); array_push($shell, '/assets/fonts/bricolage.woff2', '/assets/fonts/figtree.woff2', '/manifest.webmanifest');
     exit('const SHELL=' . json_encode($shell, JSON_UNESCAPED_SLASHES) . ";\n" . file_get_contents(APP . '/data/sw.js'));
 }

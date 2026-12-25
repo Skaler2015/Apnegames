@@ -9,3 +9,4 @@
 .four .hint{box-shadow:inset 0 0 0 calc(var(--w)*.012) #fff}
 .four .fb button:focus-visible{outline:3px solid #fff;outline-offset:1px}
 .dot{display:inline-block;width:18px;height:18px;border-radius:50%;vertical-align:-3px;margin-right:8px;box-shadow:none!important}.dot.r{background:radial-gradient(circle,#fff 25%,#e8404f 29%)}
+.cb.four .r i{background:#0072b2;box-shadow:inset 0 0 0 calc(var(--w)*.014) #7cc4f0}.cb .dot.r{background:radial-gradient(circle,#fff 25%,#0072b2 29%)}

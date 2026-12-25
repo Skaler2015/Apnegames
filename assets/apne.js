@@ -20,7 +20,7 @@
     const j = await r.json(); if (!r.ok) throw Object.assign(new Error(j.error), { code: j.code, status: r.status }); return j;
   };
   const allSaves = () => Object.fromEntries(raw.keys().filter(k => k.startsWith('save.')).map(k => [k.slice(5), get(k, null)]).filter(x => x[1]));
-  const wipe = () => { for (const k of raw.keys()) if (/^(save\.|stats$|daily$|dailies$|queue$|dirty$|mergeId$)/.test(k)) raw.set(k, null); };
+  const wipe = (all = true) => { if (all) raw.set('hist', null); for (const k of raw.keys()) if (/^(save\.|stats$|daily$|dailies$|queue$|dirty$|mergeId$)/.test(k)) raw.set(k, null); };
   const adopt = d => { /* the account copy replaces the local one, except for things not sent yet */
     const dirty = get('dirty', []);
     set('stats', d.stats); set('daily', { ...d.daily });
@@ -61,17 +61,17 @@
           let id = get('mergeId', null); if (!id) set('mergeId', id = newId());
           d = await api('merge', { id, stats, saves, daily, dailies }); if (!d.skipped) setTimeout(() => Apne.toast('Your progress is now saved in your account.'), 600);
         } else d = await api('pull', {});
-        wipe(); set('owner', me.uid); adopt(d);
+        wipe(false); set('owner', me.uid); adopt(d);
       }
     } catch (e) { if (owner !== me.uid) signedIn = false; }
   };
 
   /* ---------- sound ---------- */
   let ctx, sound = get('sound', true);
-  const NOTES = { move: [[420, 0, .06]], draw: [[300, 0, .05]], good: [[620, 0, .07], [830, .06, .1]], bad: [[170, 0, .12]], roll: [[240, 0, .04], [310, .06, .04], [260, .12, .04], [380, .19, .07]], take: [[520, 0, .05], [260, .05, .14]], lose: [[392, 0, .16], [330, .15, .16], [262, .3, .3]], win: [[523, 0, .14], [659, .13, .14], [784, .26, .14], [1047, .39, .32]] };
+  const NOTES = { move: [[420, 0, .06]], draw: [[300, 0, .05]], good: [[620, 0, .07], [830, .06, .1]], bad: [[170, 0, .12]], roll: [[240, 0, .04], [310, .06, .04], [260, .12, .04], [380, .19, .07]], take: [[520, 0, .05], [260, .05, .14]], lose: [[392, 0, .16], [330, .15, .16], [262, .3, .3]], reveal: [[392, 0, .3], [494, .12, .3], [587, .24, .3], [784, .36, .34], [988, .5, .5]], win: [[523, 0, .14], [659, .13, .14], [784, .26, .14], [1047, .39, .32]] };
 
   /* vibration: short patterns for the same events as the sounds */
-  let buzz = get('buzz', true); const BUZZ = { good: 12, take: 25, bad: [30, 40, 30], roll: 18, win: [40, 60, 40, 60, 90], lose: 60 };
+  let buzz = get('buzz', true); const BUZZ = { reveal: [30, 50, 30, 50, 80], good: 12, take: 25, bad: [30, 40, 30], roll: 18, win: [40, 60, 40, 60, 90], lose: 60 };
   const still = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
 
   const blank = () => ({ played: 0, won: 0, bestScore: 0, bestTime: 0, time: 0 });
@@ -86,8 +86,9 @@
     /* results */
     stats: game => get('stats', {})[game] || {},
     allStats: () => get('stats', {}),
-    started(game, variant = '') { this._event({ t: 'start', game, variant }); if (online()) fetch('/api/play', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json', 'X-Apne': '1' }, body: JSON.stringify({ game }) }).catch(() => {}); },
+    started(game, variant = '') { if (variant !== 'own') this._event({ t: 'start', game, variant }); if (online()) fetch('/api/play', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json', 'X-Apne': '1' }, body: JSON.stringify({ game }) }).catch(() => {}); },
     finished(game, variant = '', { won = false, score = 0, seconds = 0, keepScore = false } = {}) {
+      if (variant === 'own') return { record: false }; /* puzzles made by players are not counted */
       const before = this.stats(game)[variant] || blank(), sec = Math.min(86400, Math.round(seconds)), pts = Math.round(score);
       this._event({ t: 'end', game, variant, won: !!won, score: pts, seconds: sec, keepScore });
       return { record: (won || keepScore) && pts > before.bestScore || won && (!before.bestTime || sec < before.bestTime) };
@@ -139,7 +140,7 @@
     toast(msg) { const el = document.getElementById('toast'); (document.fullscreenElement || document.body).append(el); el.textContent = msg; el.classList.add('on'); clearTimeout(this._t); this._t = setTimeout(() => el.classList.remove('on'), Math.max(2400, msg.length * 60)); },
     time: s => s >= 3600 ? Math.floor(s / 3600) + ':' + String(Math.floor(s / 60) % 60).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0') : Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'),
     esc: s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';'),
-    LABELS: { solitaire: { draw1: 'Draw 1', draw3: 'Draw 3', daily: 'Daily' }, ludo: { cpu: 'Computer', friends: 'Friends' }, sudoku: { easy: 'Easy', medium: 'Medium', hard: 'Hard', expert: 'Expert', daily: 'Daily' }, nonogram: { 5: '5×5', 10: '10×10', 15: '15×15', daily: 'Daily' }, ...Object.fromEntries(['chess', 'minesweeper', 'memory-match', 'word-search', 'water-sort', 'rummy'].map(g => [g, { easy: 'Easy', medium: 'Medium', hard: 'Hard' }])), ...Object.fromEntries(['carrom', 'checkers', 'four-in-a-row'].map(g => [g, { easy: 'Easy', medium: 'Medium', hard: 'Hard', friends: 'Friends' }])), 'snakes-ladders': { cpu: 'Computer', friends: 'Friends' } },
+    LABELS: { solitaire: { draw1: 'Draw 1', draw3: 'Draw 3', daily: 'Daily' }, ludo: { cpu: 'Computer', friends: 'Friends' }, sudoku: { easy: 'Easy', medium: 'Medium', hard: 'Hard', expert: 'Expert', daily: 'Daily' }, nonogram: { 5: '5×5', 10: '10×10', 15: '15×15', 20: '20×20', color: 'Colour', picture: 'Picture', daily: 'Daily' }, ...Object.fromEntries(['chess', 'minesweeper', 'memory-match', 'word-search', 'water-sort', 'rummy'].map(g => [g, { easy: 'Easy', medium: 'Medium', hard: 'Hard' }])), ...Object.fromEntries(['carrom', 'checkers', 'four-in-a-row'].map(g => [g, { easy: 'Easy', medium: 'Medium', hard: 'Hard', friends: 'Friends' }])), 'snakes-ladders': { cpu: 'Computer', friends: 'Friends' } },
     record(el, game, only) {
       if (!el) return; const st = this.stats(game), lab = this.LABELS[game] || { '': 'All games' };
       const keys = Object.keys(lab).filter(k => st[k] && (!only || k === only)), score = !['ludo', 'chess', 'carrom', 'checkers', 'four-in-a-row', 'rummy', 'snakes-ladders'].includes(game), wins = game !== 'block-puzzle';

@@ -1,14 +1,21 @@
 /* The frame around every built-in game: clock, score line, tool buttons, pause, sound, full screen, dialogs. */
 (() => {
   'use strict';
-  const I = { restart: 'M4 12a8 8 0 1 0 2.5-5.8M4 4v5h5', undo: 'M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3', hint: 'M9 18h6M10 21h4M8.5 14.5A6 6 0 1 1 15.5 14.5C14.8 15.2 15 16 15 16H9S9.2 15.2 8.5 14.5Z', auto: 'M13 2 4 14h7l-1 8 9-12h-7l1-8Z', add: 'M12 5v14M5 12h14', pause: 'M9 5v14M15 5v14', on: 'M4 9v6h4l5 4V5L8 9H4ZM16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11', off: 'M4 9v6h4l5 4V5L8 9H4ZM17 9.5l5 5M22 9.5l-5 5', full: 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5', notes: 'M4 20l1-5L16 4l4 4L9 19l-5 1ZM14 6l4 4', erase: 'M8 20H20M5 15l9-10 6 5-8 10H8l-3-5ZM9 10l6 6', check: 'M4 12l5 5L20 6', cross: 'M6 6l12 12M18 6 6 18', flag: 'M6 21V4l12 4.5L6 13', next: 'M5 12h14M13 6l6 6-6 6', sort: 'M4 6h16M4 12h11M4 18h6', fill: 'M5 5h14v14H5Z' };
+  const I = { restart: 'M4 12a8 8 0 1 0 2.5-5.8M4 4v5h5', undo: 'M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3', hint: 'M9 18h6M10 21h4M8.5 14.5A6 6 0 1 1 15.5 14.5C14.8 15.2 15 16 15 16H9S9.2 15.2 8.5 14.5Z', auto: 'M13 2 4 14h7l-1 8 9-12h-7l1-8Z', add: 'M12 5v14M5 12h14', pause: 'M9 5v14M15 5v14', on: 'M4 9v6h4l5 4V5L8 9H4ZM16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11', off: 'M4 9v6h4l5 4V5L8 9H4ZM17 9.5l5 5M22 9.5l-5 5', full: 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5', notes: 'M4 20l1-5L16 4l4 4L9 19l-5 1ZM14 6l4 4', erase: 'M8 20H20M5 15l9-10 6 5-8 10H8l-3-5ZM9 10l6 6', check: 'M4 12l5 5L20 6', cross: 'M6 6l12 12M18 6 6 18', flag: 'M6 21V4l12 4.5L6 13', next: 'M5 12h14M13 6l6 6-6 6', sort: 'M4 6h16M4 12h11M4 18h6', fill: 'M5 5h14v14H5Z', look: 'M4 7h9M17 7h3M4 17h3M11 17h9M13 7a2 2 0 1 0 4 0 2 2 0 1 0-4 0M7 17a2 2 0 1 0 4 0 2 2 0 1 0-4 0', guess: 'M9 9a3 3 0 1 1 4.2 2.8C12.4 12.2 12 13 12 14M12 17.5v.5M12 3a9 9 0 1 0 .01 0', photo: 'M4 5h16v14H4ZM4 16l5-5 4 4 2-2 5 4M15 9h.01', star: 'M12 3l2.7 5.8 6.3.8-4.6 4.3 1.2 6.2L12 17l-5.6 3.1 1.2-6.2L3 9.6l6.3-.8Z', out: 'M5 12h14', lock: 'M6 11h12v9H6ZM8.5 11V8a3.5 3.5 0 0 1 7 0v3', pencil: 'M4 20l1-5L16 4l4 4L9 19l-5 1ZM14 6l4 4' };
+  /* board colours: [main, bar]. The first one is the game's own. */
+  const THEMES = { classic: ['Classic'], midnight: ['Midnight', '#2f4070', '#1a2545'], forest: ['Forest', '#1f6b3f', '#124226'], ocean: ['Ocean', '#0e6a80', '#083f4d'], plum: ['Plum', '#7a2a6b', '#4c1742'], copper: ['Copper', '#8a4420', '#572a11'], slate: ['Slate', '#465459', '#283235'] };
+  /* games in which the colour-blind setting changes something */
+  const CB = ['ludo', 'water-sort', 'four-in-a-row', 'snakes-ladders', 'nonogram', 'carrom', 'checkers', 'minesweeper', 'solitaire', 'rummy', 'sudoku'];
+  const look = Apne.pref('look', {}); Apne.cb = !!look.cb;
 
   Apne.ico = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${I[n]}"/></svg>`;
   Apne.shell = o => {
-    const root = document.getElementById('stage'); root.className = 'shell ' + o.cls; root.style.setProperty('--felt', o.color[0]); root.style.setProperty('--bar', o.color[1]);
+    const root = document.getElementById('stage'); root.className = 'shell ' + o.cls;
+    const dress = () => { const t = THEMES[look.t] || THEMES.classic, c = t[1] ? [t[1], t[2]] : o.color; ui.color = c; ui.theme = t[1] ? look.t : 'classic'; root.style.setProperty('--felt', c[0]); root.style.setProperty('--bar', c[1]); root.classList.toggle('cb', !!look.cb); root.classList.toggle('left', !!look.left); o.onLook?.(); };
     const tools = [...o.tools, { id: 'restart', icon: 'restart', label: 'Restart', key: 'r', run: () => o.restart() }, ...(o.create ? [{ id: 'new', icon: 'add', label: 'New', key: 'n', run: () => o.create() }] : [])];
-    root.innerHTML = `<div class="bar"><button data-a="pause" aria-label="Pause">${Apne.ico('pause')}</button>${o.info.map(([k, l]) => `<div><b data-t="${k}"></b><span>${l}</span></div>`).join('')}<button data-a="sound"></button><button data-a="full" aria-label="Full screen">${Apne.ico('full')}</button></div><div class="board"></div><div class="tools" style="grid-template-columns:repeat(${tools.length},minmax(0,1fr))">${tools.map(t => `<button data-a="${t.id}">${Apne.ico(t.icon)}<span>${t.label}</span></button>`).join('')}</div><div class="cover" hidden><h2>Game paused</h2><button class="btn" data-a="pause">Resume</button></div><dialog></dialog>`;
+    root.innerHTML = `<div class="bar"><button data-a="pause" aria-label="Pause">${Apne.ico('pause')}</button>${o.info.map(([k, l]) => `<div><b data-t="${k}"></b><span>${l}</span></div>`).join('')}<button data-a="look" aria-label="Board settings">${Apne.ico('look')}</button><button data-a="sound"></button><button data-a="full" aria-label="Full screen">${Apne.ico('full')}</button></div><div class="board"></div><div class="tools" style="--n:${tools.length}">${tools.map(t => `<button data-a="${t.id}">${Apne.ico(t.icon)}<span>${t.label}</span></button>`).join('')}</div><div class="cover" hidden><h2>Game paused</h2><button class="btn" data-a="pause">Resume</button></div><dialog></dialog>`;
     const $ = s => root.querySelector(s), dlg = $('dialog'), cover = $('.cover'), board = $('.board');
+    const clock = () => o.time ? o.time(ui.secs) : Apne.time(ui.secs);
     const ui = {
       root, board, secs: 0, clock: false, paused: false, meta: { variant: '', started: false, ended: false },
       set(k, v) { const n = $(`[data-t="${k}"]`); if (n && n.textContent !== String(v)) { n.textContent = v; n.classList.toggle('long', String(v).length > 6); } },
@@ -17,7 +24,7 @@
       /* one round of play */
       fresh(variant) { const m = ui.meta; if (m.started && !m.ended) { m.ended = true; Apne.finished(o.id, m.variant, { won: false, seconds: ui.secs, ...(o.partial?.() || {}) }); } ui.secs = 0; ui.meta = { variant, started: false, ended: false, vs: m.vs }; ui.last = null; target(); ui.wake(); },
       touch() { if (!ui.meta.started) { ui.meta.started = true; Apne.started(o.id, ui.meta.variant); } },
-      end(r) { if (ui.meta.ended) return { record: false }; ui.touch(); ui.meta.ended = true; ui.clock = false; const { hints = 0, ...rest } = r, x = Apne.finished(o.id, ui.meta.variant, { seconds: ui.secs, ...rest }); judge(r, hints); ui.record(); if (r.won) ui.cheer(); return x; },
+      end(r) { if (ui.meta.ended) return { record: false }; ui.touch(); ui.meta.ended = true; ui.clock = false; const { hints = 0, ...rest } = r, x = Apne.finished(o.id, ui.meta.variant, { seconds: ui.secs, ...rest }); judge(r, hints); ui.news = Apne.log?.(o.id, ui.meta.variant, { won: r.won, score: r.score || 0, secs: ui.secs, hints: 'hints' in r ? hints : -1 }) || []; ui.record(); if (r.won) ui.cheer(); return x; },
       /* winning: bright game pieces fly out from the middle of the board */
       cheer() {
         if (Apne.still()) return; const n = document.createElement('div'); n.className = 'win'; n.setAttribute('aria-hidden', 'true'); const K = ['#ffb52e', '#e5484d', '#1fa79a', '#fff', '#5b8cff'], R = Math.min(root.clientWidth, 700);
@@ -26,10 +33,10 @@
       },
       pack: () => ({ secs: ui.secs, ...ui.meta }),
       unpack(m) { ui.secs = m.secs || 0; ui.meta = { variant: m.variant || '', started: !!m.started, ended: !!m.ended, vs: m.vs }; ui.wake(); target(); },
-      wake() { ui.paused = false; cover.hidden = true; ui.set('time', Apne.time(ui.secs)); },
+      wake() { ui.paused = false; cover.hidden = true; ui.set('time', clock()); },
       pause(on = !ui.paused) { if (on && !ui.clock) return; ui.paused = on; cover.hidden = !on; o.onPause?.(on); if (on) { o.store(); cover.querySelector('button').focus({ preventScroll: true }); } },
       ask(html, buttons, esc = true) {
-        if (dlg.open) dlg.close(); dlg.innerHTML = html;
+        if (dlg.open) dlg.close(); dlg.className = ''; dlg.innerHTML = html;
         buttons.forEach(([t, fn, cls], i) => { const b = document.createElement('button'); b.className = 'btn ' + (cls ?? (i ? 'alt' : '')); b.innerHTML = t; b.onclick = () => { dlg.close(); fn?.(); }; dlg.append(b); });
         dlg.oncancel = e => { if (!esc) e.preventDefault(); }; dlg.showModal(); return dlg;
       },
@@ -41,7 +48,10 @@
         d.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { v[b.closest('[data-g]').dataset.g] = b.dataset.v; paint(); }); paint(); return d;
       },
       close() { if (dlg.open) dlg.close(); },
-      result(title, text, stats, again) { const vs = ui.verdict, dare = ui.last ? [['Challenge a friend', share, 'alt']] : []; ui.verdict = ''; setTimeout(() => ui.ask(`<h2>${title}</h2><p>${text}</p>${vs ? `<p class="vs">${vs}</p>` : ''}<div class="stats">${stats.map(([v, l]) => `<div><b>${v}</b>${l}</div>`).join('')}</div>`, [...again, ...dare, ['Close', null, 'alt']]), o.resultDelay ?? 700); },
+      result(title, text, stats, again, top = '') {
+        const vs = ui.verdict, news = ui.news || [], L = ui.last, more = L ? [['Challenge a friend', share, 'alt half'], ['Result picture', () => picture(title, stats, L), 'alt half']] : []; ui.verdict = ''; ui.news = [];
+        setTimeout(() => ui.ask(`${top}<h2>${title}</h2><p>${text}</p>${vs ? `<p class="vs">${vs}</p>` : ''}${news.map(n => `<p class="vs new">${Apne.ico('star')}New badge: ${n}</p>`).join('')}<div class="stats">${stats.map(([v, l]) => `<div><b>${v}</b>${l}</div>`).join('')}</div>`, [...again, ...more, ['Close', null, 'alt']]).classList.add('res'), typeof o.resultDelay === 'function' ? o.resultDelay() : o.resultDelay ?? 700);
+      },
       record: () => Apne.record(document.getElementById('rec'), o.id, o.only),
       /* called once by each game after its saved state is on screen: opens a challenge that came with the link */
       invited() {
@@ -64,7 +74,7 @@
     const target = () => { const m = ui.meta; if (pending && pending.v === m.variant) { m.vs = pending; pending = null; } const n = document.getElementById('dareinfo'), c = mine(); if (n) { n.hidden = !c; n.textContent = c ? `Challenge from a friend. ${c.s ? 'Score to beat: ' + c.s.toLocaleString('en-IN') : 'Time to beat: ' + Apne.time(c.t)}` : ''; } };
     const mine = () => { const c = ui.meta.vs; return c && c.v === ui.meta.variant && (P.today ? c.d === P.today : !c.p || !o.puzzle || c.p === o.puzzle()) ? c : null; };
     const judge = (r, hints) => {
-      const score = Math.round(r.score || 0), good = ui.meta.variant !== 'friends' && (r.won || r.keepScore && score > 0), c = mine(); ui.last = good ? { v: ui.meta.variant, s: P.today ? 0 : score, t: ui.secs, h: hints } : null; ui.verdict = ''; if (!c) return;
+      const score = Math.round(r.score || 0), good = !['friends', 'own'].includes(ui.meta.variant) && (r.won || r.keepScore && score > 0), c = mine(); ui.last = good ? { v: ui.meta.variant, s: P.today ? 0 : score, t: ui.secs, h: hints } : null; ui.verdict = ''; if (!c) return;
       const a = c.s ? score - c.s : r.won ? c.t - ui.secs : -1, own = c.s ? c.s.toLocaleString('en-IN') + ' points' : Apne.time(c.t); if (!r.won && !r.keepScore) return;
       ui.verdict = a > 0 ? `You beat your friend's ${own}!` : a === 0 ? `Exactly level with your friend: ${own}.` : `Your friend's ${own} is still ahead.`; if (a > 0) ui.meta.vs = null;
     };
@@ -72,24 +82,47 @@
       const L = ui.last, name = P.name || document.title, l = L ? label(L.v) : '', full = name + (L?.v === 'cpu' ? ' against the computer' : l ? ` (${l})` : ''), p = L && !P.today && o.puzzle?.() || '';
       const text = !L ? `I am playing ${name} on Apne Games. It is free and opens in the browser. Can you beat me?` : P.today ? `I solved today's ${name} in ${Apne.time(L.t)}${L.h ? ` with ${L.h} ${L.h === 1 ? 'hint' : 'hints'}` : ' without a hint'}. You get the same puzzle. Can you beat my time?` : L.s ? `I scored ${L.s.toLocaleString('en-IN')} in ${full} on Apne Games. ${p ? 'You get the same puzzle. ' : ''}Can you beat me?` : `I won ${full} in ${Apne.time(L.t)} on Apne Games. Can you do it faster?`;
       const url = location.origin + location.pathname + (L ? '#c=' + btoa(JSON.stringify({ v: L.v, ...(L.s ? { s: L.s } : { t: Math.max(1, L.t) }), ...(p ? { p } : {}), ...(P.today ? { d: P.today } : {}) })).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '') : '');
-      const copy = async () => { try { await navigator.clipboard.writeText(text + ' ' + url); Apne.toast('Copied. Paste it in any chat.'); } catch { ui.ask('<h2>Copy this link</h2><input readonly class="copy" aria-label="Challenge link">', [['Close']]); const i = dlg.querySelector('input'); i.value = url; i.select(); } };
-      ui.ask(`<h2>Challenge a friend</h2><p class="quote">${Apne.esc(text)}</p>`, [['Send on WhatsApp', () => open('https://wa.me/?text=' + encodeURIComponent(text + ' ' + url), '_blank', 'noopener')], ...(navigator.share ? [['More apps', () => navigator.share({ title: name, text, url }).catch(() => {}), 'alt']] : []), ['Copy link', copy, 'alt'], ['Close', null, 'alt']]);
+      ui.send('Challenge a friend', text, url, name);
+    }
+    ui.send = (title, text, url, name) => {
+      const copy = async () => { try { await navigator.clipboard.writeText(text + ' ' + url); Apne.toast('Copied. Paste it in any chat.'); } catch { ui.ask('<h2>Copy this link</h2><input readonly class="copy" aria-label="Link to share">', [['Close']]); const i = dlg.querySelector('input'); i.value = url; i.select(); } };
+      ui.ask(`<h2>${title}</h2><p class="quote">${Apne.esc(text)}</p>`, [['Send on WhatsApp', () => open('https://wa.me/?text=' + encodeURIComponent(text + ' ' + url), '_blank', 'noopener')], ...(navigator.share ? [['More apps', () => navigator.share({ title: name, text, url }).catch(() => {}), 'alt']] : []), ['Copy link', copy, 'alt'], ['Close', null, 'alt']]);
+    };
+    /* ---------- a picture of the result, drawn here in the browser. It never shows the solved board. ---------- */
+    async function picture(title, stats, L) {
+      const W = 1080, c = document.createElement('canvas'), x = c.getContext('2d'), name = P.name || document.title, l = L.v === 'daily' ? P.today : label(L.v), head = (px, w = 800) => x.font = `${w} ${px}px "Bricolage Grotesque", sans-serif`; c.width = c.height = W;
+      try { await Promise.all([document.fonts.load('800 40px "Bricolage Grotesque"'), document.fonts.load('600 30px Figtree')]); } catch {}
+      const g = x.createRadialGradient(W / 2, 260, 80, W / 2, 420, 900); g.addColorStop(0, ui.color[0]); g.addColorStop(1, ui.color[1]); x.fillStyle = g; x.fillRect(0, 0, W, W);
+      x.save(); x.translate(W / 2, 270); x.fillStyle = '#ffffff12'; for (let i = 0; i < 18; i++) { x.rotate(Math.PI / 9); x.beginPath(); x.moveTo(0, 0); x.lineTo(-70, -1100); x.lineTo(70, -1100); x.fill(); } x.restore();
+      const im = P.thumb && await new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = P.thumb; });
+      x.fillStyle = '#fff'; x.beginPath(); x.roundRect(W / 2 - 158, 92, 316, 316, 74); x.fill(); if (im) { x.save(); x.beginPath(); x.roundRect(W / 2 - 146, 104, 292, 292, 62); x.clip(); x.drawImage(im, W / 2 - 146, 104, 292, 292); x.restore(); }
+      x.textAlign = 'center'; x.fillStyle = '#ffb52e'; head(92); x.fillText(title.replace(/[!.]$/, ''), W / 2, 528, 960); x.fillStyle = '#fff'; head(50, 700); x.fillText(name + (l ? ', ' + l : ''), W / 2, 600, 960);
+      if (ui.stars) for (let i = 0; i < 3; i++) { x.save(); x.translate(W / 2 + (i - 1) * 96, 668); x.beginPath(); for (let k = 0; k < 10; k++) { const a = k * Math.PI / 5 - Math.PI / 2, r = k % 2 ? 17 : 40; x.lineTo(Math.cos(a) * r, Math.sin(a) * r); } x.closePath(); x.lineJoin = 'round'; x.lineWidth = 6; x.strokeStyle = '#ffb52e'; x.stroke(); if (i < ui.stars) { x.fillStyle = '#ffb52e'; x.fill(); } x.restore(); }
+      const y = ui.stars ? 736 : 690, w = 300; stats.slice(0, 3).forEach(([v, k], i, all) => { const X = W / 2 + (i - (all.length - 1) / 2) * (w + 20); x.fillStyle = ui.color[1]; x.beginPath(); x.roundRect(X - w / 2, y, w, 160, 34); x.fill(); x.fillStyle = '#fff'; head(62); x.fillText(String(v), X, y + 82, w - 30); x.font = '600 32px Figtree, sans-serif'; x.fillText(k, X, y + 130, w - 30); });
+      head(44, 700); x.fillText('Can you beat me?', W / 2, 972); x.font = '600 32px Figtree, sans-serif'; x.fillText('Free at ' + location.host + location.pathname, W / 2, 1024, 960);
+      const blob = await new Promise(r => c.toBlob(r, 'image/png')), file = new File([blob], `apne-games-${o.id}.png`, { type: 'image/png' }), src = URL.createObjectURL(blob), can = navigator.canShare?.({ files: [file] });
+      const save = () => { const a = document.createElement('a'); a.href = src; a.download = file.name; a.click(); };
+      ui.ask(`<h2>Your result picture</h2><img class="shot" src="${src}" width="1080" height="1080" alt="Result card: ${Apne.esc(name)}, ${stats.map(s => Apne.esc(s[1] + ' ' + s[0])).join(', ')}"><p>The solved board is not shown, so your friends can still play.</p>`, [...(can ? [['Share picture', () => navigator.share({ files: [file], text: `${name} on Apne Games` }).catch(() => {})]] : []), ['Save picture', save, can ? 'alt' : ''], ['Close', null, 'alt']]);
     }
     document.getElementById('dare')?.addEventListener('click', () => { if (ui.clock && !ui.paused && ui.meta.started) o.store(); share(); });
     const sound = () => { const b = $('[data-a="sound"]'); b.innerHTML = Apne.ico(Apne.sound ? 'on' : 'off'); b.setAttribute('aria-label', Apne.canBuzz ? 'Sound and vibration' : Apne.sound ? 'Turn sound off' : 'Turn sound on'); };
     const mute = () => { Apne.sound = !Apne.sound; sound(); Apne.play('move'); };
     const act = {
       pause: () => ui.pause(),
-      sound() {
-        if (!Apne.canBuzz) { mute(); return; }
-        const d = ui.ask('<h2>Sound and vibration</h2><p></p>', [['Done']]), p = d.querySelector('p'); p.style.margin = '12px 0 4px';
-        for (const [k, label] of [['sound', 'Sound'], ['buzz', 'Vibration']]) { const b = document.createElement('button'), show = () => { b.setAttribute('aria-pressed', Apne[k]); b.innerHTML = `${label}<b>${Apne[k] ? 'On' : 'Off'}</b>`; }; b.className = 'switch'; b.onclick = () => { Apne[k] = !Apne[k]; show(); sound(); Apne.play('good'); }; show(); p.append(b); }
+      sound() { if (Apne.canBuzz) act.look(); else mute(); },
+      look() {
+        const rows = [['Sound', () => Apne.sound, () => { Apne.sound = !Apne.sound; sound(); Apne.play('good'); }], ...(Apne.canBuzz ? [['Vibration', () => Apne.buzz, () => { Apne.buzz = !Apne.buzz; Apne.play('good'); }]] : []), ...(o.options || []),
+          ['Left-hand buttons', () => !!look.left, () => { look.left = !look.left; put(); }], ...(CB.includes(o.id) ? [['Colour-blind colours', () => !!look.cb, () => { look.cb = Apne.cb = !look.cb; put(); if (o.redye) { o.store(); location.reload(); } }]] : [])];
+        const put = () => { Apne.setPref('look', look); dress(); }, d = ui.ask(`<h2>Board settings</h2><div class="opts"></div><h3 id="thh">Board colour</h3><div class="swatches" role="radiogroup" aria-labelledby="thh">${Object.entries(THEMES).map(([k, [n, a, b]]) => `<button type="button" role="radio" data-th="${k}" style="--a:${a || o.color[0]};--b:${b || o.color[1]}"><i></i>${n}</button>`).join('')}</div>`, [['Done']]), box = d.querySelector('.opts');
+        for (const [name, get, flip] of rows) { const b = document.createElement('button'), show = () => { b.setAttribute('aria-pressed', get()); b.innerHTML = `${name}<b>${get() ? 'On' : 'Off'}</b>`; }; b.type = 'button'; b.className = 'switch'; b.onclick = () => { flip(); show(); }; show(); box.append(b); }
+        const sw = [...d.querySelectorAll('[data-th]')], mark = () => sw.forEach(b => { const on = b.dataset.th === (THEMES[look.t] ? look.t : 'classic'); b.setAttribute('aria-checked', on); b.tabIndex = on ? 0 : -1; }); mark();
+        sw.forEach((b, i) => { b.onclick = () => { look.t = b.dataset.th; put(); mark(); }; b.onkeydown = e => { const m = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (m) { e.preventDefault(); const n = sw[(i + m + sw.length) % sw.length]; n.click(); n.focus(); } }; });
       },
       mute: () => mute(),
       full() { const on = root.classList.toggle('full'); document.documentElement.classList.toggle('noscroll', on); if (on) root.requestFullscreen?.()?.catch?.(() => {}); else if (document.fullscreenElement) document.exitFullscreen(); },
       ...Object.fromEntries(tools.map(t => [t.id, t.run]))
     };
-    root.addEventListener('click', e => { const a = e.target.closest('[data-a]')?.dataset.a; if (a && act[a] && (!ui.paused || ['pause', 'sound', 'full'].includes(a))) act[a](); });
+    root.addEventListener('click', e => { const a = e.target.closest('[data-a]')?.dataset.a; if (a && act[a] && (!ui.paused || ['pause', 'sound', 'full', 'look'].includes(a))) act[a](); });
     const keys = Object.fromEntries([...tools.filter(t => t.key).map(t => [t.key, t.id]), ['p', 'pause'], ['m', 'mute'], ['f', 'full']]);
     document.addEventListener('keydown', e => {
       if (dlg.open || e.ctrlKey || e.metaKey || e.altKey || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
@@ -102,9 +135,10 @@
     document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) { root.classList.remove('full'); document.documentElement.classList.remove('noscroll'); } });
     document.addEventListener('visibilitychange', () => { if (document.hidden) { if (ui.clock && !ui.paused && ui.meta.started && !dlg.open) ui.pause(true); else o.store(); } });
     addEventListener('pagehide', () => o.store());
-    setInterval(() => { if (ui.clock && !ui.paused && !dlg.open && !document.hidden && ui.meta.started) { ui.secs++; ui.set('time', Apne.time(ui.secs)); if (ui.secs % 10 === 0) o.store(); } }, 1000);
+    setInterval(() => { if (ui.clock && !ui.paused && !dlg.open && !document.hidden && ui.meta.started) { ui.secs++; ui.set('time', clock()); if (ui.secs % 10 === 0) o.store(); o.tick?.(ui.secs); } }, 1000);
     const help = document.getElementById('keys'); if (help) { document.getElementById('keysec').hidden = false; help.innerHTML = [...(o.keys || []), ...tools.filter(t => t.key).map(t => [t.key.toUpperCase(), t.label]), ['P', 'Pause'], ['M', 'Sound'], ['F', 'Full screen']].map(([k, l]) => `<span><kbd>${k}</kbd>${l}</span>`).join(' '); }
-    sound(); ui.wake(); ui.record(); return ui;
+    document.getElementById('look')?.addEventListener('click', () => act.look());
+    dress(); sound(); ui.wake(); ui.record(); return ui;
   };
 
   /* a board made of buttons: tap or click, or walk with the arrow keys */
@@ -116,7 +150,7 @@
     return { list, at, get cur() { return cur; }, key(k) { const d = { arrowleft: [-1, 0], arrowright: [1, 0], arrowup: [0, -1], arrowdown: [0, 1] }[k]; if (!d) return false; const x = cur % cols + d[0], y = Math.floor(cur / cols) + d[1], i = y * cols + x; if (x >= 0 && x < cols && y >= 0 && i < n) at(i, true); else at(cur, true); return true; } };
   };
   /* keeps a square or oblong board as large as its space allows */
-  Apne.fit = (area, el, ratio = 1, max = 700, pad = 8) => { const f = () => { const r = typeof ratio === 'function' ? ratio() : ratio, w = Math.min(area.clientWidth - pad, (area.clientHeight - pad) * r, max * Math.max(1, r)); if (w > 40) { el.style.width = Math.floor(w) + 'px'; el.style.height = Math.floor(w / r) + 'px'; el.style.setProperty('--w', Math.floor(w) + 'px'); } }; new ResizeObserver(f).observe(area); f(); return f; };
+  Apne.fit = (area, el, ratio = 1, max = innerWidth >= 1100 ? 880 : 700, pad = 8) => { const f = () => { const r = typeof ratio === 'function' ? ratio() : ratio, w = Math.min(area.clientWidth - pad, (area.clientHeight - pad) * r, max * Math.max(1, r)); if (w > 40) { el.style.width = Math.floor(w) + 'px'; el.style.height = Math.floor(w / r) + 'px'; el.style.setProperty('--w', Math.floor(w) + 'px'); } }; new ResizeObserver(f).observe(area); f(); return f; };
   /* long computer turns run in a worker, so the page never freezes; without a worker they run here */
   Apne.brain = engine => {
     let w = null, n = 0, open = {}; const url = (window.APNE.files || []).find(f => f.includes('/engine.js'));

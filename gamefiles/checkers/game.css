@@ -8,3 +8,4 @@
 .chk .must i{outline:3px solid #ffc93c}
 .chk .to::after{content:"";position:absolute;inset:33%;border-radius:50%;background:#ffc93c}
 .chk .ck button:focus-visible{outline:4px solid #fff;outline-offset:-4px;z-index:2}
+.cb.chk .me{background:#0072b2}

@@ -2,34 +2,46 @@
 $s = $game['slug']; $up = $game['type'] === 'upload'; $dir = "gamefiles/$s"; $cats = explode(',', $game['cats']); $faq = faq_items($game['faq']);
 $rel = array_values(array_filter(games(), fn($x) => $x['slug'] !== $s)); usort($rel, fn($a, $b) => count(array_intersect($cats, explode(',', $b['cats']))) <=> count(array_intersect($cats, explode(',', $a['cats']))) ?: $a['sort'] <=> $b['sort']);
 $files = []; if (!$up) foreach (glob(ROOT . "/$dir/*.*") as $f) $files[] = asset("$dir/" . basename($f));
+require_once APP . '/lib/play.php'; require_once APP . '/lib/rules.php'; $kinds = daily_kinds(); $steps = rule_pics((string)$s, $game['dark']); $tips = trim($game['tips']) !== '';
 ob_start(); ?>
-<div class="wrap stagewrap">
-  <div class="gtop"><a class="icon" href="/" aria-label="Back to home"><?= icon('back') ?></a><h1><?= e($game['name']) ?></h1><a class="btn alt small" href="#howto">How to play</a></div>
-  <?php if ($up): ?><div class="shell frame" id="stage"><iframe data-src="/<?= e($dir) ?>/index.html?v=<?= e(strtotime($game['updated_at'])) ?>" title="<?= e($game['name']) ?>" sandbox="allow-scripts allow-pointer-lock" allow="autoplay; fullscreen; gamepad"></iframe></div>
-  <div class="row framebar"><button class="btn alt small" id="ffull">Full screen</button><button class="btn alt small" id="fagain">Restart</button></div>
-  <?php else: ?><div class="shell" id="stage"><noscript>Please turn on JavaScript to play.</noscript></div><?php endif; ?>
+<div class="wrap stagewrap gwrap" style="--gc:<?= e($game['dark']) ?>">
+  <div class="gtop"><a class="icon" href="/" aria-label="Back to home"><?= icon('back') ?></a><h1><?= e($game['name']) ?></h1><a class="btn alt small help" href="#howto" aria-label="How to play"><?= icon('help') ?><span>How to play</span></a><?php if (!$up): ?><button class="icon needjs" id="look" type="button" aria-label="Board settings"><?= icon('look') ?></button><?php endif; ?></div>
+  <div class="gstage">
+    <div class="gmain">
+    <?php if ($up): ?><div class="shell frame" id="stage"><iframe data-src="/<?= e($dir) ?>/index.html?v=<?= e(strtotime($game['updated_at'])) ?>" title="<?= e($game['name']) ?>" sandbox="allow-scripts allow-pointer-lock" allow="autoplay; fullscreen; gamepad"></iframe></div>
+    <div class="row framebar"><button class="btn alt small" id="ffull">Full screen</button><button class="btn alt small" id="fagain">Restart</button></div>
+    <?php else: ?><div class="shell" id="stage"><noscript>Please turn on JavaScript to play.</noscript></div><?php endif; ?>
+    </div>
+    <div class="gside">
+      <?php if ($s === 'nonogram'): ?><section class="scard" id="extra"><div class="shead"><h2>Levels</h2></div></section><?php endif; ?>
+      <?php if ($kinds): $k = isset($kinds[$s]) ? $s : array_key_first($kinds); ?><section class="scard today" id="today"><h2>Today's puzzle</h2><a href="<?= e($kinds[$k][1]) ?>"><img src="<?= e(thumb(game($k))) ?>" alt="" width="56" height="56"><div><b><?= e($kinds[$k][0]) ?></b><span>New today, the same for everyone</span></div><?= PLAY ?></a><div class="needjs"><div class="wk" aria-hidden="true"></div><p class="stk"></p></div></section><?php endif; ?>
+      <section class="scard" id="recsec"><h2>Your record</h2><div id="rec"><p class="soft">Finish a game to see your record here.</p></div><?php if (!$up): ?><p class="dareinfo" id="dareinfo" hidden></p><button class="btn alt small needjs" id="dare" type="button">Challenge a friend</button><?php endif; ?></section>
+    </div>
+  </div>
 </div>
 <div class="wrap">
+  <section id="badsec" class="needjs" hidden><div class="sec"><h2>Badges</h2><span id="badn"></span></div><ul class="gbadges" id="gbadges"></ul></section>
   <div class="article">
     <div>
       <section class="intro"><?= md($game['intro']) ?></section>
-      <section id="howto"><h2>How to play <?= e($game['name']) ?></h2><?= md($game['howto']) ?></section>
+      <div class="tabs needjs" role="tablist" aria-label="About <?= e($game['name']) ?>"><button type="button" role="tab" id="tab1" aria-controls="howto" aria-selected="true">How to play</button><?php if ($tips): ?><button type="button" role="tab" id="tab2" aria-controls="tips" aria-selected="false" tabindex="-1">Tips</button><?php endif; if ($faq): ?><button type="button" role="tab" id="tab3" aria-controls="faq" aria-selected="false" tabindex="-1">Questions</button><?php endif; ?></div>
+      <section id="howto" class="tp on" role="tabpanel" aria-labelledby="tab1"><h2>How to play <?= e($game['name']) ?></h2><?= $steps ?><?= md($game['howto']) ?></section>
+      <?php if ($tips): ?><section id="tips" class="tp" role="tabpanel" aria-labelledby="tab2"><h2><?= e($game['name']) ?> tips</h2><?= md($game['tips']) ?></section><?php endif; ?>
+      <?php if ($faq): ?><section id="faq" class="tp" role="tabpanel" aria-labelledby="tab3"><h2>Questions about <?= e($game['name']) ?></h2><?php foreach ($faq as [$a, $b]): ?><details><summary><?= e($a) ?></summary><?= md($b) ?></details><?php endforeach; ?></section><?php endif; ?>
       <?= ad('game') ?>
-      <?php if (trim($game['tips'])): ?><section><h2>Tips</h2><?= md($game['tips']) ?></section><?php endif; if ($x = guides()[$s] ?? null): ?><section><h2>Go deeper</h2><?= guide_card((string)$s, $x) ?></section><?php endif; ?>
-      <?php if ($faq): ?><section><h2>Questions</h2><?php foreach ($faq as [$a, $b]): ?><details><summary><?= e($a) ?></summary><?= md($b) ?></details><?php endforeach; ?></section><?php endif; ?>
     </div>
     <div>
-      <section id="recsec"><h2>Your record</h2><div id="rec"></div><?php if (!$up): ?><p class="dareinfo" id="dareinfo" hidden></p><button class="btn alt needjs" id="dare" type="button">Challenge a friend</button><?php endif; ?></section>
+      <?php if ($x = guides()[$s] ?? null): ?><section><h2>Go deeper</h2><?= guide_card((string)$s, $x) ?></section><?php endif; ?>
       <section id="keysec" hidden><h2>Keyboard</h2><p id="keys"></p></section>
     </div>
   </div>
-  <?php if ($rel): ?><section><div class="sec"><h2>Related games</h2></div><div class="grid rel"><?php foreach (array_slice($rel, 0, 4) as $x) echo game_card($x); ?></div></section><?php endif; ?>
+  <?php if ($rel): ?><section><div class="sec"><h2>Related games</h2></div><div class="relrow"><?php foreach (array_slice($rel, 0, 6) as $x): ?><a href="/games/<?= e($x['slug']) ?>"><img src="<?= e(thumb($x)) ?>" alt="" width="64" height="64" loading="lazy"><b><?= e($x['name']) ?></b></a><?php endforeach; ?></div></section><?php endif; ?>
 </div>
 <?php
 $og = "assets/og/$s.png"; $first = $cats[0];
 $ld = [crumbs([['Home', '/'], [CATS[$first]['name'] . ' games', "/category/$first"], [$game['name'], "/games/$s"]]), ['@type' => 'VideoGame', 'name' => $game['name'], 'description' => $game['meta'], 'url' => url("/games/$s"), 'image' => url(is_file(ROOT . "/$og") ? "/$og" : thumb($game)), 'gamePlatform' => 'Web browser', 'applicationCategory' => 'GameApplication', 'operatingSystem' => 'Any', 'genre' => array_map(fn($c) => CATS[$c]['name'], $cats), 'publisher' => ['@type' => 'Organization', 'name' => SITE], 'offers' => ['@type' => 'Offer', 'price' => '0', 'priceCurrency' => 'INR', 'availability' => 'https://schema.org/InStock']]];
 if ($faq) $ld[] = ['@type' => 'FAQPage', 'mainEntity' => array_map(fn($x) => ['@type' => 'Question', 'name' => $x[0], 'acceptedAnswer' => ['@type' => 'Answer', 'text' => md($x[1])]], $faq)];
-$names = ['solitaire' => 'Play Solitaire online free: Klondike draw 1 and 3', 'ludo' => 'Play Ludo online free: computer or 2 to 4 players', 'sudoku' => 'Play Sudoku online free: Easy to Expert', '2048' => 'Play 2048 online free with undo', 'chess' => 'Play Chess online free against the computer', 'nonogram' => 'Play Nonogram online free: 5×5 to 15×15',
+$names = ['solitaire' => 'Play Solitaire online free: Klondike draw 1 and 3', 'ludo' => 'Play Ludo online free: computer or 2 to 4 players', 'sudoku' => 'Play Sudoku online free: Easy to Expert', '2048' => 'Play 2048 online free with undo', 'chess' => 'Play Chess online free against the computer', 'nonogram' => 'Play Nonogram online free: 5×5 to 20×20',
     'carrom' => 'Play Carrom online free: computer or 2 players', 'snakes-ladders' => 'Play Snakes and Ladders online free: 2 to 4 players', 'minesweeper' => 'Play Minesweeper online free: no guessing needed', 'memory-match' => 'Play Memory Match online free: 6 to 15 pairs', 'word-search' => 'Play Word Search online free: 14 themes', 'rummy' => 'Play Rummy online free: 13 cards against the computer', 'checkers' => 'Play Checkers online free: computer or 2 players', 'four-in-a-row' => 'Play Four in a Row online free: computer or 2 players', 'block-puzzle' => 'Play Block Puzzle online free: fit shapes, clear lines', 'water-sort' => 'Play Water Sort online free: every puzzle solvable'];
 render(['title' => $names[$s] ?? 'Play ' . $game['name'] . ' online free', 'desc' => $game['meta'], 'nav' => 'games', 'play' => true, 'class' => 'gamepage', 'ads' => true, 'image' => is_file(ROOT . "/$og") ? "/$og" : $game['thumb'], 'ld' => $ld,
-    'css' => $up ? [] : ["$dir/game.css"], 'js' => $up ? ['assets/frame.js'] : array_merge(['assets/shell.js'], is_file(ROOT . "/$dir/engine.js") ? ["$dir/engine.js"] : [], ["$dir/game.js"]), 'data' => ['game' => $s, 'name' => $game['name'], 'files' => $files]], ob_get_clean());
+    'css' => $up ? [] : ["$dir/game.css"], 'js' => $up ? ['assets/plus.js', 'assets/frame.js'] : array_merge(['assets/shell.js', 'assets/plus.js'], is_file(ROOT . "/$dir/engine.js") ? ["$dir/engine.js"] : [], ["$dir/game.js"]), 'data' => ['game' => $s, 'name' => $game['name'], 'now' => today(), 'thumb' => thumb($game), 'dailies' => array_map(fn($k, $x) => [$k, $x[0], $x[1]], array_keys($kinds), $kinds), 'files' => $files]], ob_get_clean());

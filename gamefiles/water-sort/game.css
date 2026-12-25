@@ -9,3 +9,4 @@
 .wtr .rise{animation:wrise .3s linear}.wtr .sink{height:0!important;transition:height .28s linear;overflow:hidden}
 @keyframes wrise{from{height:0}}
 .wtr .tube:focus-visible{outline:4px solid #ffc93c;outline-offset:4px}
+.cb.wtr .tube svg{opacity:1;stroke-width:3.2;width:calc(var(--u)*.56);height:calc(var(--u)*.56)}

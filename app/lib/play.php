@@ -57,7 +57,7 @@ function daily_puzzle(string $day): array {
 
 /* ---------- score checks ---------- */
 const SUDOKU_POINTS = ['easy' => [1000, 900], 'medium' => [2000, 1500], 'hard' => [3500, 2400], 'expert' => [5000, 3600], 'daily' => [2000, 1500]];
-const NONO_POINTS = ['5' => [100, 120, 2], '10' => [500, 900, 10], '15' => [1500, 2700, 30], 'daily' => [500, 900, 15]];
+const NONO_POINTS = ['5' => [100, 120, 2], '10' => [500, 900, 10], '15' => [1500, 2700, 30], 'daily' => [500, 900, 15], '20' => [3000, 5400, 60], 'color' => [700, 900, 8], 'picture' => [600, 900, 8]];
 const LEVEL_POINTS = ['minesweeper' => ['easy' => [500, 300, 2], 'medium' => [1500, 900, 6], 'hard' => [3000, 1800, 12]], 'memory-match' => ['easy' => [300, 120, 5], 'medium' => [700, 240, 8], 'hard' => [1200, 420, 12]],
     'word-search' => ['easy' => [300, 240, 4], 'medium' => [800, 480, 8], 'hard' => [1500, 900, 12]], 'water-sort' => ['easy' => [300, 180, 5], 'medium' => [700, 360, 10], 'hard' => [1200, 600, 15]]];
 /** Variants, fastest believable win in seconds, highest possible score for that time. */
@@ -65,7 +65,7 @@ function rules(string $game): ?array {
     return match ($game) {
         'solitaire' => ['v' => ['draw1', 'draw3', 'daily'], 'min' => fn($v) => 25, 'max' => fn($v, $s) => 745 + max(0, 600 - $s)],
         'sudoku' => ['v' => array_keys(SUDOKU_POINTS), 'min' => fn($v) => 25, 'max' => fn($v, $s) => SUDOKU_POINTS[$v][0] + max(0, SUDOKU_POINTS[$v][1] - $s)],
-        'nonogram' => ['v' => ['5', '10', '15', 'daily'], 'min' => fn($v) => NONO_POINTS[$v][2], 'max' => fn($v, $s) => NONO_POINTS[$v][0] + max(0, NONO_POINTS[$v][1] - $s)],
+        'nonogram' => ['v' => array_map('strval', array_keys(NONO_POINTS)), 'min' => fn($v) => NONO_POINTS[$v][2], 'max' => fn($v, $s) => NONO_POINTS[$v][0] + max(0, NONO_POINTS[$v][1] - $s)],
         '2048' => ['v' => [''], 'min' => fn($v) => 60, 'max' => fn($v, $s) => min(3932156, 400 * ($s + 1)), 'need' => 18432, 'keep' => true],
         'ludo' => ['v' => ['cpu', 'friends'], 'min' => fn($v) => 25, 'max' => fn($v, $s) => 0],
         'chess' => ['v' => ['easy', 'medium', 'hard'], 'min' => fn($v) => 4, 'max' => fn($v, $s) => 0],
