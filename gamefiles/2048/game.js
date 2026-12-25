@@ -36,7 +36,7 @@
     setTimeout(() => gone.forEach(n => n.remove()), 100);
     for (const j of r.joined) { const n = el(b[j], j, 'pop'); n.style.opacity = 0; tiles[j] = n; setTimeout(() => n.style.opacity = 1, 80); }
     Apne.play(r.gain ? 'good' : 'move'); info();
-    if (!wonIt && top() >= 2048) { wonIt = true; Apne.play('win'); const secs = ui.secs; store(); setTimeout(() => ui.ask(`<h2>You made 2048!</h2><p>You can stop here or keep building for a higher score.</p><div class="stats"><div><b>${score.toLocaleString('en-IN')}</b>Score</div><div><b>${Apne.time(secs)}</b>Time</div><div><b>${top()}</b>Best tile</div></div>`, [['Keep going'], ['Finish and start again', () => { finish(); begin(); }]]), 400); }
+    if (!wonIt && top() >= 2048) { wonIt = true; Apne.play('win'); ui.cheer(); const secs = ui.secs; store(); setTimeout(() => ui.ask(`<h2>You made 2048!</h2><p>You can stop here or keep building for a higher score.</p><div class="stats"><div><b>${score.toLocaleString('en-IN')}</b>Score</div><div><b>${Apne.time(secs)}</b>Time</div><div><b>${top()}</b>Best tile</div></div>`, [['Keep going'], ['Finish and start again', () => { finish(); begin(); }]]), 400); }
     else if (stuck(b)) { const r2 = finish(); Apne.play(wonIt ? 'win' : 'lose'); ui.result(wonIt ? 'Well played!' : 'No moves left', r2.record && score ? 'A new best score.' : 'The board is full.', [[score.toLocaleString('en-IN'), 'Score'], [Apne.time(ui.secs), 'Time'], [top(), 'Best tile']], [['Play again', begin]]); }
     store();
   }

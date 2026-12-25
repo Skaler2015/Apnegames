@@ -8,7 +8,7 @@
 .sol .pc .r{position:absolute;left:7%;top:2%;font:800 calc(var(--w)*.44)/1 var(--head);letter-spacing:-.04em}
 .sol .pc .s{position:absolute;right:7%;top:5.5%;width:29%;fill:currentColor}
 .sol .pc .m{position:absolute;left:50%;bottom:7%;width:58%;transform:translateX(-50%);fill:currentColor}
-.sol .pc.down{background:#4b39c4 url(../../assets/mark.svg) center/62% no-repeat;box-shadow:inset 0 0 0 calc(var(--w)*.06) #fff,0 0 0 1px #0a1c3a55}
+.sol .pc.down{background:#c7363b url(../../assets/mark.svg) center/62% no-repeat;box-shadow:inset 0 0 0 calc(var(--w)*.06) #fff,0 0 0 1px #0a1c3a55}
 .sol .pc.down *{display:none}
 .sol .hint{animation:solhint .55s ease-in-out 4 alternate}
 @keyframes solhint{to{box-shadow:0 0 0 4px #ffc93c,0 0 16px 4px #ffc93c}}

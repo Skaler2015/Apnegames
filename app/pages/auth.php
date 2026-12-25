@@ -19,7 +19,7 @@ if ($p === '/signup') {
     if (is_post()) {
         $name = post('name', 40); $mail = strtolower(post('email', 190)); $pw = secret_post('password');
         if (mb_strlen($name) < 2) $err = 'Please enter your name.'; elseif (!valid_email($mail)) $err = 'Please enter a valid email address.';
-        elseif ($err = password_problem($pw, secret_post('password2'))) ; elseif (!allow('signup:' . ip(), 10, 3600)) $err = 'Too many sign-ups from your network. Please try again in an hour.';
+        elseif ($err = password_problem($pw, secret_post('password2'))) ; elseif (post('adult') !== '1') $err = 'Please confirm that you are 18 or older. You can play every game without an account.'; elseif (!allow('signup:' . ip(), 10, 3600)) $err = 'Too many sign-ups from your network. Please try again in an hour.';
         else {
             /* the account is created only after the code is confirmed; an address that already has one gets a notice instead, so nobody can test who is registered */
             $notice = val('SELECT 1 FROM users WHERE email = ?', [$mail]) ? ['You already have an Apne Games account', "Someone tried to sign up with this email address, but it already has an account.\n\nIf it was you, log in at " . url('/login') . " or reset your password at " . url('/forgot') . ".\n\nIf it was not you, you can ignore this email."] : null;
@@ -28,7 +28,7 @@ if ($p === '/signup') {
         }
     }
     $show('Create your account', 'Create a free Apne Games account to keep your scores, saved games and streak on every device.', 'Keep your scores and saved games on every device. It is free, and your progress in this browser comes with you.',
-        $field('Name', 'name', 'text', 'nickname', post('name', 40), 'minlength="2" maxlength="40"') . $field('Email', 'email', 'email', 'email', post('email', 190), 'maxlength="190"') . $pass('Password', 'password', 'new-password') . $pass('Password again', 'password2', 'new-password') . '<small>At least 8 characters.</small><button class="btn">Send code</button>',
+        $field('Name', 'name', 'text', 'nickname', post('name', 40), 'minlength="2" maxlength="40"') . $field('Email', 'email', 'email', 'email', post('email', 190), 'maxlength="190"') . $pass('Password', 'password', 'new-password') . $pass('Password again', 'password2', 'new-password') . '<small>At least 8 characters.</small><label class="tick"><input type="checkbox" name="adult" value="1" required' . (post('adult') === '1' ? ' checked' : '') . '>I am 18 or older.</label><small>Under 18? Every game works without an account.</small><p class="soft" id="codenote">We\'ll email you a 6-digit code to verify your address.</p><button class="btn" aria-describedby="codenote">Send code</button>',
         '<p>Already have an account? <a href="/login">Log in</a></p><p class="soft">By signing up you agree to the <a href="/terms">Terms</a> and the <a href="/privacy">Privacy Policy</a>.</p>');
 }
 if ($p === '/login') {
@@ -53,7 +53,7 @@ if ($p === '/forgot') {
         if (!valid_email($mail)) $err = 'Please enter a valid email address.';
         else { $known = (bool)val("SELECT 1 FROM users WHERE email = ? AND status = 'active'", [$mail]); $err = otp_send('reset', $mail, $known ? [] : ['silent' => 1], null, !$known); if (!$err) redirect('/verify'); }
     }
-    $show('Reset your password', '', 'Enter your email. If it has an account, we will send a six-digit code.', $field('Email', 'email', 'email', 'email', post('email', 190)) . '<button class="btn">Send code</button>', '<p><a href="/login">Back to log in</a></p>');
+    $show('Reset your password', '', 'Enter your email. If it has an account, we\'ll send a 6-digit code to reset your password.', $field('Email', 'email', 'email', 'email', post('email', 190)) . '<button class="btn">Send code</button>', '<p><a href="/login">Back to log in</a></p>');
 }
 if ($p === '/verify') {
     $o = $_SESSION['otp'] ?? null; if (!$o || !in_array($o['purpose'], ['signup', 'reset', 'email'], true)) redirect($u ? '/settings' : '/signup');

@@ -11,13 +11,19 @@
     const $ = s => root.querySelector(s), dlg = $('dialog'), cover = $('.cover'), board = $('.board');
     const ui = {
       root, board, secs: 0, clock: false, paused: false, meta: { variant: '', started: false, ended: false },
-      set(k, v) { const n = $(`[data-t="${k}"]`); if (n && n.textContent !== String(v)) n.textContent = v; },
+      set(k, v) { const n = $(`[data-t="${k}"]`); if (n && n.textContent !== String(v)) { n.textContent = v; n.classList.toggle('long', String(v).length > 6); } },
       tool: id => $(`.tools [data-a="${id}"]`),
       get busy() { return ui.paused || dlg.open; },
       /* one round of play */
       fresh(variant) { const m = ui.meta; if (m.started && !m.ended) { m.ended = true; Apne.finished(o.id, m.variant, { won: false, seconds: ui.secs, ...(o.partial?.() || {}) }); } ui.secs = 0; ui.meta = { variant, started: false, ended: false }; ui.wake(); },
       touch() { if (!ui.meta.started) { ui.meta.started = true; Apne.started(o.id, ui.meta.variant); } },
-      end(r) { if (ui.meta.ended) return { record: false }; ui.touch(); ui.meta.ended = true; ui.clock = false; const x = Apne.finished(o.id, ui.meta.variant, { seconds: ui.secs, ...r }); ui.record(); return x; },
+      end(r) { if (ui.meta.ended) return { record: false }; ui.touch(); ui.meta.ended = true; ui.clock = false; const x = Apne.finished(o.id, ui.meta.variant, { seconds: ui.secs, ...r }); ui.record(); if (r.won) ui.cheer(); return x; },
+      /* winning: bright game pieces fly out from the middle of the board */
+      cheer() {
+        if (Apne.still()) return; const n = document.createElement('div'); n.className = 'win'; n.setAttribute('aria-hidden', 'true'); const K = ['#ffb52e', '#e5484d', '#1fa79a', '#fff', '#5b8cff'], R = Math.min(root.clientWidth, 700);
+        n.innerHTML = Array.from({ length: 34 }, (_, i) => { const a = i / 34 * 6.283 + Math.random() * .3, d = R * (.28 + Math.random() * .42); return `<i style="--w:${10 + i % 4 * 5}px;--r:${i % 3 ? '26%' : '50%'};--k:${K[i % 5]};--x:${Math.cos(a) * d | 0}px;--y:${Math.sin(a) * d + 60 | 0}px;--a:${200 + Math.random() * 500 | 0}deg;--t:${900 + Math.random() * 600 | 0}ms"></i>`; }).join('');
+        root.append(n); try { n.popover = 'manual'; n.showPopover(); } catch {} setTimeout(() => n.remove(), 1600);
+      },
       pack: () => ({ secs: ui.secs, ...ui.meta }),
       unpack(m) { ui.secs = m.secs || 0; ui.meta = { variant: m.variant || '', started: !!m.started, ended: !!m.ended }; ui.wake(); },
       wake() { ui.paused = false; cover.hidden = true; ui.set('time', Apne.time(ui.secs)); },
@@ -31,14 +37,21 @@
       result(title, text, stats, again) { setTimeout(() => ui.ask(`<h2>${title}</h2><p>${text}</p><div class="stats">${stats.map(([v, l]) => `<div><b>${v}</b>${l}</div>`).join('')}</div>`, [...again, ['Close', null, 'alt']]), o.resultDelay ?? 700); },
       record: () => Apne.record(document.getElementById('rec'), o.id, o.only)
     };
-    const sound = () => { const b = $('[data-a="sound"]'); b.innerHTML = Apne.ico(Apne.sound ? 'on' : 'off'); b.setAttribute('aria-label', Apne.sound ? 'Turn sound off' : 'Turn sound on'); };
+    const sound = () => { const b = $('[data-a="sound"]'); b.innerHTML = Apne.ico(Apne.sound ? 'on' : 'off'); b.setAttribute('aria-label', Apne.canBuzz ? 'Sound and vibration' : Apne.sound ? 'Turn sound off' : 'Turn sound on'); };
+    const mute = () => { Apne.sound = !Apne.sound; sound(); Apne.play('move'); };
     const act = {
-      pause: () => ui.pause(), sound() { Apne.sound = !Apne.sound; sound(); Apne.play('move'); },
+      pause: () => ui.pause(),
+      sound() {
+        if (!Apne.canBuzz) { mute(); return; }
+        const d = ui.ask('<h2>Sound and vibration</h2><p></p>', [['Done']]), p = d.querySelector('p'); p.style.margin = '12px 0 4px';
+        for (const [k, label] of [['sound', 'Sound'], ['buzz', 'Vibration']]) { const b = document.createElement('button'), show = () => { b.setAttribute('aria-pressed', Apne[k]); b.innerHTML = `${label}<b>${Apne[k] ? 'On' : 'Off'}</b>`; }; b.className = 'switch'; b.onclick = () => { Apne[k] = !Apne[k]; show(); sound(); Apne.play('good'); }; show(); p.append(b); }
+      },
+      mute: () => mute(),
       full() { const on = root.classList.toggle('full'); document.documentElement.classList.toggle('noscroll', on); if (on) root.requestFullscreen?.()?.catch?.(() => {}); else if (document.fullscreenElement) document.exitFullscreen(); },
       ...Object.fromEntries(tools.map(t => [t.id, t.run]))
     };
     root.addEventListener('click', e => { const a = e.target.closest('[data-a]')?.dataset.a; if (a && act[a] && (!ui.paused || ['pause', 'sound', 'full'].includes(a))) act[a](); });
-    const keys = Object.fromEntries([...tools.filter(t => t.key).map(t => [t.key, t.id]), ['p', 'pause'], ['m', 'sound'], ['f', 'full']]);
+    const keys = Object.fromEntries([...tools.filter(t => t.key).map(t => [t.key, t.id]), ['p', 'pause'], ['m', 'mute'], ['f', 'full']]);
     document.addEventListener('keydown', e => {
       if (dlg.open || e.ctrlKey || e.metaKey || e.altKey || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
       const k = e.key.toLowerCase(); if (k === 'escape' && root.classList.contains('full')) return act.full();

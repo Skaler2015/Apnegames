@@ -14,15 +14,22 @@ const CATS = [
 ];
 const ICONS = [
     'home' => 'M3 11 12 4l9 7M6 9v11h12V9M10 20v-6h4v6', 'games' => 'M7 7h10a5 5 0 0 1 5 5v3a3.5 3.5 0 0 1-6.3 2H8.3A3.5 3.5 0 0 1 2 15v-3a5 5 0 0 1 5-5ZM7 10.5v4M5 12.5h4M16 11h.01M18 14h.01',
-    'daily' => 'M4 6h16v14H4ZM4 10h16M8 3v4M16 3v4M9 15l2 2 4-4', 'profile' => 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4 21c0-4 3.5-6 8-6s8 2 8 6', 'search' => 'M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13ZM15.5 15.5 21 21', 'back' => 'M15 5l-7 7 7 7', 'close' => 'M6 6l12 12M18 6 6 18'];
+    'daily' => 'M4 6h16v14H4ZM4 10h16M8 3v4M16 3v4M9 15l2 2 4-4', 'profile' => 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4 21c0-4 3.5-6 8-6s8 2 8 6', 'search' => 'M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13ZM15.5 15.5 21 21', 'back' => 'M15 5l-7 7 7 7', 'close' => 'M6 6l12 12M18 6 6 18', 'check' => 'M4 12l5 5L20 6',
+    'sun' => 'M12 16.5a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9ZM12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4', 'moon' => 'M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z'];
+/* how many people can play, and other words people search for. Uploaded games simply go without. */
+const PLAYERS = ['solitaire' => '1 player', 'ludo' => '1 to 4 players, one device', 'sudoku' => '1 player', '2048' => '1 player', 'chess' => '1 player vs computer', 'nonogram' => '1 player'];
+const WORDS = ['solitaire' => 'klondike patience cards taash tash single', 'ludo' => 'pachisi parchisi dice pasa loodo family friends multiplayer', 'sudoku' => 'number numbers logic grid soduku daily', '2048' => 'tiles merge numbers slide swipe', 'chess' => 'shatranj king queen checkmate strategy', 'nonogram' => 'picross hanjie griddler picture cross logic paint'];
 function icon(string $n): string { return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' . ICONS[$n] . '"/></svg>'; }
 
 function games(bool $all = false): array { static $g = null; $g ??= rows('SELECT * FROM games ORDER BY sort, id'); return $all ? $g : array_values(array_filter($g, fn($x) => $x['visible'])); }
 function game(string $slug): ?array { foreach (games(true) as $g) if ($g['slug'] === $slug) return $g; return null; }
 function in_cat(string $c): array { return array_values(array_filter(games(), fn($g) => in_array($c, explode(',', $g['cats']), true))); }
 function thumb(array $g): string { return asset($g['thumb']); }
-function game_card(array $g, bool $lazy = true): string {
-    return '<a class="game" href="/games/' . e($g['slug']) . '" data-find="' . e(mb_strtolower($g['name'] . ' ' . str_replace(',', ' ', $g['cats']) . ' ' . $g['tagline'])) . '" style="--c:' . e($g['color']) . ';--d:' . e($g['dark']) . '"><img src="' . e(thumb($g)) . '" alt="" width="400" height="400"' . ($lazy ? ' loading="lazy"' : '') . '><div><h3>' . e($g['name']) . '</h3><span>' . e($g['tagline']) . '</span></div></a>';
+function cat_names(array $g): string { return implode(', ', array_map(fn($c) => CATS[$c]['name'], array_filter(explode(',', $g['cats']), fn($c) => isset(CATS[$c])))); }
+function find_words(array $g): string { return mb_strtolower($g['name'] . ' ' . cat_names($g) . ' ' . $g['tagline'] . ' ' . (WORDS[$g['slug']] ?? '')); }
+function game_card(array $g, bool $lazy = true, bool $big = false): string {
+    $play = "gamefiles/{$g['slug']}/play.svg"; $who = PLAYERS[$g['slug']] ?? '';
+    return '<a class="game" href="/games/' . e($g['slug']) . '" data-find="' . e(find_words($g)) . '" style="--c:' . e($g['color']) . '"><div class="art"' . (is_file(ROOT . "/$play") ? ' data-play="' . e(asset($play)) . '"' : '') . '><img src="' . e(thumb($g)) . '" alt="" width="400" height="400"' . ($lazy ? ' loading="lazy"' : '') . '></div><div class="txt">' . ($big ? '<b class="tag">Featured</b>' : '') . '<h3>' . e($g['name']) . '</h3><span>' . e($g['tagline']) . '</span><small>' . e(cat_names($g)) . ($who ? '<br>' . $who : '') . '</small>' . ($big ? '<b class="btn go">Play</b>' : '') . '</div></a>';
 }
 const PLAY = '<b class="play"><svg viewBox="0 0 20 22" aria-hidden="true"><path d="M2 2.5v17a1.5 1.5 0 0 0 2.3 1.3l13-8.5a1.5 1.5 0 0 0 0-2.6l-13-8.5A1.5 1.5 0 0 0 2 2.5Z"/></svg></b>';
 function game_slim(array $g): string { return '<a class="slim" href="/games/' . e($g['slug']) . '"><img src="' . e(thumb($g)) . '" alt="" width="92" height="92" loading="lazy"><div><h3>' . e($g['name']) . '</h3><span>' . e($g['tagline']) . '</span></div>' . PLAY . '</a>'; }
@@ -55,6 +62,7 @@ function render(array $m, string $body): never {
     $nav = [['/', 'home', 'Home'], ['/games', 'games', 'Games'], ['/daily', 'daily', 'Daily'], ['/profile', 'profile', 'Profile']];
     $on = $m['nav'] ?? '';
     $data = ($m['data'] ?? []) + ['uid' => $u ? 'u' . $u['id'] : null, 'fresh' => time()];
+    if ($live && empty($m['bare'])) $data['all'] = array_map(fn($g) => ['s' => $g['slug'], 'n' => $g['name'], 'd' => $g['tagline'], 'c' => cat_names($g), 't' => thumb($g), 'w' => find_words($g)], games());
     ?><!DOCTYPE html>
 <html lang="en">
 <head>
@@ -66,11 +74,12 @@ function render(array $m, string $body): never {
 <?php else: ?><link rel="canonical" href="<?= e($canon) ?>">
 <meta property="og:site_name" content="<?= SITE ?>"><meta property="og:type" content="website"><meta property="og:title" content="<?= e($title) ?>"><meta property="og:description" content="<?= e($desc) ?>"><meta property="og:url" content="<?= e($canon) ?>"><meta property="og:image" content="<?= e($img) ?>"><meta name="twitter:card" content="summary_large_image">
 <?php endif; ?>
-<meta name="theme-color" content="#110c38">
+<meta name="theme-color" content="#0E1916">
+<script nonce="<?= $n ?>">(d=>{d.classList.add('js');try{const t=JSON.parse(localStorage.getItem('apne.theme'));if(t==='light'||t==='dark')d.dataset.theme=t}catch{}const l=d.dataset.theme?d.dataset.theme==='light':matchMedia('(prefers-color-scheme:light)').matches;if(l)document.querySelector('[name=theme-color]').content='#FFFFFF'})(document.documentElement)</script>
 <link rel="icon" href="<?= asset('assets/logo.svg') ?>" type="image/svg+xml"><link rel="icon" href="<?= asset('assets/icons/icon-48.png') ?>" sizes="48x48" type="image/png">
 <link rel="apple-touch-icon" href="<?= asset('assets/icons/icon-180.png') ?>">
 <link rel="manifest" href="/manifest.webmanifest">
-<link rel="preload" href="/assets/fonts/baloo2.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/bricolage.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="<?= asset('assets/site.css') ?>">
 <?php foreach ($m['css'] ?? [] as $c): ?><link rel="stylesheet" href="<?= asset($c) ?>">
 <?php endforeach; foreach ($m['ld'] ?? [] as $ld): ?><script type="application/ld+json" nonce="<?= $n ?>"><?= js(['@context' => 'https://schema.org'] + $ld) ?></script>
@@ -78,24 +87,28 @@ function render(array $m, string $body): never {
     if ($live && $p === '/' && ($gv = setting('google_verify'))): ?><meta name="google-site-verification" content="<?= e($gv) ?>">
 <?php endif; if ($ads) echo setting('ad_head'), "\n"; ?>
 </head>
-<body<?= !empty($m['class']) ? ' class="' . e($m['class']) . '"' : '' ?>>
+<body class="<?= e(trim(($m['class'] ?? '') . ($u ? '' : ' guest'))) ?>">
 <a class="skip" href="#main">Skip to content</a>
 <?php if (empty($m['bare'])):
     if ($live && setting('notice_on') === '1' && setting('notice_text') !== '' && empty($m['play'])): ?><p class="note"><?= setting('notice_link') !== '' ? '<a href="' . e(setting('notice_link')) . '">' . e(setting('notice_text')) . '</a>' : e(setting('notice_text')) ?></p>
 <?php endif; ?>
 <header><div class="wrap">
-  <a class="brand" href="/"><img src="<?= asset('assets/logo.svg') ?>" alt="" width="38" height="38"><?= SITE ?></a>
-  <nav class="menu" aria-label="Main"><?php foreach ($nav as [$h, $i, $t]): ?><a href="<?= $h ?>"<?= $on === $i ? ' aria-current="page"' : '' ?>><?= icon($i) . $t ?></a><?php endforeach; ?></nav>
-  <?php if (!$u): ?><a class="btn" href="/signup">Sign up</a><?php endif; ?>
+  <a class="brand" href="/" aria-label="Apne Games, home"><img src="<?= asset('assets/logo.svg') ?>" alt="" width="38" height="38"><span><?= SITE ?></span></a>
+  <nav class="toplinks" aria-label="Main"><a href="/games"<?= $on === 'games' ? ' aria-current="page"' : '' ?>>Games</a><a href="/daily"<?= $on === 'daily' ? ' aria-current="page"' : '' ?>>Daily</a></nav>
+  <a class="round" id="opensearch" href="/games" aria-label="Search games"><?= icon('search') ?></a>
+  <button class="round needjs" id="theme" type="button" aria-label="Change between light and dark theme"><span class="td"><?= icon('sun') ?></span><span class="tl"><?= icon('moon') ?></span></button>
+  <?php if ($u): ?><a class="btn alt" href="/profile">Profile</a><?php else: ?><a class="btn login" href="/login">Log in</a><a class="btn" href="/signup">Sign up</a><?php endif; ?>
 </div></header>
 <?php endif; ?>
 <main id="main"><?php if ($f = flash()): ?><div class="wrap"><p class="msg <?= e($f[1]) ?>" role="status"><?= e($f[0]) ?></p></div><?php endif; ?><?= $body ?></main>
 <?php if (empty($m['bare'])): ?>
 <footer><div class="wrap">
   <a class="brand" href="/"><img src="<?= asset('assets/logo.svg') ?>" alt="" width="38" height="38" loading="lazy"><?= SITE ?></a>
-  <nav aria-label="Footer"><a href="/about">About</a><a href="/contact">Contact</a><a href="/privacy">Privacy Policy</a><a href="/terms">Terms</a><a href="/disclaimer">Disclaimer</a><button type="button" id="install" hidden>Add to Home Screen</button></nav>
+  <nav aria-label="Footer"><a href="/games">All games</a><a href="/daily">Daily Sudoku</a><a href="/profile">Your progress</a><a href="/about">About</a><a href="/contact">Contact</a><a href="/privacy">Privacy Policy</a><a href="/terms">Terms</a><a href="/disclaimer">Disclaimer</a><button type="button" id="install" hidden>Add to Home Screen</button></nav>
   <p>Always free. No payments, no betting, no cash prizes.</p>
 </div></footer>
+<nav class="menu" aria-label="Main menu"><?php foreach ($nav as [$h, $i, $t]): ?><a href="<?= $h ?>"<?= $on === $i ? ' aria-current="page"' : '' ?>><?= icon($i) . $t ?></a><?php endforeach; ?></nav>
+<dialog id="finder" aria-label="Search games"><div class="findtop"><form class="search" action="/games" role="search"><?= icon('search') ?><input name="q" type="search" placeholder="Name, category or word" aria-label="Search games" autocomplete="off" maxlength="60"></form><button class="round" type="button" aria-label="Close search"><?= icon('close') ?></button></div><p role="status"></p><div class="wide"></div></dialog>
 <?php endif; ?>
 <div id="toast" role="status"></div>
 <?php if (empty($m['nojs'])): ?>

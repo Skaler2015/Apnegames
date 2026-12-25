@@ -5,8 +5,8 @@ ob_start(); ?>
   <section class="first"><h1><?= $c ? $c['name'] . ' games' : 'All games' ?></h1><p class="lead"><?= e($c['text'] ?? 'Every game is free and saves your progress. Pick a category or start with any game.') ?></p>
   <?php if (!$k): ?><form class="search" action="/games" role="search"><?= icon('search') ?><input id="q" name="q" type="search" value="<?= e($find) ?>" placeholder="Search games" aria-label="Search games" autocomplete="off" maxlength="60"></form><?php endif; ?>
   <nav class="chips" aria-label="Categories"><a href="/games"<?= $k ? '' : ' aria-current="page"' ?>>All</a><?php foreach (CATS as $i => $x): ?><a href="/category/<?= $i ?>"<?= $i === $k ? ' aria-current="page"' : '' ?>><?= $x['name'] ?></a><?php endforeach; ?></nav>
-  <div class="grid" id="all"><?php foreach ($list as $i => $x) echo game_card($x, $i > 3); ?></div>
-  <p class="empty" id="none"<?= $list ? ' hidden' : '' ?>><?= $list ? 'No game matches that search. Try a shorter word.' : 'There are no games in this category right now.' ?></p></section>
+  <h2 class="sr">Games in this list</h2><div class="grid four" id="all"><?php foreach ($list as $i => $x) echo game_card($x, $i > 3); ?></div>
+  <p class="empty" id="none"<?= $list ? ' hidden' : '' ?>><?= $list ? 'No game matches that search. Try a shorter word, or a category such as puzzle.' : 'There are no games in this category right now.' ?></p></section>
   <?= ad('list') ?>
 </div>
 <?php

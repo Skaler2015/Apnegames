@@ -68,6 +68,10 @@
   let ctx, sound = get('sound', true);
   const NOTES = { move: [[420, 0, .06]], draw: [[300, 0, .05]], good: [[620, 0, .07], [830, .06, .1]], bad: [[170, 0, .12]], roll: [[240, 0, .04], [310, .06, .04], [260, .12, .04], [380, .19, .07]], take: [[520, 0, .05], [260, .05, .14]], lose: [[392, 0, .16], [330, .15, .16], [262, .3, .3]], win: [[523, 0, .14], [659, .13, .14], [784, .26, .14], [1047, .39, .32]] };
 
+  /* vibration: short patterns for the same events as the sounds */
+  let buzz = get('buzz', true); const BUZZ = { good: 12, take: 25, bad: [30, 40, 30], roll: 18, win: [40, 60, 40, 60, 90], lose: 60 };
+  const still = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
+
   const blank = () => ({ played: 0, won: 0, bestScore: 0, bestTime: 0, time: 0 });
   const Apne = window.Apne = {
     /* saved games */
@@ -108,7 +112,14 @@
     /* small preferences */
     pref: (k, d) => get('pref.' + k, d), setPref: (k, v) => set('pref.' + k, v),
     get sound() { return sound; }, set sound(v) { sound = !!v; set('sound', sound); },
+    get buzz() { return buzz; }, set buzz(v) { buzz = !!v; set('buzz', buzz); }, canBuzz: 'vibrate' in navigator && matchMedia('(pointer:coarse)').matches, still,
+    /* search: every word must match a name, category or related word; one or two wrong letters are fine */
+    find(text, hay) {
+      const near = (a, b) => { const m = a.length >= 7 ? 2 : 1; if (Math.abs(a.length - b.length) > m) return false; let p = [...Array(b.length + 1).keys()], pp; for (let i = 1; i <= a.length; i++) { const r = [i]; for (let j = 1; j <= b.length; j++) { r[j] = Math.min(p[j] + 1, r[j - 1] + 1, p[j - 1] + (a[i - 1] !== b[j - 1])); if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) r[j] = Math.min(r[j], pp[j - 2] + 1); } pp = p; p = r; } return p[b.length] <= m; };
+      const words = hay.split(/[^\p{L}\p{N}]+/u); return text.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(w => w && !['game', 'games', 'play', 'free', 'online', 'the'].includes(w)).every(w => hay.includes(w) || w.length > 3 && words.some(x => near(w, x)));
+    },
     play(name) {
+      if (buzz && this.canBuzz && BUZZ[name] && navigator.userActivation?.hasBeenActive !== false) try { navigator.vibrate(BUZZ[name]); } catch {}
       if (!sound) return;
       try {
         ctx ??= new (window.AudioContext || window.webkitAudioContext)(); if (ctx.state === 'suspended') ctx.resume();
@@ -139,6 +150,26 @@
   for (const b of document.querySelectorAll('[data-wait]')) {
     let n = +b.dataset.wait; const t = b.textContent, tick = () => { b.disabled = n > 0; b.textContent = n > 0 ? `${t} in ${n}s` : t; if (n-- > 0) setTimeout(tick, 1000); }; tick();
   }
+  /* light and dark */
+  const paint = () => { const light = getComputedStyle(document.documentElement).colorScheme === 'light', m = document.querySelector('[name=theme-color]'), b = document.getElementById('theme'); if (m) m.content = light ? '#FFFFFF' : '#0E1916'; if (b) b.setAttribute('aria-label', light ? 'Switch to dark theme' : 'Switch to light theme'); return light; };
+  document.getElementById('theme')?.addEventListener('click', () => { const t = paint() ? 'dark' : 'light'; document.documentElement.dataset.theme = t; set('theme', t); paint(); });
+  paint(); matchMedia('(prefers-color-scheme:light)').addEventListener?.('change', paint);
+  /* search window */
+  const fd = document.getElementById('finder'), os = document.getElementById('opensearch');
+  if (fd?.showModal && os && page.all) {
+    const inp = fd.querySelector('input'), out = fd.querySelector('.wide'), say = fd.querySelector('p');
+    const show = () => { const q = inp.value.trim(), hit = page.all.filter(g => Apne.find(q, g.w)); say.textContent = !q ? 'All games' : hit.length ? hit.length + (hit.length === 1 ? ' game found' : ' games found') : 'No game matches that. Try a shorter word, or a category such as puzzle.'; out.innerHTML = hit.map(g => `<a class="slim" href="/games/${g.s}"><img src="${Apne.esc(g.t)}" alt="" width="64" height="64"><div><h3>${Apne.esc(g.n)}</h3><span>${Apne.esc(g.d)} · ${Apne.esc(g.c)}</span></div></a>`).join(''); };
+    os.setAttribute('role', 'button'); os.addEventListener('click', e => { if (e.ctrlKey || e.metaKey) return; e.preventDefault(); inp.value = ''; show(); fd.showModal(); inp.focus(); });
+    os.addEventListener('keydown', e => { if (e.key === ' ') { e.preventDefault(); os.click(); } });
+    inp.addEventListener('input', show); fd.querySelector('.round').onclick = () => fd.close(); fd.addEventListener('click', e => { if (e.target === fd) fd.close(); });
+    inp.form.addEventListener('submit', e => { const a = out.querySelectorAll('a'); if (inp.value.trim() && a.length === 1) { e.preventDefault(); e.stopPropagation(); location.href = a[0].href; } });
+  }
+  /* a mouse resting on a card starts its small animation */
+  if (matchMedia('(hover:hover)').matches) document.addEventListener('pointerover', e => {
+    const c = e.pointerType === 'mouse' && e.target.closest?.('.game'), art = c && c.querySelector('[data-play]'); if (!art || art.querySelector('.live') || Apne.still()) return;
+    const i = new Image(); i.className = 'live'; i.alt = ''; i.src = art.dataset.play + '#' + Date.now(); i.onload = () => { if (c.matches(':hover')) { art.append(i); c.addEventListener('pointerleave', () => i.remove(), { once: true }); } };
+  });
+
   const offl = document.getElementById('offlist');
   if (offl && 'caches' in window) caches.open('apne-1').then(async c => { const seen = new Set((await c.keys()).map(r => new URL(r.url).pathname).filter(p => /^\/(games\/[a-z0-9-]+|daily)$/.test(p))); offl.innerHTML = [...seen].map(p => { const n = p === '/daily' ? 'Daily Sudoku' : p.slice(7).replace(/-/g, ' ').replace(/^./, x => x.toUpperCase()); return `<a class="btn alt" href="${p}">${n}</a>`; }).join('') || '<p class="soft">No games yet. Open one while you are online and it will work offline next time.</p>'; });
 

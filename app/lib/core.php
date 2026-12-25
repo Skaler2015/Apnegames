@@ -28,7 +28,7 @@ set_exception_handler(function (Throwable $e) {
     error_log((string)$e);
     if (!headers_sent()) http_response_code($e instanceof PDOException ? 503 : 500);
     if (str_starts_with(path(), '/api/')) { header('Content-Type: application/json'); exit('{"ok":false,"error":"Something went wrong. Please try again."}'); }
-    exit('<!DOCTYPE html><meta name="viewport" content="width=device-width"><title>Apne Games</title><body style="margin:0;background:#17114a;color:#fff;font:18px/1.6 sans-serif;display:grid;place-content:center;min-height:100vh;text-align:center;padding:20px"><h1>We hit a problem</h1><p>Please try again in a few minutes.</p><p><a style="color:#ffc93c" href="/">Go to the home page</a></p>');
+    exit('<!DOCTYPE html><meta name="viewport" content="width=device-width"><title>Apne Games</title><body style="margin:0;background:#14221f;color:#fff;font:18px/1.6 sans-serif;display:grid;place-content:center;min-height:100vh;text-align:center;padding:20px"><h1>We hit a problem</h1><p>Please try again in a few minutes.</p><p><a style="color:#ffc93c" href="/">Go to the home page</a></p>');
 });
 set_error_handler(function ($no, $msg, $file, $line) { if (error_reporting() & $no) throw new ErrorException($msg, 0, $no, $file, $line); return true; });
 

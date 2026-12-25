@@ -57,7 +57,7 @@
   function paint() {
     if (!S) return; cx.setTransform(D, 0, 0, D, 0, 0); cx.clearRect(0, 0, cv.width, cv.height); const k = n > 10 ? .62 : .5, W = S * n;
     cx.fillStyle = '#fff'; cx.beginPath(); cx.roundRect(OX - 3, OY - 3, W + 6, W + 6, 8); cx.fill();
-    cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.font = `700 ${Math.max(10, Math.round(S * (n > 10 ? .6 : .46)))}px Baloo, sans-serif`;
+    cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.font = `700 ${Math.max(10, Math.round(S * (n > 10 ? .6 : .46)))}px Bricolage, sans-serif`;
     puz.cl.r.forEach((cl, r) => { const ok = same(row(r), cl); if (cur && cur[0] === r) { cx.fillStyle = '#ffffff24'; cx.fillRect(4, OY + r * S, OX - 8, S); } cx.fillStyle = ok ? '#e6a8f6' : '#fff'; cx.textAlign = 'right'; let x = OX - S * .1 - 6; for (const v of [...cl].reverse()) { cx.fillText(v, x, OY + r * S + S * .55); x -= cx.measureText(v).width + S * .24; } cx.textAlign = 'center'; });
     puz.cl.c.forEach((cl, c) => { const ok = same(col(c), cl); if (cur && cur[1] === c) { cx.fillStyle = '#ffffff24'; cx.fillRect(OX + c * S, 2, S, OY - 6); } cx.fillStyle = ok ? '#e6a8f6' : '#fff'; [...cl].reverse().forEach((v, i) => cx.fillText(v, OX + c * S + S / 2, OY - S * .36 - i * S * (k + .12))); });
     g.forEach((v, i) => { const x = OX + i % n * S, y = OY + Math.floor(i / n) * S;
@@ -108,7 +108,7 @@
   addEventListener('pointermove', e => { if (!st || e.pointerId !== st.id) return; let p = at(e); if (!p) return; if (!st.axis && (p[0] !== st.a[0] || p[1] !== st.a[1])) st.axis = Math.abs(p[1] - st.a[1]) >= Math.abs(p[0] - st.a[0]) ? 'r' : 'c'; if (st.axis === 'r') p = [st.a[0], p[1]]; else if (st.axis) p = [p[0], st.a[1]]; const q = st.last, steps = Math.max(Math.abs(p[0] - q[0]), Math.abs(p[1] - q[1])); for (let i = 1; i <= steps; i++) dab([q[0] + Math.sign(p[0] - q[0]) * i, q[1] + Math.sign(p[1] - q[1]) * i]); st.last = p; cur = p; paint(); });
   for (const t of ['pointerup', 'pointercancel']) addEventListener(t, e => { if (st && e.pointerId === st.id) { if (!st.seen.size) past.pop(); st = null; after(); } });
   Apne.ready.then(async () => {
-    try { await document.fonts.load('700 20px Baloo'); } catch {}
+    try { await document.fonts.load('700 20px Bricolage'); } catch {}
     const v = Apne.load(ID); if (v?.levels) levels = { ...levels, ...v.levels };
     if (v && v.g && !v.over && v.g.length === v.n * v.n) { ({ n, level, slips, hints, over } = v); past = v.past || []; g = [...v.g].map(Number); puz = make(n, level); ui.unpack(v.m || {}); ui.clock = true; info(); layout(); } else begin(v?.n || 5, levels[v?.n || 5]);
     new ResizeObserver(() => layout()).observe(area); ui.record();
