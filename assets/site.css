@@ -457,3 +457,8 @@ header{position:static}body:has(#stage){--nav:0px}body:has(#stage) .menu{positio
 .slim,.gcard{transition:transform .2s,box-shadow .2s}
 @media(hover:hover){.slim:hover,.gcard:hover{transform:translateY(-3px);box-shadow:0 0 0 2px var(--c,var(--line)),0 12px 24px var(--shade)}}
 .roll .btn{text-align:center;font-size:17px;line-height:1.1}
+/* popular, compact: one featured card and four small ones in two rows */
+.lead1 small{display:none}.lead1 .game .art{aspect-ratio:1.55}.lead1 .game .txt{padding:10px 12px 12px}.lead1 .game h3{font-size:18px}
+@media(max-width:639px){.lead1 .game:first-child{flex-direction:row}.lead1 .game:first-child .art{width:44%;aspect-ratio:auto;min-height:128px}.lead1 .game:first-child .txt{justify-content:center;padding:12px 14px}.lead1 .game:not(:first-child) .txt{padding:9px 11px 11px}.lead1 .game:not(:first-child) .txt>span{display:none}.lead1 .game:not(:first-child) h3{font-size:17px}}
+@media(min-width:640px){.lead1{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}.lead1 .game .art{aspect-ratio:1.8}.lead1 .game h3{font-size:clamp(17px,1.7vw,21px)}
+  .lead1 .game:first-child .art{min-height:0}.lead1 .game:first-child .txt{padding:14px 18px 16px}.lead1 .game:first-child h3{font-size:clamp(24px,2.6vw,32px)}.lead1 .game:first-child .txt>span{font-size:16px}.lead1 .game:first-child .go{grid-row:1/4;min-height:52px;font-size:18px;padding-inline:24px}}

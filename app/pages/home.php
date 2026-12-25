@@ -1,7 +1,7 @@
 <?php defined('APNE') || exit;
 require_once APP . '/lib/play.php'; $kinds = daily_kinds();
 $g = games(); $by = array_column($g, null, 'slug'); $guest = !user();
-$pop = $g; usort($pop, fn($a, $b) => $b['plays'] <=> $a['plays'] ?: $a['sort'] <=> $b['sort']); $pop = array_slice($pop, 0, 6);
+$pop = $g; usort($pop, fn($a, $b) => $b['plays'] <=> $a['plays'] ?: $a['sort'] <=> $b['sort']); $pop = array_slice($pop, 0, 5);
 $seen = array_column($pop, 'slug'); $new = array_filter($g, fn($x) => !in_array($x['slug'], $seen, true)); usort($new, fn($a, $b) => strcmp($b['created_at'], $a['created_at']) ?: $b['sort'] <=> $a['sort']);
 $mini = isset($by['2048']); $first = $mini ? $by['2048'] : ($pop[0] ?? null); 
 $note = $guest ? 'Saved in this browser. <a href="/signup">Sign up free</a> to keep it on every device.' : 'Saved in your account, so it is ready on every device.';
