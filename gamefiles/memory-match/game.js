@@ -1,0 +1,43 @@
+/* Memory Match for Apne Games. Eighteen small pictures drawn for this game. */
+(() => {
+  'use strict';
+  const ID = 'memory-match', L = { easy: { n: 6, name: 'Easy', cols: 3 }, medium: { n: 10, name: 'Medium', cols: 4 }, hard: { n: 15, name: 'Hard', cols: 5 } }, PTS = { easy: [300, 120], medium: [700, 240], hard: [1200, 420] };
+  const PIC = [
+    ['Kite', '<path d="M50 8 82 44 50 74 18 44Z" fill="#e5484d"/><path d="M50 8V74M18 44H82" stroke="#fff" stroke-width="4"/><path d="M50 74q-10 8 0 13t-4 10" fill="none" stroke="#17231f" stroke-width="4"/>'],
+    ['Lamp', '<path d="M50 14q17 20 8 31a10 10 0 0 1-16 0q-8-11 8-31Z" fill="#ffb52e"/><path d="M10 54H90Q82 86 50 86T10 54Z" fill="#b8521a"/><path d="M10 54H90" stroke="#7a2f08" stroke-width="7" stroke-linecap="round"/>'],
+    ['Mango', '<path d="M30 24C62 14 90 40 82 66 75 90 44 94 26 78 8 62 10 32 30 24Z" fill="#ffa51f"/><path d="M34 24Q36 12 58 9 54 24 34 24Z" fill="#1c8a4b"/><path d="M30 24C16 34 14 58 26 72" stroke="#ffd98a" stroke-width="6" fill="none" stroke-linecap="round"/>'],
+    ['Tea cup', '<path d="M18 38H72V60Q72 84 45 84T18 60Z" fill="#1fa79a"/><path d="M72 46q18-2 16 12T70 68" fill="none" stroke="#1fa79a" stroke-width="7"/><path d="M34 28q-7-7 0-14M54 28q-7-7 0-14" stroke="#6b7f86" stroke-width="5" fill="none" stroke-linecap="round"/>'],
+    ['Umbrella', '<path d="M8 50A42 38 0 0 1 92 50Q82 42 71 50 61 42 50 50 39 42 29 50 18 42 8 50Z" fill="#7a3fc0"/><path d="M50 12V80q0 12-13 9" fill="none" stroke="#17231f" stroke-width="6" stroke-linecap="round"/>'],
+    ['Fish', '<path d="M8 50Q32 20 66 46L90 28V72L66 54Q32 80 8 50Z" fill="#2c6bed"/><circle cx="28" cy="46" r="5" fill="#fff"/><path d="M46 38q8 12 0 24" stroke="#9cc3ff" stroke-width="5" fill="none"/>'],
+    ['Bell', '<path d="M50 12c20 0 24 16 25 34 1 16 5 22 11 28H14c6-6 10-12 11-28 1-18 5-34 25-34Z" fill="#ffb52e"/><circle cx="50" cy="82" r="9" fill="#a85f00"/><path d="M50 6V14" stroke="#a85f00" stroke-width="7" stroke-linecap="round"/>'],
+    ['Flower', '<g fill="#ff6f9f"><circle cx="50" cy="26" r="17"/><circle cx="73" cy="43" r="17"/><circle cx="64" cy="70" r="17"/><circle cx="36" cy="70" r="17"/><circle cx="27" cy="43" r="17"/></g><circle cx="50" cy="51" r="13" fill="#ffc93c"/>'],
+    ['Moon', '<path d="M62 8A44 44 0 1 0 92 66 36 36 0 0 1 62 8Z" fill="#3c4a9e"/><path d="M76 18l3 8 8 3-8 3-3 8-3-8-8-3 8-3Z" fill="#ffb52e"/>'],
+    ['Leaf', '<path d="M14 86C8 34 40 8 88 12 92 62 64 92 14 86Z" fill="#2a9a55"/><path d="M14 88 66 34M36 64V42M48 52 72 50" stroke="#d3f5dd" stroke-width="5" fill="none" stroke-linecap="round"/>'],
+    ['Drum', '<path d="M14 30V70a36 14 0 0 0 72 0V30Z" fill="#d7263d"/><ellipse cx="50" cy="30" rx="36" ry="14" fill="#fff0cf"/><path d="M14 40 32 80 50 44 68 80 86 40" fill="none" stroke="#ffc93c" stroke-width="4"/>'],
+    ['Boat', '<path d="M8 62H92L78 86H22Z" fill="#8a4a1c"/><path d="M48 8V56H14Z" fill="#e5484d"/><path d="M54 18V56H82Z" fill="#ffb52e"/>'],
+    ['Key', '<circle cx="28" cy="50" r="17" fill="none" stroke="#b07800" stroke-width="11"/><path d="M46 50H92M76 50V66M90 50V62" stroke="#b07800" stroke-width="10" fill="none"/>'],
+    ['Mushroom', '<path d="M36 50H64L68 86Q50 94 32 86Z" fill="#f0d9b5"/><path d="M8 54Q12 12 50 12T92 54Z" fill="#c22f52"/><circle cx="34" cy="34" r="7" fill="#fff"/><circle cx="60" cy="28" r="6" fill="#fff"/><circle cx="72" cy="44" r="5" fill="#fff"/>'],
+    ['Rocket', '<path d="M50 6Q72 28 68 66H32Q28 28 50 6Z" fill="#dfe6ea" stroke="#3f6480" stroke-width="4"/><path d="M32 48 16 70 32 68ZM68 48 84 70 68 68Z" fill="#e5484d"/><circle cx="50" cy="38" r="9" fill="#2c6bed"/><path d="M40 70H60L50 94Z" fill="#ffa51f"/>'],
+    ['Cactus', '<path d="M42 84V24a9 9 0 0 1 18 0V84M42 60H30a8 8 0 0 1-8-8V42M60 52h12a8 8 0 0 0 8-8V34" fill="none" stroke="#1c8a4b" stroke-width="13" stroke-linecap="round"/><path d="M28 76H74L68 94H34Z" fill="#b8521a"/>'],
+    ['Star', '<path d="M50 6 63 36 95 39 71 60 78 92 50 75 22 92 29 60 5 39 37 36Z" fill="#ff8a1f"/>'],
+    ['Snail', '<path d="M8 82H70Q92 82 88 48" fill="none" stroke="#c98a3a" stroke-width="13" stroke-linecap="round"/><circle cx="42" cy="52" r="28" fill="#9b2bbb"/><path d="M42 52a7 7 0 1 1 8-9A15 15 0 1 1 28 44" fill="none" stroke="#f0c9ff" stroke-width="5"/>']];
+  let s = null, ui, el, area, grid, wait = false, job = 0;
+  const cfg = () => L[s.level], found = () => s.done.reduce((a, v) => a + v, 0) / 2, store = () => s && Apne.save(ID, { ...s, up: [], m: ui.pack() }, { label: `${cfg().name}, ${found()} of ${cfg().n} pairs`, pct: found() / cfg().n * 100, over: s.over });
+  function begin(level) { job++; wait = false; const n = L[level].n, pics = Apne.shuffle([...PIC.keys()]).slice(0, n); s = { level, cards: Apne.shuffle([...pics, ...pics]), done: Array(n * 2).fill(0), seen: Array(n * 2).fill(0), up: [], turns: 0, hints: 0, over: false }; ui.fresh(level); ui.clock = true; build(); store(); draw(); }
+  const shape = () => { const n = s.cards.length, w = area.clientWidth, h = area.clientHeight; let best = [1, 0]; for (const c of [3, 4, 5, 6, 10]) { if (n % c) continue; const z = Math.min(w / c, h / (n / c) / 1.12); if (z > best[1]) best = [c, z]; } return best[0]; };
+  function build() { const c = shape(); grid = Apne.cells(el, c, s.cards.length, flip); grid.list.forEach((b, i) => b.innerHTML = `<span><i></i><i><svg viewBox="0 0 100 100" aria-hidden="true">${PIC[s.cards[i]][1]}</svg></i></span>`); el.dataset.c = c; fit(); }
+  function draw() { grid.list.forEach((b, i) => { const u = s.up.includes(i) || s.done[i]; b.className = (u ? 'up' : '') + (s.done[i] ? ' done' : ''); b.setAttribute('aria-label', `Card ${i + 1}, ${u ? PIC[s.cards[i]][0] + (s.done[i] ? ', found' : '') : 'face down'}`); }); ui.set('pairs', `${found()} of ${cfg().n}`); ui.set('turns', s.turns); ui.tool('hint').disabled = s.over; }
+  async function flip(i) {
+    if (ui.busy || s.over || s.done[i] || s.up.includes(i)) return; if (wait) { job++; wait = false; s.up = []; } ui.touch(); s.up.push(i); Apne.play('move'); draw(); if (s.up.length < 2) return; s.turns++; const [a, b] = s.up, id = ++job;
+    if (s.cards[a] === s.cards[b]) { s.done[a] = s.done[b] = 1; s.up = []; Apne.play('good'); if (s.done.every(Boolean)) finish(); draw(); store(); return; }
+    s.seen[a] = s.seen[b] = 1; store(); draw(); wait = true; await Apne.wait(950); if (id !== job) return; wait = false; s.up = []; draw();
+  }
+  function finish() { s.over = true; const [base, bonus] = PTS[s.level], extra = s.turns - cfg().n, score = Math.max(50, base + Math.max(0, bonus - ui.secs) - extra * 10 - s.hints * 50), r = ui.end({ won: true, score }); Apne.play('win'); ui.result('All pairs found!', r.record ? 'A new personal best.' : extra ? `${extra} extra ${extra === 1 ? 'turn' : 'turns'} this time.` : 'Not one extra turn.', [[score, 'Score'], [Apne.time(ui.secs), 'Time'], [s.turns, 'Turns']], [['Play again', () => begin(s.level)], ['Change level', create, 'alt']]); }
+  async function hint() { if (s.over || wait || ui.busy) return; const i = s.up[0] ?? s.done.findIndex(v => !v), j = s.cards.findIndex((c, k) => c === s.cards[i] && k !== i), id = ++job; ui.touch(); s.hints++; const keep = s.up; s.up = [i, j]; wait = true; draw(); Apne.toast('Look closely. This pair turns back over.'); await Apne.wait(1300); if (id !== job) return; wait = false; s.up = keep; draw(); store(); }
+  const create = () => ui.setup('New game', [['level', 'Level', Apne.LEVELS, s?.level || 'easy']], v => begin(v.level), 'Easy has 6 pairs, Medium 10 and Hard 15.');
+  ui = Apne.shell({ id: ID, cls: 'mem', color: ['#b03a68', '#7d2147'], info: [['time', 'Time'], ['pairs', 'Pairs'], ['turns', 'Turns']], store, tools: [{ id: 'hint', icon: 'hint', label: 'Hint', key: 'h', run: hint }], keys: [['Arrows', 'Move around'], ['Enter', 'Turn a card']], onKey: (e, k) => grid.key(k),
+    restart() { ui.ask('<h2>Start over?</h2><p>The cards are shuffled again. The level stays the same.</p>', [['Restart', () => begin(s.level)], ['Keep playing']]); }, create });
+  ui.board.innerHTML = '<div class="col"><div class="area"><div class="mg" role="group" aria-label="Cards"></div></div></div>'; area = ui.board.querySelector('.area'); el = area.firstChild; const fit = Apne.fit(area, el, () => { if (!s) return 1; const c = +el.dataset.c || 3; return c / (s.cards.length / c) / 1.12; }, 620, 6);
+  new ResizeObserver(() => { if (s && grid && +el.dataset.c !== shape()) { build(); draw(); } }).observe(area);
+  Apne.ready.then(() => { const v = Apne.load(ID); if (v && L[v.level] && Array.isArray(v.cards) && !v.over) { const { m = {}, ...rest } = v; s = { ...rest, up: [] }; ui.unpack(m); ui.clock = true; build(); draw(); } else begin(v?.level || 'easy'); ui.record(); });
+})();

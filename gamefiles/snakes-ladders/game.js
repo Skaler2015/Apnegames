@@ -1,0 +1,46 @@
+/* Snakes & Ladders for Apne Games. Squares are 1 to 100; 0 is the start beside the board. */
+(() => {
+  'use strict';
+  const ID = 'snakes-ladders', UP = { 3: 24, 7: 34, 12: 31, 20: 41, 28: 55, 36: 57, 50: 69, 63: 82, 71: 90 }, DOWN = { 98: 65, 94: 73, 88: 53, 79: 42, 61: 22, 47: 15, 39: 18, 26: 5 }, JUMP = { ...UP, ...DOWN };
+  const C = [['#e8384f', 'Red'], ['#2c6bed', 'Blue'], ['#14915f', 'Green'], ['#8f2fb5', 'Purple']], SKIN = [['#e0662f', '#ffd257'], ['#2f8f4e', '#d3f06b'], ['#7a3fc0', '#ffb3e0'], ['#c22f52', '#ffc4a3']];
+  let s = null, ui, brd, say, die, pawns = [], job = 0, moving = false;
+  const xy = n => { if (!n) return [-.05, 9.5]; const r = Math.floor((n - 1) / 10), c = (n - 1) % 10; return [(r % 2 ? 9 - c : c) + .5, 9 - r + .5]; };
+  const name = i => s.mode === 'friends' ? C[i][1] : i ? s.count > 2 ? `Computer ${i}` : 'Computer' : 'You', human = i => s.mode === 'friends' || !i;
+  const store = () => s && Apne.save(ID, { ...s, m: ui.pack() }, { label: s.over ? 'Finished' : `${name(s.turn)} on ${s.at[s.turn]}`, pct: Math.max(...s.at), over: s.over });
+  const FACE = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] }, face = n => die.innerHTML = Array.from({ length: 9 }, (_, i) => `<i${FACE[n].includes(i) ? ' class="on"' : ''}></i>`).join('');
+  function art() {
+    let g = '';
+    for (let n = 1; n <= 100; n++) { const [x, y] = xy(n), k = Math.floor(x) + Math.floor(y); g += `<rect x="${x * 10 - 5}" y="${y * 10 - 5}" width="10" height="10" fill="${n === 100 ? '#ffc93c' : ['#fff3cf', '#ffe09a', '#d8f0c4'][(k * 2 + Math.floor(n / 10)) % 3]}"/><text x="${x * 10 - 4.3}" y="${y * 10 - 2}" class="n">${n}</text>`; }
+    for (const [a, b] of Object.entries(UP)) { const [x1, y1] = xy(+a).map(v => v * 10), [x2, y2] = xy(b).map(v => v * 10), l = Math.hypot(x2 - x1, y2 - y1), px = (y2 - y1) / l * 1.7, py = -(x2 - x1) / l * 1.7; let r = ''; for (let d = 2.4; d < l - 1; d += 3.4) { const t = d / l, x = x1 + (x2 - x1) * t, y = y1 + (y2 - y1) * t; r += `M${x - px} ${y - py}L${x + px} ${y + py}`; } g += `<g stroke-linecap="round" fill="none"><path stroke="#6b3d12" stroke-width="1.7" d="M${x1 - px} ${y1 - py}L${x2 - px} ${y2 - py}M${x1 + px} ${y1 + py}L${x2 + px} ${y2 + py}"/><path stroke="#c98a3a" stroke-width="1" d="M${x1 - px} ${y1 - py}L${x2 - px} ${y2 - py}M${x1 + px} ${y1 + py}L${x2 + px} ${y2 + py}${r}"/></g>`; }
+    Object.entries(DOWN).forEach(([a, b], k) => { const [x1, y1] = xy(+a).map(v => v * 10), [x2, y2] = xy(b).map(v => v * 10), dx = x2 - x1, dy = y2 - y1, l = Math.hypot(dx, dy), nx = -dy / l, ny = dx / l, w = (k % 2 ? -1 : 1) * Math.min(9, l * .24), p = (t, o) => `${(x1 + dx * t + nx * o).toFixed(1)} ${(y1 + dy * t + ny * o).toFixed(1)}`, d = `M${x1} ${y1}C${p(.18, w)} ${p(.32, w)} ${p(.5, 0)}S${p(.82, -w)} ${x2} ${y2}`, [col, spot] = SKIN[k % 4]; g += `<g fill="none" stroke-linecap="round"><path d="${d}" stroke="#3d1f1066" stroke-width="3.500" transform="translate(.4 .6)"/><path d="${d}" stroke="${col}" stroke-width="3"/><path d="${d}" stroke="${spot}" stroke-width="1" stroke-dasharray=".1 3"/></g><g transform="translate(${x1} ${y1})"><circle r="2.500" fill="${col}"/><circle cx="-1" cy="-.8" r=".8" fill="#fff"/><circle cx="1" cy="-.8" r=".8" fill="#fff"/><circle cx="-1" cy="-.7" r=".4" fill="#1b1450"/><circle cx="1" cy="-.7" r=".4" fill="#1b1450"/><path d="M0 1.800V3.600M0 3.600l-.6.7M0 3.600l.6.7" stroke="#e8384f" stroke-width=".45" stroke-linecap="round"/></g>`; });
+    return `<svg viewBox="0 0 100 100" aria-hidden="true">${g}</svg>`;
+  }
+  const place = i => { const [x, y] = xy(s.at[i]), same = s.at.map((v, k) => v === s.at[i] ? k : -1).filter(k => k >= 0), k = same.indexOf(i), n = same.length, o = n > 1 ? [[-.2, -.12], [.2, -.12], [-.2, .2], [.2, .2]][k] : [0, 0]; pawns[i].style.left = (x + o[0]) * 10 + '%'; pawns[i].style.top = (y + o[1]) * 10 + '%'; };
+  function draw() {
+    const t = s.turn; for (let i = 0; i < s.count; i++) place(i); ui.root.style.setProperty('--pc', C[t][0]); die.disabled = moving || s.over || !human(t); die.setAttribute('aria-label', `Roll the die, ${name(t)}`);
+    ui.board.querySelector('.who').innerHTML = s.at.map((v, i) => `<span class="${i === t && !s.over ? 'on' : ''}"><i style="background:${C[i][0]}"></i>${name(i)} <b>${v || 'Start'}</b></span>`).join(''); ui.set('sq', s.at[s.mode === 'friends' ? t : 0] || 'Start'); ui.set('rolls', s.rolls);
+  }
+  function begin(mode, count) { job++; moving = false; s = { mode, count, at: Array(count).fill(0), turn: 0, rolls: 0, six: 0, over: false }; ui.fresh(mode); ui.clock = true; pieces(); store(); draw(); say.textContent = `${name(0) === 'You' ? 'Your turn' : name(0) + ' starts'}. Tap the die.`; }
+  function pieces() { brd.querySelectorAll('.pw').forEach(n => n.remove()); pawns = s.at.map((_, i) => { const n = document.createElement('i'); n.className = 'pw'; n.innerHTML = `<svg viewBox="0 0 40 52" aria-hidden="true"><path fill="${C[i][0]}" stroke="#fff" stroke-width="2.500" d="M20 2a10 10 0 0 1 6 18c2 9 9 14 10 24 0 5-32 5-32 0 1-10 8-15 10-24A10 10 0 0 1 20 2Z"/><text x="20" y="41" text-anchor="middle">${i + 1}</text></svg>`; brd.append(n); return n; }); }
+  async function roll() {
+    if (moving || s.over || ui.busy) return; const id = job, i = s.turn; moving = true; ui.touch(); die.disabled = true; Apne.play('roll'); const v = 1 + Math.floor(Math.random() * 6), q = !Apne.still();
+    if (q) { die.classList.add('spin'); for (let k = 0; k < 6; k++) { face(1 + Math.floor(Math.random() * 6)); await Apne.wait(70); } die.classList.remove('spin'); } if (id !== job) return; face(v); s.rolls++; s.six = v === 6 ? s.six + 1 : 0; ui.set('rolls', s.rolls);
+    const from = s.at[i], to = from + v, bust = s.six === 3; let msg = `${name(i)} rolled ${v}. `;
+    if (bust) msg += 'Three sixes in a row, so the turn ends.'; else if (to > 100) msg += `${name(i) === 'You' ? 'You need' : 'Needs'} exactly ${100 - from}.`;
+    else {
+      say.textContent = msg; for (let n = from + 1; n <= to; n++) { s.at[i] = n; place(i); if (q) { Apne.play('move'); await Apne.wait(150); } if (id !== job) return; }
+      const j = JUMP[to]; if (j) { const up = j > to; msg += up ? `A ladder! Up to ${j}.` : `A snake! Down to ${j}.`; say.textContent = msg; Apne.play(up ? 'good' : 'take'); if (q) await Apne.wait(250); if (id !== job) return; s.at[i] = j; pawns[i].classList.add('ride'); place(i); if (q) await Apne.wait(620); pawns[i].classList.remove('ride'); if (id !== job) return; }
+    }
+    moving = false; if (s.at[i] === 100) { s.over = true; draw(); say.textContent = msg + ` ${name(i) === 'You' ? 'You win!' : name(i) + ' wins!'}`; return finish(i); }
+    if (v !== 6 || bust) { s.turn = (i + 1) % s.count; s.six = 0; msg += name(s.turn) === 'You' ? ' Your turn.' : ` ${name(s.turn)} is next.`; } else msg += name(i) === 'You' ? ' Roll again.' : ' Rolls again.';
+    say.textContent = msg; store(); draw(); auto();
+  }
+  async function auto() { if (s.over || human(s.turn)) return; const id = job; await Apne.wait(Apne.still() ? 300 : 800); while (ui.busy && id === job) await Apne.wait(150); if (id === job && !moving) roll(); }
+  function finish(i) { const won = human(i); ui.end({ won }); store(); Apne.play(won ? 'win' : 'lose'); ui.result(name(i) === 'You' ? 'You won!' : `${name(i)} wins!`, 'First to square 100.', [[s.rolls, 'Rolls'], [Apne.time(ui.secs), 'Time'], [s.count, 'Players']], [['Play again', () => begin(s.mode, s.count)], ['Change players', create, 'alt']]); }
+  const create = () => ui.setup('New game', [['mode', 'Play with', [['cpu', 'Computer'], ['friends', 'Friends']], s?.mode || 'cpu'], ['count', 'Players in total', [[2, '2'], [3, '3'], [4, '4']], s?.count || 2]], v => begin(v.mode, +v.count), 'Friends share this device and take turns.');
+  ui = Apne.shell({ id: ID, cls: 'snl', color: ['#3f7d1f', '#285510'], info: [['time', 'Time'], ['sq', 'Square'], ['rolls', 'Rolls']], store, resultDelay: 900, tools: [], keys: [['Space', 'Roll the die']], onPause: on => { if (!on) auto(); },
+    onKey(e, k) { if (k === ' ' || k === 'enter' && e.target === document.body) { if (s && human(s.turn)) roll(); return true; } }, restart() { ui.ask('<h2>Restart this game?</h2><p>Every player goes back to the start.</p>', [['Restart', () => begin(s.mode, s.count)], ['Keep playing']]); }, create });
+  ui.board.innerHTML = `<div class="col"><div class="who"></div><div class="area"><div class="sb" role="img" aria-label="Board with squares 1 to 100, nine ladders and eight snakes">${art().replaceAll('.500', '.5').replaceAll('.800', '.8').replaceAll('.600', '.6')}</div></div><div class="throw"><button class="die" type="button"></button><p class="say" role="status"></p></div></div>`;
+  brd = ui.board.querySelector('.sb'); say = ui.board.querySelector('.say'); die = ui.board.querySelector('.die'); face(6); die.onclick = roll; Apne.fit(brd.parentNode, brd, 1, 640, 12);
+  Apne.ready.then(() => { const v = Apne.load(ID); if (v && Array.isArray(v.at) && !v.over) { const { m = {}, ...rest } = v; s = rest; ui.unpack(m); ui.clock = true; pieces(); draw(); say.textContent = name(s.turn) === 'You' ? 'Your turn. Tap the die.' : `${name(s.turn)} is next.`; auto(); } else { begin('cpu', 2); if (!v) create(); } ui.record(); });
+})();

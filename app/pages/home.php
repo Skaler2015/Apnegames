@@ -8,7 +8,7 @@ $faq = [
     ['Do I need an account to play?', 'No. Open any game and start. Your saved games, scores and streak are kept in this browser. A free account keeps the same progress on every device you log in on.'],
     ['Are the games really free?', 'Yes, all of them. There is nothing to buy, and there is no betting, entry fee or prize money.'],
     ['Can I play without the internet?', 'Yes, once a game has been opened on your device. Open it while you are online the first time, and it will also start when you are offline.'],
-    ['Can I play with friends?', 'Ludo has a mode for 2 to 4 people who share one phone, tablet or computer and take turns. The other games are for one player.'],
+    ['Can I play with friends?', 'Yes, on one shared phone, tablet or computer. Ludo and Snakes & Ladders take 2 to 4 people. Carrom, Checkers and Four in a Row take 2. There is no online play against other people yet.'],
     ['When does the daily puzzle change?', 'A new Daily Sudoku arrives at midnight, India time. Every player gets the same grid, and solving it on days in a row builds your streak.'],
 ];
 ob_start(); ?>
@@ -36,7 +36,7 @@ ob_start(); ?>
   <div class="about2">
     <section><h2>Familiar games, made with care</h2>
       <p>Apne Games is a small home for the games many of us grew up with. "Apne" means "our own" in Hindi, and that is the idea: open the page, pick a game and play. Nothing has to be installed, and nobody asks you to sign up first.</p>
-      <p>There is something here for every kind of break. Deal a round of <a href="/games/solitaire">Solitaire</a> while the tea cools. Pass one phone around the room for a game of <a href="/games/ludo">Ludo</a>. Work through a <a href="/games/sudoku">Sudoku</a> or uncover the hidden picture in a <a href="/games/nonogram">Nonogram</a>, knowing that each one can be solved by logic alone, without a guess. If you want a tougher opponent, <a href="/games/chess">Chess</a> has three computer levels, and <a href="/games/2048">2048</a> is always ready for one more try.</p>
+      <p>There is something here for every kind of break. Deal a round of <a href="/games/solitaire">Solitaire</a> while the tea cools. Pass one phone around the room for a game of <a href="/games/ludo">Ludo</a> or <a href="/games/carrom">Carrom</a>. Work through a <a href="/games/sudoku">Sudoku</a> or uncover the hidden picture in a <a href="/games/nonogram">Nonogram</a>, knowing that each one can be solved by logic alone, without a guess. If you want a tougher opponent, <a href="/games/chess">Chess</a> has three computer levels, and <a href="/games/2048">2048</a> is always ready for one more try.</p>
       <p>Every game saves itself as you play. Close the tab, answer a call, and carry on later from the same move. You can undo a mistake in most games, ask for a hint when you are stuck, and turn the sound and vibration off whenever you like. Everything works with touch, a mouse or a keyboard, on a phone held either way, on a tablet or on a computer.</p>
       <p>Playing is free, and it stays a game: no payments, no betting and no prize money. If you have an idea or find a problem, <a href="/contact">write to us</a>. We read every message.</p></section>
     <section><h2>Questions and answers</h2><?php foreach ($faq as [$a, $b]): ?><details><summary><?= e($a) ?></summary><p><?= e($b) ?></p></details><?php endforeach; ?></section>

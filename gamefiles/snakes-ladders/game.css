@@ -1,0 +1,15 @@
+.snl .sb{position:relative;border-radius:8px;box-shadow:0 0 0 5px #1d3f0b}
+.snl .sb svg{display:block;width:100%;height:100%}.snl .sb>svg{border-radius:6px}
+.snl .n{font:700 2.7px Figtree,sans-serif;fill:#4a3208}
+.snl .pw{position:absolute;width:7.2%;height:9.4%;margin:-7.6% 0 0 -3.6%;transition:left .14s,top .14s;z-index:2;filter:drop-shadow(0 2px 1px #0007)}
+.snl .pw.ride{transition:left .55s ease-in-out,top .55s ease-in-out}
+.snl .pw text{font:800 17px var(--head);fill:#fff}
+.snl .who{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;font-size:14px;font-weight:600;flex:none}
+.snl .who span{display:flex;align-items:center;gap:5px;padding:5px 10px;border-radius:10px;background:#285510}.snl .who .on{background:#fff;color:#17231f}
+.snl .who i{width:12px;height:12px;border-radius:50%;box-shadow:0 0 0 2px #fff}
+.snl .throw{display:grid;grid-template-columns:62px minmax(0,1fr);gap:14px;align-items:center;width:100%;max-width:440px;flex:none}
+.snl .say{text-align:left;min-height:42px;display:flex;align-items:center}
+.snl .die{width:62px;height:62px;border:0;border-radius:16px;background:#fff;padding:9px;display:grid;grid-template-columns:repeat(3,1fr);gap:2px;box-shadow:0 0 0 4px var(--pc,#fff),0 5px 0 4px #0005}
+.snl .die i{border-radius:50%;margin:1px}.snl .die .on{background:#1b1646}.snl .die:disabled{opacity:.75}
+.snl .die.spin{animation:snldie .42s linear}@keyframes snldie{to{transform:rotate(360deg)}}
+@media(orientation:landscape) and (max-height:520px){.snl .col{display:grid;grid-template-columns:128px minmax(0,1fr) 128px;align-items:stretch}.snl .who{align-content:center;font-size:13px;gap:4px}.snl .who span{padding:4px 8px}.snl .throw{align-content:center}.snl .say{text-align:center}.snl .who{flex-direction:column}.snl .throw{grid-template-columns:1fr;justify-items:center}}

@@ -1,0 +1,11 @@
+.wtr .tubes{display:grid;grid-template-columns:repeat(var(--c),var(--u));gap:calc(var(--u)*.44) calc(var(--u)*.26);justify-content:center}
+.wtr .tube{width:var(--u);height:calc(var(--u)*4.2);border:3px solid #d9ecfb;border-top-width:0;border-radius:6px 6px calc(var(--u)*.5) calc(var(--u)*.5);background:#0b2f50;padding:0;position:relative;overflow:visible;transition:transform .15s}
+.wtr .tube::before{content:"";position:absolute;left:-7px;right:-7px;top:-3px;height:6px;border-radius:5px;background:#d9ecfb;z-index:1}
+.wtr .tube span{position:absolute;inset:calc(var(--u)*.3) 0 0;display:flex;flex-direction:column-reverse;overflow:hidden;border-radius:0 0 calc(var(--u)*.44) calc(var(--u)*.44)}
+.wtr .tube i{height:25%;flex:none;display:grid;place-items:center}
+.wtr .tube svg{width:calc(var(--u)*.4);height:calc(var(--u)*.4);fill:none;stroke:#17231f;stroke-width:2.2;opacity:.62;stroke-linejoin:round;stroke-linecap:round}
+.wtr .sel{transform:translateY(-14px);border-color:#ffc93c}.wtr .hint{border-color:#ffc93c;box-shadow:0 0 0 3px #ffc93c}
+.wtr .full{border-color:#7ff0c4}.wtr .full::before{background:#7ff0c4;height:12px;top:-8px}
+.wtr .rise{animation:wrise .3s linear}.wtr .sink{height:0!important;transition:height .28s linear;overflow:hidden}
+@keyframes wrise{from{height:0}}
+.wtr .tube:focus-visible{outline:4px solid #ffc93c;outline-offset:4px}

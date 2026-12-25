@@ -1,0 +1,8 @@
+.mns .mf{display:grid;grid-template-columns:repeat(var(--cols),1fr);grid-template-rows:repeat(var(--rows),1fr);gap:2px;background:#1d3546;padding:3px;border-radius:8px;--c:calc(var(--w)/var(--cols));touch-action:none}
+.mns .mf button{border:0;padding:0;border-radius:12%;display:grid;place-items:center;font:800 calc(var(--c)*.62)/1 var(--head);overflow:hidden;color:#17231f}
+.mns .c{background:#8fc4e8;box-shadow:inset 0 calc(var(--c)*-.09) 0 #5d97bf}.mns .c:active{background:#b9def5}
+.mns .o{background:#f3f7fa}
+.mns .mf .n1{color:#1746c9}.mns .mf .n2{color:#0b6b41}.mns .mf .n3{color:#c4122f}.mns .mf .n4{color:#5a1fa8}.mns .mf .n5{color:#8a3a00}.mns .mf .n6{color:#006470}.mns .mf .n8{color:#5b5b5b}
+.mns .mf svg{width:72%;height:72%}.mns .boom{background:#ff5a5f}.mns .wrong{background:#ffc93c;text-decoration:line-through}
+.mns .hint{background:#ffc93c;box-shadow:inset 0 0 0 3px #fff}
+.mns .mf button:focus-visible{outline:3px solid #ffc93c;outline-offset:-1px;z-index:1}

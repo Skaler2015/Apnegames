@@ -57,16 +57,24 @@ function daily_puzzle(string $day): array {
 /* ---------- score checks ---------- */
 const SUDOKU_POINTS = ['easy' => [1000, 900], 'medium' => [2000, 1500], 'hard' => [3500, 2400], 'expert' => [5000, 3600], 'daily' => [2000, 1500]];
 const NONO_POINTS = ['5' => [100, 120, 2], '10' => [500, 900, 10], '15' => [1500, 2700, 30]];
+const LEVEL_POINTS = ['minesweeper' => ['easy' => [500, 300, 2], 'medium' => [1500, 900, 6], 'hard' => [3000, 1800, 12]], 'memory-match' => ['easy' => [300, 120, 5], 'medium' => [700, 240, 8], 'hard' => [1200, 420, 12]],
+    'word-search' => ['easy' => [300, 240, 4], 'medium' => [800, 480, 8], 'hard' => [1500, 900, 12]], 'water-sort' => ['easy' => [300, 180, 5], 'medium' => [700, 360, 10], 'hard' => [1200, 600, 15]]];
 /** Variants, fastest believable win in seconds, highest possible score for that time. */
 function rules(string $game): ?array {
     return match ($game) {
         'solitaire' => ['v' => ['draw1', 'draw3'], 'min' => fn($v) => 25, 'max' => fn($v, $s) => 745 + max(0, 600 - $s)],
         'sudoku' => ['v' => array_keys(SUDOKU_POINTS), 'min' => fn($v) => 25, 'max' => fn($v, $s) => SUDOKU_POINTS[$v][0] + max(0, SUDOKU_POINTS[$v][1] - $s)],
         'nonogram' => ['v' => ['5', '10', '15'], 'min' => fn($v) => NONO_POINTS[$v][2], 'max' => fn($v, $s) => NONO_POINTS[$v][0] + max(0, NONO_POINTS[$v][1] - $s)],
-        '2048' => ['v' => [''], 'min' => fn($v) => 60, 'max' => fn($v, $s) => min(3932156, 400 * ($s + 1)), 'need' => 18432],
+        '2048' => ['v' => [''], 'min' => fn($v) => 60, 'max' => fn($v, $s) => min(3932156, 400 * ($s + 1)), 'need' => 18432, 'keep' => true],
         'ludo' => ['v' => ['cpu', 'friends'], 'min' => fn($v) => 25, 'max' => fn($v, $s) => 0],
         'chess' => ['v' => ['easy', 'medium', 'hard'], 'min' => fn($v) => 4, 'max' => fn($v, $s) => 0],
-        default => val("SELECT 1 FROM games WHERE slug = ? AND type = 'upload'", [$game]) ? ['v' => [''], 'min' => fn($v) => 0, 'max' => fn($v, $s) => 1000000000] : null,
+        'minesweeper', 'memory-match', 'word-search', 'water-sort' => ['v' => ['easy', 'medium', 'hard'], 'min' => fn($v) => LEVEL_POINTS[$game][$v][2], 'max' => fn($v, $s) => LEVEL_POINTS[$game][$v][0] + max(0, LEVEL_POINTS[$game][$v][1] - $s)],
+        'carrom', 'checkers', 'four-in-a-row' => ['v' => ['easy', 'medium', 'hard', 'friends'], 'min' => fn($v) => ['carrom' => 15, 'checkers' => 8, 'four-in-a-row' => 3][$game], 'max' => fn($v, $s) => 0],
+        'rummy' => ['v' => ['easy', 'medium', 'hard'], 'min' => fn($v) => 2, 'max' => fn($v, $s) => 0],
+        'snakes-ladders' => ['v' => ['cpu', 'friends'], 'min' => fn($v) => 4, 'max' => fn($v, $s) => 0],
+        /* this one has no win: only the best score counts */
+        'block-puzzle' => ['v' => [''], 'min' => fn($v) => 86401, 'max' => fn($v, $s) => min(5000000, 150 * ($s + 2)), 'keep' => true],
+        default => val("SELECT 1 FROM games WHERE slug = ? AND type = 'upload'", [$game]) ? ['v' => [''], 'min' => fn($v) => 0, 'max' => fn($v, $s) => 1000000000, 'keep' => true] : null,
     };
 }
 function int_in(mixed $v, int $min, int $max): ?int { return is_int($v) && $v >= $min && $v <= $max ? $v : null; }
@@ -86,8 +94,8 @@ function apply_event(int $uid, array $ev): bool {
     if ($won && ($sec < $r['min']($v) || $score < ($r['need'] ?? 0))) return false;
     if ((int)val('SELECT COALESCE(SUM(seconds), 0) FROM events WHERE user_id = ? AND created_at > NOW() - INTERVAL 1 DAY', [$uid]) + $sec > 100000) return false; /* more play time than a day holds */
     if (!q('INSERT IGNORE INTO events (user_id, uid, seconds) VALUES (?, ?, ?)', [$uid, $id, $sec])->rowCount()) return false;
-    /* 2048 keeps the best score even when the game is lost */
-    $best = $won || $game === '2048' || !in_array($game, ['solitaire', 'sudoku', 'nonogram', 'ludo', 'chess'], true) ? $score : 0;
+    /* some games keep the best score even when the game is lost */
+    $best = $won || !empty($r['keep']) ? $score : 0;
     q('INSERT INTO stats (user_id, game, variant, played, won, best_score, best_time, total_time) VALUES (?, ?, ?, 1, ?, ?, ?, ?)
        ON DUPLICATE KEY UPDATE won = won + VALUES(won), played = GREATEST(played, won), best_score = GREATEST(best_score, VALUES(best_score)),
        best_time = IF(VALUES(best_time) = 0, best_time, IF(best_time = 0, VALUES(best_time), LEAST(best_time, VALUES(best_time)))), total_time = total_time + VALUES(total_time)',
@@ -104,7 +112,7 @@ function merge_stats(int $uid, array $all): void {
             if ($p === null || $w === null || $t === null || $bt === null || $bs === null || $w > $p || $t < $w * $r['min']($v)) continue;
             if ($w && ($bt < $r['min']($v) || $bt > $t)) continue;
             if (!$w) $bt = 0;
-            if ($bs > $r['max']($v, $game === '2048' ? $t : max($bt, $r['min']($v)))) continue;
+            if ($bs > $r['max']($v, in_array($game, ['2048', 'block-puzzle'], true) ? $t : max($bt, $r['min']($v)))) continue;
             q('INSERT INTO stats (user_id, game, variant, played, won, best_score, best_time, total_time) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
                ON DUPLICATE KEY UPDATE played = played + VALUES(played), won = won + VALUES(won), best_score = GREATEST(best_score, VALUES(best_score)),
                best_time = IF(VALUES(best_time) = 0, best_time, IF(best_time = 0, VALUES(best_time), LEAST(best_time, VALUES(best_time)))), total_time = total_time + VALUES(total_time)', [$uid, $game, $v, $p, $w, $bs, $bt, $t]);

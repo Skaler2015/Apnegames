@@ -1,0 +1,5 @@
+.crm canvas{display:block;touch-action:none;cursor:crosshair;border-radius:5%}
+.crm .ctl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:14px;align-items:center;width:100%;max-width:620px;flex:none}
+.crm .ctl label{font:600 14px/1.2 Figtree,sans-serif;display:grid}.crm .ctl input{width:100%;height:44px;margin:-4px 0 -8px;accent-color:#ffb52e;touch-action:none}
+.crm .ctl .btn{min-height:48px}.crm .ctl .btn:disabled{opacity:.55}
+@media(orientation:landscape) and (max-height:520px){.crm .col{display:grid;align-items:stretch;grid-template-columns:minmax(0,1fr) 150px;grid-template-rows:auto minmax(0,1fr)}.crm .area{grid-row:1/3}.crm .say{grid-column:2}.crm .ctl{grid-column:2;grid-template-columns:1fr}}
