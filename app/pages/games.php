@@ -11,5 +11,5 @@ ob_start(); ?>
 </div>
 <?php
 $trail = [['Home', '/'], ['Games', '/games']]; if ($k) $trail[] = [$c['name'] . ' games', "/category/$k"];
-render(['title' => $c['title'] ?? 'All free online games', 'desc' => $c['meta'] ?? 'See every free game on Apne Games: Solitaire, Ludo, Sudoku, 2048, Chess, Nonogram and more. Play on your phone or computer with no download.', 'canon' => $k ? null : '/games', 'nav' => 'games', 'ads' => true, 'js' => ['assets/home.js'],
+render(['image' => $k ? "/assets/og/cat-$k.png" : '/assets/og/games.png', 'title' => $c['title'] ?? 'All free online games', 'desc' => $c['meta'] ?? 'See every free game on Apne Games: Solitaire, Ludo, Carrom, Rummy, Sudoku, Chess, 2048 and more. Play on your phone or computer with no download.', 'canon' => $k ? null : '/games', 'nav' => 'games', 'ads' => true, 'js' => ['assets/home.js'],
     'ld' => [crumbs($trail), ['@type' => 'ItemList', 'itemListElement' => array_map(fn($x, $i) => ['@type' => 'ListItem', 'position' => $i + 1, 'name' => $x['name'], 'url' => url('/games/' . $x['slug'])], $list, array_keys($list))]]], ob_get_clean());

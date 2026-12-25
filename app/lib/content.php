@@ -4,13 +4,13 @@ defined('APNE') || exit;
 
 const CATS = [
     'card' => ['name' => 'Card', 'c' => '#d92f50', 'd' => '#a81a40', 'art' => 'M50 2C60 24 97 42 97 66 97 87 68 91 56 75 58 86 64 93 71 97H29C36 93 42 86 44 75 32 91 3 87 3 66 3 42 40 24 50 2Z',
-        'title' => 'Free online card games', 'meta' => 'Play free card games in your browser. Classic Klondike Solitaire with draw one or draw three, hints, undo and saved games. No download needed.', 'text' => 'Calm card games for a short break or a long evening. Shuffle, plan a few moves ahead, and pick up later where you left off.'],
+        'title' => 'Free online card games', 'meta' => 'Play free card games in your browser: Klondike Solitaire with Draw 1 or Draw 3, and 13-card Rummy against the computer. Hints, saved games, no download.', 'text' => 'Calm card games for a short break or a long evening. Shuffle, plan a few moves ahead, and pick up later where you left off.'],
     'puzzle' => ['name' => 'Puzzle', 'c' => '#c4480a', 'd' => '#a8380a', 'art' => 'M10 34H34C24 8 62 8 54 34H84V58C108 48 108 88 84 78V98H10Z',
-        'title' => 'Free online puzzle games', 'meta' => 'Sudoku, Nonogram and 2048 with endless levels. Free puzzle games that work on phones, tablets and computers and save your progress.', 'text' => 'Numbers and pictures to work out one step at a time. Every puzzle here can be solved by thinking, and there is always another one waiting.'],
+        'title' => 'Free online puzzle games', 'meta' => 'Free puzzle games online: Sudoku, 2048, Nonogram, Minesweeper, Word Search, Block Puzzle and Water Sort. Play on any phone or computer, with saved progress.', 'text' => 'Numbers and pictures to work out one step at a time. Every puzzle here can be solved by thinking, and there is always another one waiting.'],
     'board' => ['name' => 'Board', 'c' => '#0b7f60', 'd' => '#075942', 'art' => 'M50 4A20 20 0 0 1 61 41C62 62 82 72 84 97H16C18 72 38 62 39 41A20 20 0 0 1 50 4Z',
-        'title' => 'Free online board games', 'meta' => 'Play Ludo and Chess free in your browser. Take on the computer, or share one phone with up to four players in Ludo.', 'text' => 'Family favourites without the box. Play the computer on your own, or pass one phone around the table.'],
+        'title' => 'Free online board games', 'meta' => 'Free board games in your browser: Ludo, Carrom, Chess, Checkers, Snakes & Ladders and Four in a Row. Play the computer or share one phone with friends.', 'text' => 'Family favourites without the box. Play the computer on your own, or pass one phone around the table.'],
     'brain' => ['name' => 'Brain', 'c' => '#8f22b3', 'd' => '#6a1487', 'art' => 'M50 4C22 4 8 26 14 46 18 58 30 62 32 74H68C70 62 82 58 86 46 92 26 78 4 50 4ZM34 80H66V88H34ZM40 92H60V99H40Z',
-        'title' => 'Free online brain games', 'meta' => 'Brain games that reward careful thinking: Sudoku, Chess and Nonogram, from gentle to expert. Free, with no account needed.', 'text' => 'Logic and planning games that reward careful thinking. Start gently, then turn the level up when you are ready.'],
+        'title' => 'Free online brain games', 'meta' => 'Free brain games online: Sudoku, Chess, Nonogram, Minesweeper, Memory Match and more, from gentle to expert. No account and no download needed.', 'text' => 'Logic and planning games that reward careful thinking. Start gently, then turn the level up when you are ready.'],
 ];
 const ICONS = [
     'home' => 'M3 11 12 4l9 7M6 9v11h12V9M10 20v-6h4v6', 'games' => 'M7 7h10a5 5 0 0 1 5 5v3a3.5 3.5 0 0 1-6.3 2H8.3A3.5 3.5 0 0 1 2 15v-3a5 5 0 0 1 5-5ZM7 10.5v4M5 12.5h4M16 11h.01M18 14h.01',
@@ -28,6 +28,9 @@ function game(string $slug): ?array { foreach (games(true) as $g) if ($g['slug']
 function in_cat(string $c): array { return array_values(array_filter(games(), fn($g) => in_array($c, explode(',', $g['cats']), true))); }
 function thumb(array $g): string { return asset($g['thumb']); }
 function cat_names(array $g): string { return implode(', ', array_map(fn($c) => CATS[$c]['name'], array_filter(explode(',', $g['cats']), fn($c) => isset(CATS[$c])))); }
+/** Guides of the visible games: game => [address, title, search title, search description, card line, date, text]. */
+function guides(): array { static $g = null; return $g ??= array_filter(require APP . '/data/guides.php', fn($k) => ($x = game((string)$k)) && $x['visible'], ARRAY_FILTER_USE_KEY); }
+function guide_card(string $k, array $x): string { return '<a class="gcard" href="/guides/' . $x[0] . '"><img src="' . e(thumb(game($k))) . '" alt="" width="92" height="92" loading="lazy"><div><h3>' . e($x[1]) . '</h3><span>' . e($x[4]) . '</span></div></a>'; }
 function find_words(array $g): string { return mb_strtolower($g['name'] . ' ' . cat_names($g) . ' ' . $g['tagline'] . ' ' . (WORDS[$g['slug']] ?? '')); }
 function game_card(array $g, bool $lazy = true, bool $big = false): string {
     $play = "gamefiles/{$g['slug']}/play.svg"; $who = PLAYERS[$g['slug']] ?? '';
@@ -74,7 +77,7 @@ function render(array $m, string $body): never {
 <?php if ($desc): ?><meta name="description" content="<?= e($desc) ?>">
 <?php endif; if (!empty($m['noindex'])): ?><meta name="robots" content="noindex">
 <?php else: ?><link rel="canonical" href="<?= e($canon) ?>">
-<meta property="og:site_name" content="<?= SITE ?>"><meta property="og:type" content="website"><meta property="og:title" content="<?= e($title) ?>"><meta property="og:description" content="<?= e($desc) ?>"><meta property="og:url" content="<?= e($canon) ?>"><meta property="og:image" content="<?= e($img) ?>"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:site_name" content="<?= SITE ?>"><meta property="og:type" content="<?= $m['og'] ?? 'website' ?>"><meta property="og:locale" content="en_IN"><meta property="og:title" content="<?= e($title) ?>"><meta property="og:description" content="<?= e($desc) ?>"><meta property="og:url" content="<?= e($canon) ?>"><meta property="og:image" content="<?= e($img) ?>"><?php if (str_contains($img, '/assets/og/')): ?><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><?php endif; ?><meta property="og:image:alt" content="<?= e($m['title']) ?>"><meta name="twitter:card" content="summary_large_image">
 <?php endif; ?>
 <meta name="theme-color" content="#0E1916">
 <script nonce="<?= $n ?>">(d=>{d.classList.add('js');try{const t=JSON.parse(localStorage.getItem('apne.theme'));if(t==='light'||t==='dark')d.dataset.theme=t}catch{}const l=d.dataset.theme?d.dataset.theme==='light':matchMedia('(prefers-color-scheme:light)').matches;if(l)document.querySelector('[name=theme-color]').content='#FFFFFF'})(document.documentElement)</script>
@@ -106,7 +109,7 @@ function render(array $m, string $body): never {
 <?php if (empty($m['bare'])): ?>
 <footer><div class="wrap">
   <a class="brand" href="/"><img src="<?= asset('assets/logo.svg') ?>" alt="" width="38" height="38" loading="lazy"><?= SITE ?></a>
-  <nav aria-label="Footer"><a href="/games">All games</a><a href="/daily">Daily puzzles</a><?php if ($live && (int)setting('schema') >= 3): ?><a href="/leaderboard">Leaderboard</a><?php endif; ?><a href="/profile">Your progress</a><a href="/about">About</a><a href="/contact">Contact</a><a href="/privacy">Privacy Policy</a><a href="/terms">Terms</a><a href="/disclaimer">Disclaimer</a><button type="button" id="install" hidden>Add to Home Screen</button></nav>
+  <nav aria-label="Footer"><a href="/games">All games</a><a href="/daily">Daily puzzles</a><a href="/guides">Guides</a><?php if ($live && (int)setting('schema') >= 3): ?><a href="/leaderboard">Leaderboard</a><?php endif; ?><a href="/profile">Your progress</a><a href="/about">About</a><a href="/contact">Contact</a><a href="/privacy">Privacy Policy</a><a href="/terms">Terms</a><a href="/disclaimer">Disclaimer</a><button type="button" id="install" hidden>Add to Home Screen</button></nav>
   <p>Always free. No payments, no betting, no cash prizes.</p>
 </div></footer>
 <nav class="menu" aria-label="Main menu"><?php foreach ($nav as [$h, $i, $t]): ?><a href="<?= $h ?>"<?= $on === $i ? ' aria-current="page"' : '' ?>><?= icon($i) . $t ?></a><?php endforeach; ?></nav>

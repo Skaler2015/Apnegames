@@ -15,7 +15,7 @@ ob_start(); ?>
       <section class="intro"><?= md($game['intro']) ?></section>
       <section id="howto"><h2>How to play <?= e($game['name']) ?></h2><?= md($game['howto']) ?></section>
       <?= ad('game') ?>
-      <?php if (trim($game['tips'])): ?><section><h2>Tips</h2><?= md($game['tips']) ?></section><?php endif; ?>
+      <?php if (trim($game['tips'])): ?><section><h2>Tips</h2><?= md($game['tips']) ?></section><?php endif; if ($x = guides()[$s] ?? null): ?><section><h2>Go deeper</h2><?= guide_card((string)$s, $x) ?></section><?php endif; ?>
       <?php if ($faq): ?><section><h2>Questions</h2><?php foreach ($faq as [$a, $b]): ?><details><summary><?= e($a) ?></summary><?= md($b) ?></details><?php endforeach; ?></section><?php endif; ?>
     </div>
     <div>

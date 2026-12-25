@@ -27,10 +27,10 @@ ob_start(); ?>
   </div><div>
     <section id="recsec"><h2>Your daily record</h2><div id="rec"></div><p class="dareinfo" id="dareinfo" hidden></p><button class="btn alt needjs" id="dare" type="button">Challenge a friend</button></section>
     <section id="keysec" hidden><h2>Keyboard</h2><p id="keys"></p></section>
-    <section><h2>Want more?</h2><p><?= $T[3] ?></p></section>
+    <section><h2>Want more?</h2><p><?= $T[3] ?></p><?php if ($x = guides()[$kind] ?? null): ?><p>New to it? Read <a href="/guides/<?= $x[0] ?>"><?= e($x[1]) ?></a>.</p><?php endif; ?></section>
   </div></div>
 </div>
 <?php
-render(['title' => $T[0], 'desc' => $T[1], 'nav' => 'daily', 'play' => true, 'class' => 'gamepage dailypage', 'ads' => true, 'image' => "/assets/og/$kind.png",
+render(['title' => $T[0], 'desc' => $T[1], 'nav' => 'daily', 'play' => true, 'class' => 'gamepage dailypage', 'ads' => true, 'image' => "/assets/og/daily-$kind.png",
     'ld' => [crumbs([['Home', '/'], [$name, $path]])], 'css' => ["$dir/game.css"], 'js' => ['assets/shell.js', "$dir/game.js", 'assets/home.js'],
     'data' => $data + ['name' => $name, 'today' => $day, 'kinds' => array_map(fn($k, $x) => [$k, $x[0], $x[1]], array_keys($kinds), $kinds), 'files' => [asset("$dir/game.js"), asset("$dir/game.css")]]], ob_get_clean());

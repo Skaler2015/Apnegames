@@ -34,6 +34,7 @@ ob_start(); ?>
   <?= ad('home') ?>
   <section><div class="sec"><h2>Categories</h2></div><div class="cats"><?php foreach (CATS as $k => $c): $n = count(in_cat($k)); if (!$n) continue; ?><a href="/category/<?= $k ?>" style="--c:<?= $c['c'] ?>;--d:<?= $c['d'] ?>"><h3><?= $c['name'] ?></h3><?php if ($n >= 4): ?><span><?= $n ?> games</span><?php endif; ?><svg viewBox="0 0 100 100" aria-hidden="true"><path d="<?= $c['art'] ?>"/></svg></a><?php endforeach; ?></div></section>
   <?php if ($new): ?><section><div class="sec"><h2>New games</h2></div><div class="wide"><?php foreach (array_slice($new, 0, 3) as $x) echo game_slim($x); ?></div></section><?php endif; ?>
+  <?php if ($gd = array_slice(guides(), 0, 3, true)): ?><section><div class="sec"><h2>Play better</h2><a href="/guides">See all guides</a></div><div class="gcards"><?php foreach ($gd as $k => $x) echo guide_card((string)$k, $x); ?></div></section><?php endif; ?>
   <div class="about2">
     <section><h2>Familiar games, made with care</h2>
       <p>Apne Games is a small home for the games many of us grew up with. "Apne" means "our own" in Hindi, and that is the idea: open the page, pick a game and play. Nothing has to be installed, and nobody asks you to sign up first.</p>

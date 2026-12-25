@@ -1,4 +1,4 @@
-/* Renders app icons and share pictures. Developer tool: node make_png.js <site dir> */
+/* Renders app icons and share pictures. Developer tool: node make_png.js <site dir> [chess sheet.png] */
 const { chromium } = require('playwright'), fs = require('fs'), d = process.argv[2];
 const u = f => 'data:image/svg+xml;base64,' + fs.readFileSync(d + '/' + f).toString('base64'), font = 'data:font/woff2;base64,' + fs.readFileSync(d + '/assets/fonts/bricolage.woff2').toString('base64');
 (async () => {
@@ -11,6 +11,18 @@ const u = f => 'data:image/svg+xml;base64,' + fs.readFileSync(d + '/' + f).toStr
   await shot(1200, 630, `<body style="background:#14221f url(${u('assets/hero.svg')}) 50% 100%/cover;color:#fff;padding:60px 70px">${brand}<h1 style="font-size:78px;line-height:1.02;margin-top:100px;width:500px">Free games, ready to play</h1>`, 'assets/og/home.png');
   const G = { solitaire: ['Solitaire', '#ec3f5c'], ludo: ['Ludo', '#c47a08'], sudoku: ['Sudoku', '#2473f5'], nonogram: ['Nonogram', '#a42bc9'], 2048: ['2048', '#f8691f'], chess: ['Chess', '#0f8d69'], carrom: ['Carrom', '#8a4f1f'], 'snakes-ladders': ['Snakes &amp; Ladders', '#3f7d1f'], minesweeper: ['Minesweeper', '#3f6480'], 'memory-match': ['Memory Match', '#b03a68'], 'word-search': ['Word Search', '#0a6d78'], rummy: ['Rummy', '#2c4390'], checkers: ['Checkers', '#8f3a22'], 'four-in-a-row': ['Four in a Row', '#4a37b8'], 'block-puzzle': ['Block Puzzle', '#0b6e64'], 'water-sort': ['Water Sort', '#1d5f96'] };
   for (const [k, [n, c]] of Object.entries(G)) await shot(1200, 630, `<body style="background:${c};color:#fff"><img src="${u(`gamefiles/${k}/thumb.svg`)}" height=630 style="position:absolute;right:0"><div style="padding:60px 70px;width:600px">${brand}<h1 style="font-size:${n.length > 12 ? 88 : 108}px;line-height:1;margin-top:${n.length > 12 ? 70 : 120}px">${n}</h1><p style="font-size:42px;font-weight:600">Play free online</p></div>`, `assets/og/${k}.png`);
+  /* lists, daily pages and guides */
+  const page = (out, c, big, small, imgs) => shot(1200, 630, `<body style="background:${c};color:#fff;padding:60px 70px">${brand}<h1 style="font-size:${big.length > 24 ? 66 : 84}px;line-height:1.04;margin-top:${imgs.length > 1 ? 44 : 90}px;width:${imgs.length > 1 ? 1000 : 570}px">${big}</h1><p style="font-size:36px;font-weight:600;margin-top:16px;width:${imgs.length > 1 ? 1000 : 560}px">${small}</p>` + (imgs.length > 1 ? `<div style="position:absolute;left:70px;bottom:48px;display:flex;gap:22px">${imgs.map(k => `<img src="${u(`gamefiles/${k}/thumb.svg`)}" width=196 height=196 style="border-radius:28px">`).join('')}</div>` : `<img src="${u(`gamefiles/${imgs[0]}/thumb.svg`)}" width=440 height=440 style="position:absolute;right:70px;top:112px;border-radius:48px">`), `assets/og/${out}.png`);
+  await page('games', '#14221f', 'All games', 'Free, in your browser, with no download', ['ludo', 'solitaire', 'carrom', 'sudoku', '2048']);
+  await page('cat-card', '#a81a40', 'Card games', 'Solitaire and Rummy, free to play', ['solitaire', 'rummy']);
+  await page('cat-puzzle', '#a8380a', 'Puzzle games', 'Sudoku, 2048, Nonogram and more', ['sudoku', '2048', 'nonogram', 'block-puzzle', 'water-sort']);
+  await page('cat-board', '#075942', 'Board games', 'Ludo, Carrom, Chess and more', ['ludo', 'carrom', 'chess', 'checkers', 'snakes-ladders']);
+  await page('cat-brain', '#6a1487', 'Brain games', 'Think ahead, one step at a time', ['chess', 'sudoku', 'nonogram', 'minesweeper', 'memory-match']);
+  await page('guides', '#0f5d55', 'Game guides', 'Rules, methods and clear pictures', ['sudoku', 'ludo', 'chess', 'solitaire', 'nonogram']);
+  for (const [k, n, c] of [['sudoku', 'Daily Sudoku', '#0f42ab'], ['nonogram', 'Daily Nonogram', '#741592'], ['solitaire', 'Daily Solitaire', '#a81a40']]) await page('daily-' + k, c, n, 'A new puzzle every day, the same for everyone', [k]);
+  for (const [k, n, c] of [['sudoku', 'How to solve Sudoku without guessing', '#0f42ab'], ['ludo', 'Ludo rules and strategy', '#94540a'], ['chess', 'Chess for beginners', '#09664c'], ['solitaire', 'How to win at Solitaire more often', '#a81a40'], ['nonogram', 'How to solve Nonograms, step by step', '#741592'], ['2048', 'How to reach the 2048 tile', '#a8380a']]) await page('guide-' + k, c, n, 'A guide with pictures', [k]);
+  if (process.argv[3]) {
   await p.setViewportSize({ width: 900, height: 420 }); await p.setContent('<body style="background:#14221f">' + ['w', 'b'].map(s => [...'kqrbnp'].map(k => `<img width=110 style="background:${s == 'w' ? '#19a67f' : '#e9fff6'}" src="${u(`gamefiles/chess/${s}${k}.svg`)}">`).join('')).join('<br>') + '<br>' + ['pawn', 'knight', 'heart', 'die', 'tile', 'moon'].map(a => `<img width=90 src="${u(`assets/avatars/${a}.svg`)}">`).join(' ') + `<img height=120 src="${u('assets/404.svg')}">`); await p.screenshot({ path: process.argv[3] });
+  }
   await b.close();
 })();

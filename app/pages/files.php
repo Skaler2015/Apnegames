@@ -8,7 +8,7 @@ case '/ads.txt':
 case '/sitemap.xml':
     header('Content-Type: application/xml; charset=utf-8'); $g = games(); $last = $g ? max(array_column($g, 'updated_at')) : date('Y-m-d'); $u = [['/', $last], ['/games', $last]]; require_once APP . '/lib/play.php'; foreach (daily_kinds() as $x) $u[] = [$x[1], date('Y-m-d')];
     foreach (CATS as $k => $_) if (in_cat($k)) $u[] = ["/category/$k", $last]; foreach ($g as $x) $u[] = ['/games/' . $x['slug'], $x['updated_at']];
-    foreach (rows('SELECT slug, updated_at FROM pages') as $x) $u[] = ['/' . $x['slug'], $x['updated_at']]; $u[] = ['/contact', null];
+    foreach (rows('SELECT slug, updated_at FROM pages') as $x) $u[] = ['/' . $x['slug'], $x['updated_at']]; $u[] = ['/contact', null]; if (guides()) { $u[] = ['/guides', max(array_column(guides(), 5))]; foreach (guides() as $x) $u[] = ['/guides/' . $x[0], $x[5]]; }
     echo '<?xml version="1.0" encoding="UTF-8"?>' . "\n" . '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'; foreach ($u as [$l, $d]) echo '<url><loc>', e(url($l)), '</loc>', $d ? '<lastmod>' . substr($d, 0, 10) . '</lastmod>' : '', '</url>'; exit('</urlset>');
 case '/manifest.webmanifest':
     header('Content-Type: application/manifest+json'); $i = fn($s, $m = 'any') => ['src' => asset('assets/icons/' . ($m === 'any' ? "icon-$s" : "mask-$s") . '.png'), 'sizes' => "{$s}x$s", 'type' => 'image/png', 'purpose' => $m];
