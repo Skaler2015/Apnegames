@@ -72,6 +72,6 @@
   const size = () => ui.board.style.setProperty('--s', Math.floor(Math.min(area.clientWidth - 8, area.clientHeight - 8, 700) / 8) * 8 + 'px'); new ResizeObserver(size).observe(area); size();
   Apne.ready.then(() => {
     const v = Apne.load(ID); let ok = false; if (v && v.moves && !v.over) try { g = fromMoves([]); sans = []; for (const c of v.moves) { const m = g.legal().find(x => g.code(x) === c); sans.push(g.san(m)); g.play(m); } const { m = {}, ...rest } = v; s = rest; ui.unpack(m); ui.clock = true; build(); draw(); ok = true; reply(); } catch { ok = false; }
-    if (!ok) { begin(v?.level || 'easy', v?.me || 1); if (!v) create(); } ui.record();
+    if (!ok) { begin(v?.level || 'easy', v?.me || 1); if (!v) create(); } ui.record(); ui.invited();
   });
 })();

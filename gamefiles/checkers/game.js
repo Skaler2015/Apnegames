@@ -41,5 +41,5 @@
     restart() { ui.ask('<h2>Restart this game?</h2><p>The pieces go back to the start. The level stays the same.</p>', [['Restart', () => begin(s.mode, s.first)], ['Keep playing']]); }, create });
   ui.board.innerHTML = '<div class="col"><p class="say" role="status"></p><div class="area"><div class="ck" role="group" aria-label="Checkers board"></div></div></div>';
   say = ui.board.querySelector('.say'); el = ui.board.querySelector('.ck'); grid = Apne.cells(el, 8, 64, pick); Apne.fit(el.parentNode, el, 1, 640);
-  Apne.ready.then(() => { const v = Apne.load(ID); if (v && Array.isArray(v.b) && v.b.length === 64 && !v.over) { const { m = {}, b: x, ...rest } = v; s = rest; b = x; ui.unpack(m); ui.clock = true; next(); draw(); reply(); } else { begin('easy', 1); if (!v) create(); } ui.record(); });
+  Apne.ready.then(() => { const v = Apne.load(ID); if (v && Array.isArray(v.b) && v.b.length === 64 && !v.over) { const { m = {}, b: x, ...rest } = v; s = rest; b = x; ui.unpack(m); ui.clock = true; next(); draw(); reply(); } else { begin('easy', 1); if (!v) create(); } ui.record(); ui.invited(); });
 })();

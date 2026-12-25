@@ -1,7 +1,7 @@
 /* Nonogram for Apne Games. Level n of a size is always the same puzzle, made from a seeded generator and accepted only when line logic solves it. */
 (() => {
   'use strict';
-  const ID = 'nonogram', PTS = { 5: [100, 120], 10: [500, 900], 15: [1500, 2700] };
+  const P = window.APNE, DAILY = P.game === 'daily-nonogram', KEY = DAILY ? P.game : 'nonogram', PTS = { daily: [500, 900], 5: [100, 120], 10: [500, 900], 15: [1500, 2700] };
   /* ---------- rules ---------- */
   const rng = seed => () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
   const runs = line => { const r = []; let k = 0; for (const v of line) { if (v === 1) k++; else if (k) { r.push(k); k = 0; } } if (k) r.push(k); return r.length ? r : [0]; };
@@ -42,9 +42,9 @@
   /* ---------- screen ---------- */
   let n, level, puz, g, past = [], slips = 0, hints = 0, over = false, mode = 1, ui, cv, cx, area, D = 1, S = 0, OX = 0, OY = 0, cur = null, showCur = false, levels = { 5: 1, 10: 1, 15: 1 };
   const pct = () => { let a = 0, b = 0; puz.sol.forEach((v, i) => { b += v; a += v && g[i] === 1; }); return a / b * 100; };
-  const store = () => g && Apne.save(ID, { n, level, g: g.join(''), slips, hints, over, levels, past: past.slice(-60), m: ui.pack() }, { label: `${n}×${n}, level ${level}`, pct: pct(), over });
-  const begin = (size, lv) => { n = size; level = lv; puz = make(n, level); g = Array(n * n).fill(0); past = []; slips = hints = 0; over = false; ui.fresh(String(n)); ui.clock = true; cur = null; store(); info(); layout(); };
-  const info = () => { ui.set('level', level); ui.set('size', `${n}×${n}`); ui.tool('undo').disabled = !past.length || over; };
+  const store = () => g && Apne.save(KEY, { n, level, g: g.join(''), slips, hints, over, levels, past: past.slice(-60), m: ui.pack() }, { label: DAILY ? `Today's picture, ${Apne.time(ui.secs)}` : `${n}×${n}, level ${level}`, pct: pct(), over, ...(DAILY ? { day: P.today } : {}) });
+  const begin = (size, lv) => { n = size; level = lv; puz = DAILY ? { cl: P.clues, sol: solve(P.clues, n).map(v => v === 1 ? 1 : 0) } : make(n, level); g = Array(n * n).fill(0); past = []; slips = hints = 0; over = false; ui.fresh(DAILY ? 'daily' : String(n)); ui.clock = true; cur = null; store(); info(); layout(); };
+  const info = () => { ui.set('level', DAILY ? 'Daily' : level); ui.set('size', `${n}×${n}`); ui.tool('undo').disabled = !past.length || over; };
   const row = r => g.slice(r * n, r * n + n), col = c => [...Array(n).keys()].map(r => g[r * n + c]);
   const same = (line, clue) => runs(line).join() === clue.join();
   function layout() {
@@ -69,9 +69,9 @@
   const keep = () => { past.push(g.join('')); if (past.length > 200) past.shift(); };
   function after() { ui.touch(); store(); info(); paint(); if (!over && puz.sol.every((v, i) => (g[i] === 1) === (v === 1))) finish(); }
   function finish() {
-    over = true; g = puz.sol.map(v => v ? 1 : 0); const [base, lim] = PTS[n], score = Math.max(10, base + Math.max(0, lim - ui.secs) - (hints + slips) * base * .1) | 0; levels[n] = Math.max(levels[n], level + 1);
-    const r = ui.end({ won: true, score }); past = []; store(); info(); paint(); Apne.play('win');
-    ui.result('Solved!', r.record ? 'A new personal best for this size.' : `Level ${level} is complete.`, [[score, 'Score'], [Apne.time(ui.secs), 'Time'], [hints, 'Hints']], [['Next level', () => begin(n, level + 1)]]);
+    over = true; g = puz.sol.map(v => v ? 1 : 0); const [base, lim] = PTS[DAILY ? 'daily' : n], score = Math.max(10, base + Math.max(0, lim - ui.secs) - (hints + slips) * base * .1) | 0; if (!DAILY && level === levels[n]) levels[n]++;
+    const r = ui.end({ won: true, score, hints }), d = DAILY && Apne.dailyDone(P.today, ui.secs, puz.sol.join(''), 'nonogram', hints + slips); past = []; store(); info(); paint(); Apne.play('win');
+    ui.result('Solved!', DAILY ? d.text : r.record ? 'A new personal best for this size.' : `Level ${level} is complete.`, [[score, 'Score'], [Apne.time(ui.secs), 'Time'], [hints, 'Hints']], DAILY ? d.next : [['Next level', () => begin(n, levels[n])]]);
   }
   const act = {
     undo() { if (over || !past.length) return; g = [...past.pop()].map(Number); Apne.play('draw'); after(); },
@@ -84,7 +84,7 @@
   };
   const setMode = m => { mode = m; ui.board.querySelectorAll('[data-m]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.m === m)); };
   ui = Apne.shell({
-    id: ID, cls: 'nono', color: ['#8f22b3', '#5a1073'], info: [['time', 'Time'], ['level', 'Level'], ['size', 'Size']], store,
+    id: 'nonogram', only: DAILY ? 'daily' : undefined, cls: 'nono', color: ['#8f22b3', '#5a1073'], info: [['time', 'Time'], ['level', 'Level'], ['size', 'Size']], store,
     tools: [{ id: 'undo', icon: 'undo', label: 'Undo', key: 'u', run: act.undo }, { id: 'check', icon: 'check', label: 'Check', key: 'c', run: act.check }, { id: 'hint', icon: 'hint', label: 'Hint', key: 'h', run: act.hint }],
     keys: [['Arrows', 'Move'], ['Space', 'Fill'], ['X', 'Cross']],
     onKey(e, k) {
@@ -92,8 +92,10 @@
       if (d) { cur = cur ? [(cur[0] + d[0] + n) % n, (cur[1] + d[1] + n) % n] : [0, 0]; showCur = true; paint(); return true; }
       if ((k === ' ' || k === 'x') && cur && !over && !e.target.closest('button,a')) { const i = cur[0] * n + cur[1], v = k === 'x' ? 2 : 1; keep(); g[i] = g[i] === v ? 0 : v; Apne.play('move'); after(); return true; }
     },
-    restart() { ui.ask('<h2>Restart this level?</h2><p>All squares are cleared and the clock starts again.</p>', [['Restart', () => begin(n, level)], ['Keep playing']]); },
-    create() {
+    puzzle: () => `${n}-${level}`,
+    deal(c, v) { const m = c.match(/^(5|10|15)-(\d{1,4})$/); if (!m || m[1] !== v || !+m[2]) return false; begin(+m[1], +m[2]); return true; },
+    restart() { if (DAILY && over) return Apne.toast('You have solved today\'s puzzle. A new one arrives at midnight.'); ui.ask(`<h2>Restart this ${DAILY ? 'puzzle' : 'level'}?</h2><p>${DAILY ? 'All squares are cleared. The clock keeps running, so the daily result stays fair.' : 'All squares are cleared and the clock starts again.'}</p>`, [['Restart', () => { if (DAILY) { g = Array(n * n).fill(0); past = []; store(); info(); paint(); } else begin(n, level); }], ['Keep playing']]); },
+    create: DAILY ? null : () => {
       ui.ask('<h2>Choose a size</h2><p>Each size continues from your own level.</p>', [[`5×5, level ${levels[5]}`, () => begin(5, levels[5]), ''], [`10×10, level ${levels[10]}`, () => begin(10, levels[10]), ''], [`15×15, level ${levels[15]}`, () => begin(15, levels[15]), ''], ['Keep playing', null, 'alt']]);
     }
   });
@@ -109,8 +111,8 @@
   for (const t of ['pointerup', 'pointercancel']) addEventListener(t, e => { if (st && e.pointerId === st.id) { if (!st.seen.size) past.pop(); st = null; after(); } });
   Apne.ready.then(async () => {
     try { await document.fonts.load('700 20px Bricolage'); } catch {}
-    const v = Apne.load(ID); if (v?.levels) levels = { ...levels, ...v.levels };
-    if (v && v.g && !v.over && v.g.length === v.n * v.n) { ({ n, level, slips, hints, over } = v); past = v.past || []; g = [...v.g].map(Number); puz = make(n, level); ui.unpack(v.m || {}); ui.clock = true; info(); layout(); } else begin(v?.n || 5, levels[v?.n || 5]);
-    new ResizeObserver(() => layout()).observe(area); ui.record();
+    const v = Apne.load(KEY), old = DAILY && Apne.peek(KEY)?.data?.day !== P.today; if (v?.levels) levels = { ...levels, ...v.levels };
+    if (v && v.g && !old && (DAILY ? v.n === 10 : !v.over) && v.g.length === v.n * v.n) { ({ n, level, slips, hints, over } = v); past = v.past || []; g = [...v.g].map(Number); puz = DAILY ? { cl: P.clues, sol: solve(P.clues, n).map(v => v === 1 ? 1 : 0) } : make(n, level); ui.unpack(v.m || {}); ui.clock = !over; info(); layout(); } else if (DAILY) { begin(10, 0); if (Apne.daily('nonogram')[P.today]) { over = true; g = [...puz.sol]; ui.meta.ended = true; ui.clock = false; store(); info(); paint(); } } else begin(v?.n || 5, levels[v?.n || 5]);
+    new ResizeObserver(() => layout()).observe(area); ui.record(); ui.invited();
   });
 })();

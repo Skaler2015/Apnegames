@@ -48,6 +48,7 @@
     partial: () => ({ won: wonIt, score, keepScore: true }),
     tools: [{ id: 'undo', icon: 'undo', label: 'Undo', key: 'u', run: undo }], keys: [['Arrows', 'Move'], ['W A S D', 'Move']],
     onKey(e, k) { const d = { arrowleft: 'left', a: 'left', arrowright: 'right', d: 'right', arrowup: 'up', w: 'up', arrowdown: 'down', s: 'down' }[k]; if (d) { go(d); return true; } },
+    deal() { begin(); return true; },
     restart() { ui.ask('<h2>Restart?</h2><p>The board is cleared and the score goes back to zero.</p>', [['Restart', begin], ['Keep playing']]); },
     create() { over ? begin() : ui.ask('<h2>New game</h2><p>Your current board will end. Its score still counts for your best.</p>', [['Start new game', begin], ['Keep playing']]); }
   });
@@ -59,6 +60,6 @@
   Apne.ready.then(() => {
     const v = Apne.load(ID); size();
     if (v && Array.isArray(v.b) && v.b.length === 16 && !v.over) { ({ b, score, past, wonIt, over } = v); ui.unpack(v.m || {}); ui.clock = true; draw(); } else begin();
-    new ResizeObserver(size).observe(ui.board); ui.record();
+    new ResizeObserver(size).observe(ui.board); ui.record(); ui.invited();
   });
 })();

@@ -96,7 +96,7 @@ function render(array $m, string $body): never {
 <?php endif; ?>
 <header><div class="wrap">
   <a class="brand" href="/" aria-label="Apne Games, home"><img src="<?= asset('assets/logo.svg') ?>" alt="" width="38" height="38"><span><?= SITE ?></span></a>
-  <nav class="toplinks" aria-label="Main"><a href="/games"<?= $on === 'games' ? ' aria-current="page"' : '' ?>>Games</a><a href="/daily"<?= $on === 'daily' ? ' aria-current="page"' : '' ?>>Daily</a></nav>
+  <nav class="toplinks" aria-label="Main"><a href="/games"<?= $on === 'games' ? ' aria-current="page"' : '' ?>>Games</a><a href="/daily"<?= $on === 'daily' ? ' aria-current="page"' : '' ?>>Daily</a><?php if ($live && (int)setting('schema') >= 3): ?><a href="/leaderboard"<?= $on === 'board' ? ' aria-current="page"' : '' ?>>Leaderboard</a><?php endif; ?></nav>
   <a class="round" id="opensearch" href="/games" aria-label="Search games"><?= icon('search') ?></a>
   <button class="round needjs" id="theme" type="button" aria-label="Change between light and dark theme"><span class="td"><?= icon('sun') ?></span><span class="tl"><?= icon('moon') ?></span></button>
   <?php if ($u): ?><a class="btn alt" href="/profile">Profile</a><?php else: ?><a class="btn login" href="/login">Log in</a><a class="btn" href="/signup">Sign up</a><?php endif; ?>
@@ -106,7 +106,7 @@ function render(array $m, string $body): never {
 <?php if (empty($m['bare'])): ?>
 <footer><div class="wrap">
   <a class="brand" href="/"><img src="<?= asset('assets/logo.svg') ?>" alt="" width="38" height="38" loading="lazy"><?= SITE ?></a>
-  <nav aria-label="Footer"><a href="/games">All games</a><a href="/daily">Daily Sudoku</a><a href="/profile">Your progress</a><a href="/about">About</a><a href="/contact">Contact</a><a href="/privacy">Privacy Policy</a><a href="/terms">Terms</a><a href="/disclaimer">Disclaimer</a><button type="button" id="install" hidden>Add to Home Screen</button></nav>
+  <nav aria-label="Footer"><a href="/games">All games</a><a href="/daily">Daily puzzles</a><?php if ($live && (int)setting('schema') >= 3): ?><a href="/leaderboard">Leaderboard</a><?php endif; ?><a href="/profile">Your progress</a><a href="/about">About</a><a href="/contact">Contact</a><a href="/privacy">Privacy Policy</a><a href="/terms">Terms</a><a href="/disclaimer">Disclaimer</a><button type="button" id="install" hidden>Add to Home Screen</button></nav>
   <p>Always free. No payments, no betting, no cash prizes.</p>
 </div></footer>
 <nav class="menu" aria-label="Main menu"><?php foreach ($nav as [$h, $i, $t]): ?><a href="<?= $h ?>"<?= $on === $i ? ' aria-current="page"' : '' ?>><?= icon($i) . $t ?></a><?php endforeach; ?></nav>

@@ -19,7 +19,7 @@ ob_start(); ?>
       <?php if ($faq): ?><section><h2>Questions</h2><?php foreach ($faq as [$a, $b]): ?><details><summary><?= e($a) ?></summary><?= md($b) ?></details><?php endforeach; ?></section><?php endif; ?>
     </div>
     <div>
-      <section id="recsec"><h2>Your record</h2><div id="rec"></div></section>
+      <section id="recsec"><h2>Your record</h2><div id="rec"></div><?php if (!$up): ?><p class="dareinfo" id="dareinfo" hidden></p><button class="btn alt needjs" id="dare" type="button">Challenge a friend</button><?php endif; ?></section>
       <section id="keysec" hidden><h2>Keyboard</h2><p id="keys"></p></section>
     </div>
   </div>

@@ -92,6 +92,6 @@
   Apne.ready.then(() => {
     const v = Apne.load(ID); layout(); new ResizeObserver(layout).observe(area);
     if (v && v.pl && !v.over) { const { m = {}, ...rest } = v; s = rest; ui.unpack(m); ui.clock = true; toks.forEach((t, n) => t.hidden = !s.pl[n >> 2].on); last = s.die; face(s.die); place(); step(); } else { begin(v?.mode || 'cpu', v?.count || 2); if (!v) create(true); }
-    ui.record();
+    ui.record(); ui.invited();
   });
 })();

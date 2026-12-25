@@ -20,29 +20,31 @@
     const j = await r.json(); if (!r.ok) throw Object.assign(new Error(j.error), { code: j.code, status: r.status }); return j;
   };
   const allSaves = () => Object.fromEntries(raw.keys().filter(k => k.startsWith('save.')).map(k => [k.slice(5), get(k, null)]).filter(x => x[1]));
-  const wipe = () => { for (const k of raw.keys()) if (/^(save\.|stats$|daily$|queue$|dirty$|mergeId$)/.test(k)) raw.set(k, null); };
+  const wipe = () => { for (const k of raw.keys()) if (/^(save\.|stats$|daily$|dailies$|queue$|dirty$|mergeId$)/.test(k)) raw.set(k, null); };
   const adopt = d => { /* the account copy replaces the local one, except for things not sent yet */
     const dirty = get('dirty', []);
     set('stats', d.stats); set('daily', { ...d.daily });
+    const more = {}, old = get('dailies', {}); for (const k of ['nonogram', 'solitaire']) more[k] = { ...Object.fromEntries(Object.entries(old[k] || {}).filter(x => x[1].g)), ...d.dailies?.[k] }; set('dailies', more);
     for (const k of raw.keys()) if (k.startsWith('save.') && !dirty.includes(k.slice(5)) && k.slice(5) !== opened && !d.saves[k.slice(5)]) raw.set(k, null);
     for (const [g, s] of Object.entries(d.saves)) { if (g === opened || dirty.includes(g)) continue; if (s.at >= (get('save.' + g, null)?.at || 0)) set('save.' + g, s); }
   };
   const push = async (keepalive = false) => {
-    if (!signedIn || pushing) return; clearTimeout(timer); timer = 0;
-    const events = get('queue', []).slice(0, 100), dirty = get('dirty', []), daily = Object.fromEntries(Object.entries(get('daily', {})).filter(x => x[1].g));
-    if (!events.length && !dirty.length && !Object.keys(daily).length) return;
+    clearTimeout(timer); timer = 0; if (!signedIn) return; if (pushing) return later(1500);
+    const events = get('queue', []).slice(0, 100), dirty = get('dirty', []), daily = Object.fromEntries(Object.entries(get('daily', {})).filter(x => x[1].g)), more = {}; for (const [k, v] of Object.entries(get('dailies', {}))) { const l = Object.entries(v).filter(x => x[1].g).slice(0, 40); if (l.length) more[k] = Object.fromEntries(l); }
+    if (!events.length && !dirty.length && !Object.keys(daily).length && !Object.keys(more).length) return;
     const sent = {}; for (const g of dirty) sent[g] = get('save.' + g, { at: Date.now(), data: null });
     pushing = true;
     try {
-      const body = { events, saves: sent, daily };
-      await api('push', body, keepalive && JSON.stringify(body).length < 60000);
+      const body = { events, saves: sent, daily, dailies: more };
+      const res = await api('push', body, keepalive && JSON.stringify(body).length < 60000);
       const ids = new Set(events.map(x => x.id)); set('queue', get('queue', []).filter(x => !ids.has(x.id)));
       set('dirty', get('dirty', []).filter(g => (get('save.' + g, null)?.at || 0) > (sent[g]?.at || 0)));
       const dd = get('daily', {}); for (const k of Object.keys(daily)) if (dd[k]) delete dd[k].g; set('daily', dd);
+      if (res.more) { const dm = get('dailies', {}); for (const k in more) for (const d in more[k]) if (dm[k]?.[d]) delete dm[k][d].g; set('dailies', dm); }
     } catch (e) { if (e.code === 'login') signedIn = false; else if (e.code === 'csrf') { try { csrf = (await api('me')).csrf; } catch {} } }
     pushing = false;
   };
-  const later = (ms = 5000) => { if (signedIn && !timer) timer = setTimeout(() => push(), ms); };
+  let due = 0; const later = (ms = 5000) => { const at = Date.now() + ms; if (!signedIn || timer && at >= due) return; clearTimeout(timer); due = at; timer = setTimeout(() => push(), ms); }; /* the sooner of two requests wins */
   const boot = async () => {
     const owner = get('owner', 'guest');
     if (!page.uid && owner === 'guest') return;
@@ -54,10 +56,10 @@
       if (owner === me.uid) { await push(); adopt(await api('pull', {})); }
       else {
         if (owner !== 'guest') wipe();
-        const stats = get('stats', {}), saves = allSaves(), daily = get('daily', {}); let d;
-        if (owner === 'guest' && (Object.keys(stats).length || Object.keys(saves).length || Object.keys(daily).length)) {
+        const stats = get('stats', {}), saves = allSaves(), daily = get('daily', {}), dailies = get('dailies', {}); let d;
+        if (owner === 'guest' && (Object.keys(stats).length || Object.keys(saves).length || Object.keys(daily).length || Object.keys(dailies).length)) {
           let id = get('mergeId', null); if (!id) set('mergeId', id = newId());
-          d = await api('merge', { id, stats, saves, daily }); if (!d.skipped) setTimeout(() => Apne.toast('Your progress is now saved in your account.'), 600);
+          d = await api('merge', { id, stats, saves, daily, dailies }); if (!d.skipped) setTimeout(() => Apne.toast('Your progress is now saved in your account.'), 600);
         } else d = await api('pull', {});
         wipe(); set('owner', me.uid); adopt(d);
       }
@@ -100,15 +102,23 @@
       all[ev.game][ev.variant] = s; set('stats', all);
       if (get('owner', 'guest') !== 'guest') { const { keepScore, ...e } = ev; set('queue', [...get('queue', []), { id: newId(), ...e }].slice(-400)); later(1500); }
     },
-    /* daily puzzle */
-    daily: () => get('daily', {}),
-    dailyDone(day, seconds, grid) { const d = get('daily', {}); if (!d[day]) { d[day] = { s: seconds, g: grid }; set('daily', d); later(500); } },
+    /* daily puzzles: solved days of one kind, or of any kind. A day counts for the streak when at least one puzzle is solved. */
+    daily: (kind = 'sudoku') => kind === 'sudoku' ? get('daily', {}) : get('dailies', {})[kind] || {},
+    days() { return Object.assign({}, this.daily(), ...['nonogram', 'solitaire'].map(k => this.daily(k))); },
+    dailyDone(day, seconds, proof, kind = 'sudoku', hints = 0) {
+      const all = kind === 'sudoku' ? null : get('dailies', {}), d = all ? all[kind] ||= {} : get('daily', {});
+      if (!d[day]) { d[day] = { s: seconds, g: proof, h: hints }; all ? set('dailies', all) : set('daily', d); later(500); }
+      const n = this.streak(day).now, pts = Math.max(20, 100 + Math.floor(50 * Math.max(0, 1 - seconds / (kind === 'sudoku' ? 1500 : 900))) - 10 * hints); this.redraw?.();
+      return { pts, text: `${pts} daily points. Your streak is ${n} ${n === 1 ? 'day' : 'days'}.`, next: (page.kinds || []).filter(k => k[0] !== kind && !this.daily(k[0])[day]).slice(0, 1).map(k => [`Play ${k[1]}`, () => location.href = k[2]]) };
+    },
     streak(today) {
-      const d = this.daily(), back = (s, n) => { const t = new Date(s + 'T12:00:00Z'); t.setUTCDate(t.getUTCDate() - n); return t.toISOString().slice(0, 10); };
+      const d = this.days(), back = (s, n) => { const t = new Date(s + 'T12:00:00Z'); t.setUTCDate(t.getUTCDate() - n); return t.toISOString().slice(0, 10); };
       let i = d[today] ? 0 : 1, now = 0; while (d[back(today, i)]) { now++; i++; }
       let best = 0, run = 0, last = ''; for (const k of Object.keys(d).sort()) { run = last && back(k, 1) === last ? run + 1 : 1; best = Math.max(best, run); last = k; }
       return { now, best, done: !!d[today], total: Object.keys(d).length, back };
     },
+    /* runs fn with a random source that gives the same numbers for the same seed */
+    seeded(seed, fn) { const old = Math.random; let a = seed | 0; Math.random = () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; try { return fn(); } finally { Math.random = old; } },
     /* small preferences */
     pref: (k, d) => get('pref.' + k, d), setPref: (k, v) => set('pref.' + k, v),
     get sound() { return sound; }, set sound(v) { sound = !!v; set('sound', sound); },
@@ -129,7 +139,7 @@
     toast(msg) { const el = document.getElementById('toast'); (document.fullscreenElement || document.body).append(el); el.textContent = msg; el.classList.add('on'); clearTimeout(this._t); this._t = setTimeout(() => el.classList.remove('on'), Math.max(2400, msg.length * 60)); },
     time: s => s >= 3600 ? Math.floor(s / 3600) + ':' + String(Math.floor(s / 60) % 60).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0') : Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'),
     esc: s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';'),
-    LABELS: { solitaire: { draw1: 'Draw 1', draw3: 'Draw 3' }, ludo: { cpu: 'Computer', friends: 'Friends' }, sudoku: { easy: 'Easy', medium: 'Medium', hard: 'Hard', expert: 'Expert', daily: 'Daily' }, nonogram: { 5: '5×5', 10: '10×10', 15: '15×15' }, ...Object.fromEntries(['chess', 'minesweeper', 'memory-match', 'word-search', 'water-sort', 'rummy'].map(g => [g, { easy: 'Easy', medium: 'Medium', hard: 'Hard' }])), ...Object.fromEntries(['carrom', 'checkers', 'four-in-a-row'].map(g => [g, { easy: 'Easy', medium: 'Medium', hard: 'Hard', friends: 'Friends' }])), 'snakes-ladders': { cpu: 'Computer', friends: 'Friends' } },
+    LABELS: { solitaire: { draw1: 'Draw 1', draw3: 'Draw 3', daily: 'Daily' }, ludo: { cpu: 'Computer', friends: 'Friends' }, sudoku: { easy: 'Easy', medium: 'Medium', hard: 'Hard', expert: 'Expert', daily: 'Daily' }, nonogram: { 5: '5×5', 10: '10×10', 15: '15×15', daily: 'Daily' }, ...Object.fromEntries(['chess', 'minesweeper', 'memory-match', 'word-search', 'water-sort', 'rummy'].map(g => [g, { easy: 'Easy', medium: 'Medium', hard: 'Hard' }])), ...Object.fromEntries(['carrom', 'checkers', 'four-in-a-row'].map(g => [g, { easy: 'Easy', medium: 'Medium', hard: 'Hard', friends: 'Friends' }])), 'snakes-ladders': { cpu: 'Computer', friends: 'Friends' } },
     record(el, game, only) {
       if (!el) return; const st = this.stats(game), lab = this.LABELS[game] || { '': 'All games' };
       const keys = Object.keys(lab).filter(k => st[k] && (!only || k === only)), score = !['ludo', 'chess', 'carrom', 'checkers', 'four-in-a-row', 'rummy', 'snakes-ladders'].includes(game), wins = game !== 'block-puzzle';
@@ -171,19 +181,19 @@
   });
 
   const offl = document.getElementById('offlist');
-  if (offl && 'caches' in window) caches.open('apne-1').then(async c => { const seen = new Set((await c.keys()).map(r => new URL(r.url).pathname).filter(p => /^\/(games\/[a-z0-9-]+|daily)$/.test(p))); offl.innerHTML = [...seen].map(p => { const n = p === '/daily' ? 'Daily Sudoku' : p.slice(7).replace(/-/g, ' ').replace(/^./, x => x.toUpperCase()); return `<a class="btn alt" href="${p}">${n}</a>`; }).join('') || '<p class="soft">No games yet. Open one while you are online and it will work offline next time.</p>'; });
+  if (offl && 'caches' in window) caches.open('apne-1').then(async c => { const seen = new Set((await c.keys()).map(r => new URL(r.url).pathname).filter(p => /^\/(games\/[a-z0-9-]+|daily(\/[a-z]+)?)$/.test(p))); offl.innerHTML = [...seen].map(p => { const n = p === '/daily' ? 'Daily Sudoku' : (p.startsWith('/daily') ? 'Daily ' + p.slice(7) : p.slice(7)).replace(/-/g, ' ').replace(/^./, x => x.toUpperCase()); return `<a class="btn alt" href="${p}">${n}</a>`; }).join('') || '<p class="soft">No games yet. Open one while you are online and it will work offline next time.</p>'; });
 
   /* install button */
-  let prompt; const inst = document.getElementById('install'), ios = /iphone|ipad|ipod/i.test(navigator.userAgent) && !navigator.standalone;
-  addEventListener('beforeinstallprompt', e => { e.preventDefault(); prompt = e; if (inst) inst.hidden = false; });
-  if (inst && ios) inst.hidden = false;
-  inst?.addEventListener('click', async () => { if (prompt) { prompt.prompt(); await prompt.userChoice; prompt = null; inst.hidden = true; } else Apne.toast('In Safari, tap Share, then "Add to Home Screen".'); });
+  let prompt; const inst = document.getElementById('install'), card = document.getElementById('appcard'), ios = /iphone|ipad|ipod/i.test(navigator.userAgent) && !navigator.standalone;
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); prompt = e; offer(true); });
+  const offer = on => { for (const n of [inst, card]) if (n) n.hidden = !on; }; if (ios) offer(true); addEventListener('appinstalled', () => offer(false));
+  for (const b of [inst, card?.querySelector('button')]) b?.addEventListener('click', async () => { if (prompt) { prompt.prompt(); await prompt.userChoice; prompt = null; offer(false); } else Apne.toast('In Safari, tap Share, then "Add to Home Screen".'); });
 
   /* offline: save this page and its files on the very first visit */
   if ('serviceWorker' in navigator && page.sw !== false) addEventListener('load', async () => {
     try {
       await navigator.serviceWorker.register('/sw.js'); await navigator.serviceWorker.ready;
-      if (!/^\/(games\/[^/]+|daily|games|category\/[a-z]+)?$/.test(location.pathname)) return;
+      if (!/^\/(games\/[^/]+|daily(\/[a-z]+)?|games|category\/[a-z]+)?$/.test(location.pathname)) return;
       const c = await caches.open('apne-1'), files = new Set(page.files || []);
       document.querySelectorAll('link[rel=stylesheet],script[src],main img').forEach(n => { const u = new URL(n.href || n.src); if (u.origin === location.origin) files.add(u.pathname + u.search); });
       for (const f of files) if (!await c.match(f)) c.add(f).catch(() => {});

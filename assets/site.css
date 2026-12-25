@@ -149,17 +149,20 @@ section{margin-top:40px}
 .week b{display:grid;place-items:center;gap:3px;background:#0a463f;border-radius:13px;padding:9px 0 8px;font-size:13px;font-weight:600}
 .week i{font:700 20px/1 var(--head)}
 .week .on{background:#fff;color:#0a4d46}.week .now{box-shadow:inset 0 0 0 3px var(--sun)}
-.dcard{display:grid;grid-template-columns:88px minmax(0,1fr);gap:14px;align-items:center;background:#0a463f;border-radius:20px;padding:12px;margin:16px 0 0;max-width:520px}
-.dcard img{border-radius:14px;width:88px;height:88px}
-.dcard h3{font-size:21px}.dcard p{margin:3px 0 0;font-size:15px}
-.dcard .btn{grid-column:1/-1}
+.dcard{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:14px;align-items:center;background:#0a463f;color:#fff;text-decoration:none;border-radius:20px;padding:10px 14px 10px 10px;margin:10px 0 0;max-width:520px;transition:transform .2s}
+.daily h2+.dcard{margin-top:16px}
+.dcard:active{transform:scale(.98)}
+.dcard img{border-radius:14px;width:72px;height:72px}
+.dcard h3{font-size:20px}.daily .dcard p{margin:2px 0 0;font-size:15px}
+.dcard.done .play{background:#fff}
+.dboard{margin:14px 0 0!important}.dboard a{color:#fff;font-weight:600;display:inline-block;padding:10px 0}
 .state{display:inline-flex;align-items:center;gap:6px;font-weight:700}
 .state svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 .dnums{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:460px;margin-bottom:14px}
 .dnums div{background:#0a463f;border-radius:16px;padding:12px 14px;font-size:14px;line-height:1.3}
 .dnums b{display:block;font:750 27px/1.15 var(--head);font-variant-numeric:tabular-nums}
 .daily .saved{color:#fff;margin-bottom:0}.daily .saved a{color:#fff}
-@media(min-width:560px) and (max-width:799px){.daily .dcard,.daily .dnums,.daily .week{max-width:none}.dcard{grid-template-columns:88px minmax(0,1fr) auto}.dcard .btn{grid-column:auto}}
+@media(min-width:560px) and (max-width:799px){.daily .dcard,.daily .dnums,.daily .week{max-width:none}}
 @media(min-width:800px){.daily .wrap{grid-template-columns:1fr 1fr}.daily .dside,.daily .wrap>.week{justify-self:end;width:min(460px,100%)}}
 
 /* categories */
@@ -342,3 +345,24 @@ header{position:static}body:has(#stage){--nav:0px}body:has(#stage) .menu{positio
 .shell .area{flex:1;min-height:0;width:100%;display:grid;place-items:center}
 .shell .say{margin:0;min-height:24px;font:600 16px/1.35 Figtree,sans-serif;text-align:center;flex:none}
 .shell dialog>div>.pick{margin-bottom:14px}
+
+/* stage 3: puzzle tabs, leaderboard, challenge */
+.dtabs{display:flex;gap:6px;background:var(--card);box-shadow:inset 0 0 0 1px var(--hair);border-radius:16px;padding:5px;margin:0 0 10px;max-width:520px}
+.dtabs a{flex:1;display:flex;align-items:center;justify-content:center;gap:5px;min-height:44px;padding:0 6px;border-radius:12px;text-decoration:none;font-weight:700;font-size:15px;color:var(--ink)}
+.dtabs a[aria-current]{background:var(--sun);color:var(--navy)}
+.dtabs svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+@media(min-height:521px){.dailypage .shell:not(.full){height:calc(100svh - 200px - var(--nav))}}
+.board .dtabs{margin:16px 0 12px}.bpick{display:flex;gap:10px;align-items:end}.bpick label{flex:1;font-weight:600}.bpick select{display:block;width:100%;margin-top:6px}
+.board .panel,.board .empty{margin-top:14px}.board .form .form,.board .panel form{margin-top:14px}
+.btab td,.btab th{padding:8px 14px 8px 0}.btab tbody th{font-weight:600;white-space:normal;overflow-wrap:anywhere;width:99%}.btab tbody th span{display:flex;align-items:center;gap:9px}.btab small{background:var(--raise);border-radius:8px;padding:2px 7px;font-size:13px}
+.btab td:nth-child(n+3),.btab thead th:nth-child(n+3){text-align:right;padding-right:0;padding-left:12px}.btab thead th{white-space:normal}
+.btab .me th,.btab .me td{background:var(--raise)}
+.pl{display:inline-grid;place-items:center;min-width:34px;height:34px;border-radius:50%;font:750 17px/1 var(--head)}.p1{background:#ffb52e;color:#2a1800}.p2{background:#cfd8d4;color:#17231f}.p3{background:#e0935a;color:#2a1200}
+#dare{margin-top:14px}.dareinfo{font-weight:700;margin-top:12px}
+.shell dialog .vs{font-weight:700;color:var(--ink)}.shell dialog .quote{text-align:left;background:var(--raise);border-radius:14px;padding:12px 14px;color:var(--ink)}.shell dialog .copy{width:100%;margin-bottom:12px}
+#dtotals small{display:block;font-size:13px}#bcount{font-size:17px;font-weight:600}
+#appcard{margin-top:26px}#appcard p{margin-top:6px}
+.narrow .chips a:not(.btn){color:var(--ink)}.narrow .dtabs a:not(.btn){color:var(--ink)}.narrow .chips a[aria-current]:not(.btn),.narrow .dtabs a[aria-current]:not(.btn){color:var(--navy)}.btab img{flex:none;border-radius:9px}#dtotals{margin-top:14px;text-align:center}#dtotals div{padding-block:14px;background:var(--card)}
+.btab .me small{background:var(--card)}
+@media(max-width:379px){body:not(.guest) header .brand{gap:7px}body:not(.guest) header .brand span{font-size:18px;letter-spacing:-.04em}}
+@media(max-width:350px){body:not(.guest) header .brand span{display:none}}

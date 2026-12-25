@@ -1,7 +1,7 @@
 /* Solitaire (Klondike) for Apne Games. Card = 0..51, rank = c % 13 (0 = ace), suit = c / 13 | 0 (0 spade, 1 heart, 2 club, 3 diamond). */
 (() => {
   'use strict';
-  const ID = 'solitaire', RANKS = ['A','2','3','4','5','6','7','8','9','10','J','Q','K'], NAMES = ['spades','hearts','clubs','diamonds'];
+  const P = window.APNE, DAILY = P.game === 'daily-solitaire', ID = DAILY ? P.game : 'solitaire', CODE = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz', RANKS = ['A','2','3','4','5','6','7','8','9','10','J','Q','K'], NAMES = ['spades','hearts','clubs','diamonds'];
   const SUIT = [
     'M50 2C60 24 97 42 97 66 97 87 68 91 56 75 58 86 64 93 71 97H29C36 93 42 86 44 75 32 91 3 87 3 66 3 42 40 24 50 2Z',
     'M50 94C-12 52-2 8 24 8 40 8 50 19 50 30 50 19 60 8 76 8 102 8 112 52 50 94Z',
@@ -20,7 +20,7 @@
   const fromDeck = (deck, draw) => {
     const d = [...deck], t = [];
     for (let i = 0; i < 7; i++) t.push({ down: d.splice(0, i), up: d.splice(0, 1) });
-    return { deck: [...deck], draw, stock: d, waste: [], f: [0, 0, 0, 0], t, score: 0, moves: 0 };
+    return { deck: [...deck], draw, stock: d, waste: [], f: [0, 0, 0, 0], t, score: 0, moves: 0, hints: 0, log: '' };
   };
   const last = a => a[a.length - 1];
   const fitsF = (s, c) => s.f[suit(c)] === rank(c);
@@ -78,8 +78,8 @@
 
   /* ---------- screen ---------- */
   let s, past = [], cards = [], pos = [], W = 0, H = 0, X = [], auto = false, ui, slots, stock, cols;
-  const variant = () => 'draw' + s.draw, done = () => s.f.reduce((a, b) => a + b, 0);
-  const store = () => s && Apne.save(ID, won(s) ? null : { ...s, past: past.slice(-40), m: ui.pack() }, { label: `Draw ${s.draw}, ${s.moves} moves, ${Apne.time(ui.secs)}`, pct: done() / 52 * 100 });
+  const variant = () => DAILY ? 'daily' : 'draw' + s.draw, done = () => s.f.reduce((a, b) => a + b, 0);
+  const store = () => s && Apne.save(ID, won(s) ? null : { ...s, past: past.slice(-40), m: ui.pack() }, { ...(DAILY ? { day: P.today } : {}), label: `${DAILY ? "Today's deal" : 'Draw ' + s.draw}, ${s.moves} moves, ${Apne.time(ui.secs)}`, pct: done() / 52 * 100 });
   const begin = state => { s = state; past = []; auto = false; ui.fresh(variant()); ui.clock = true; store(); layout(); };
 
   function build() {
@@ -120,26 +120,26 @@
 
   function after(sfx) { ui.touch(); Apne.play(sfx); store(); layout(); if (won(s)) finish(); }
   function tryMove(c, to) {
-    const before = JSON.stringify(s); if (!move(s, c, to)) return false;
+    const before = JSON.stringify(s); if (!move(s, c, to)) return false; if (DAILY) s.log += CODE[c] + to;
     keep(before); clearHint(); after(to === 'f' ? 'good' : 'move'); return true;
   }
-  function drawOne() { const before = JSON.stringify(s); if (drawCards(s)) { keep(before); clearHint(); after('draw'); } }
+  function drawOne() { const before = JSON.stringify(s); if (drawCards(s)) { if (DAILY) s.log += '.'; keep(before); clearHint(); after('draw'); } }
   function tap(c) { const to = best(s, c); if (to === null || !tryMove(c, to)) { Apne.play('bad'); cards[c].animate([{ translate: '0' }, { translate: '-5px' }, { translate: '5px' }, { translate: '0' }], 180); } }
   const keep = b => { past.push(b); if (past.length > 300) past.shift(); };
   const clearHint = () => ui.root.querySelectorAll('.hint').forEach(n => n.classList.remove('hint'));
 
   function finish() {
     auto = false; const bonus = Math.max(0, 600 - ui.secs); s.score += bonus; past = []; layout();
-    const r = ui.end({ won: true, score: s.score }); Apne.save(ID, null); Apne.play('win');
+    const r = ui.end({ won: true, score: s.score, hints: s.hints || 0 }), d = DAILY && Apne.dailyDone(P.today, ui.secs, s.log, 'solitaire', s.hints); Apne.save(ID, null); Apne.play('win');
     cards.forEach((n, i) => n.animate([{ translate: '0 0' }, { translate: `0 ${-20 - (i % 13) * 3}px` }, { translate: '0 0' }], { duration: 500, delay: (i % 13) * 45 }));
-    ui.result('You won!', `${r.record ? 'A new personal best.' : 'All four suits are home.'} Time bonus: ${bonus}`, [[s.score, 'Score'], [Apne.time(ui.secs), 'Time'], [s.moves, 'Moves']], [['Play again', () => begin(deal(s.draw))]]);
+    ui.result('You won!', DAILY ? d.text : `${r.record ? 'A new personal best.' : 'All four suits are home.'} Time bonus: ${bonus}`, [[s.score, 'Score'], [Apne.time(ui.secs), 'Time'], [s.moves, 'Moves']], DAILY ? d.next : [['Play again', () => begin(deal(s.draw))]]);
   }
   const act = {
-    undo() { if (auto || !past.length || won(s)) return; const moves = s.moves + 1; s = { ...JSON.parse(past.pop()), moves }; clearHint(); after('move'); },
+    undo() { if (auto || !past.length || won(s)) return; const moves = s.moves + 1, hints = s.hints; s = { ...JSON.parse(past.pop()), moves, hints }; clearHint(); after('move'); },
     hint() {
       if (auto || won(s)) return; clearHint(); const h = hint(s);
       if (!h) return Apne.toast('No moves left. Try Undo, or start a new game.');
-      if (h.c === null) { (s.stock.length ? cards[last(s.stock)] : stock).classList.add('hint'); return Apne.toast(s.stock.length ? 'Draw from the stock.' : 'Turn the waste pile over.'); }
+      s.hints = (s.hints || 0) + 1; if (h.c === null) { (s.stock.length ? cards[last(s.stock)] : stock).classList.add('hint'); return Apne.toast(s.stock.length ? 'Draw from the stock.' : 'Turn the waste pile over.'); }
       find(s, h.c).cards.forEach(c => cards[c].classList.add('hint'));
       const t = h.to === 'f' ? null : last(s.t[h.to].up);
       (h.to === 'f' ? (s.f[suit(h.c)] ? cards[suit(h.c) * 13 + s.f[suit(h.c)] - 1] : slots[suit(h.c)]) : t === undefined ? cols[h.to] : cards[t]).classList.add('hint');
@@ -194,16 +194,19 @@
     });
   }
   ui = Apne.shell({
-    id: ID, cls: 'sol', color: ['#0d7a5c', '#075040'], info: [['time', 'Time'], ['score', 'Score'], ['moves', 'Moves']], store,
+    id: 'solitaire', only: DAILY ? 'daily' : undefined, cls: 'sol', color: ['#0d7a5c', '#075040'], info: [['time', 'Time'], ['score', 'Score'], ['moves', 'Moves']], store,
     tools: [{ id: 'undo', icon: 'undo', label: 'Undo', key: 'u', run: act.undo }, { id: 'hint', icon: 'hint', label: 'Hint', key: 'h', run: act.hint }, { id: 'auto', icon: 'auto', label: 'Auto', key: 'a', run: act.auto }],
     keys: [['D', 'Draw']], onPause: on => { if (on) auto = false; },
     onKey(e, k) { if (k === 'd' && !auto && !won(s)) { drawOne(); return true; } },
-    restart() { ui.ask('<h2>Restart this deal?</h2><p>The same cards are dealt again from the beginning.</p>', [['Restart', () => begin(fromDeck(s.deck, s.draw))], ['Keep playing']]); },
-    create() { ui.ask('<h2>New game</h2><p>Draw 1 is relaxed. Draw 3 is the classic challenge.</p>', [['Draw 1', () => begin(deal(1)), ''], ['Draw 3', () => begin(deal(3)), ''], ['Keep playing', null, 'alt']]); }
+    puzzle: () => s.deck.map(c => CODE[c]).join(''),
+    deal(c, v) { const d = [...c].map(x => CODE.indexOf(x)); if (!/^draw[13]$/.test(v) || d.length !== 52 || new Set(d).size !== 52 || d.includes(-1)) return false; begin(fromDeck(d, +v[4])); return true; },
+    restart() { if (DAILY && won(s)) return Apne.toast('You have solved today\'s deal. A new one arrives at midnight.'); ui.ask(`<h2>Restart this deal?</h2><p>The same cards are dealt again from the beginning.${DAILY ? ' The clock keeps running, so the daily result stays fair.' : ''}</p>`, [['Restart', () => { if (DAILY) { s = { ...fromDeck(s.deck, 1), hints: s.hints || 0 }; past = []; clearHint(); store(); layout(); } else begin(fromDeck(s.deck, s.draw)); }], ['Keep playing']]); },
+    create: DAILY ? null : () => { ui.ask('<h2>New game</h2><p>Draw 1 is relaxed. Draw 3 is the classic challenge.</p>', [['Draw 1', () => begin(deal(1)), ''], ['Draw 3', () => begin(deal(3)), ''], ['Keep playing', null, 'alt']]); }
   });
   Apne.ready.then(() => {
     build(); const v = Apne.load(ID);
-    if (v && v.t && v.f) { const { past: p = [], m = {}, ...rest } = v; s = rest; past = p; ui.unpack(m); ui.clock = true; layout(); } else begin(deal(1));
-    ui.record();
+    if (v && v.t && v.f && (!DAILY || Apne.peek(ID)?.data?.day === P.today)) { const { past: p = [], m = {}, ...rest } = v; s = rest; past = p; ui.unpack(m); ui.clock = true; layout(); } else if (DAILY && Apne.daily('solitaire')[P.today]) { s = { ...fromDeck([...Array(52).keys()], 1), stock: [], f: [13, 13, 13, 13], t: Array.from({ length: 7 }, () => ({ down: [], up: [] })) }; ui.meta = { variant: 'daily', started: true, ended: true }; layout(); }
+    else if (DAILY) begin(fromDeck([...P.deck].map(c => CODE.indexOf(c)), 1)); else begin(deal(1));
+    ui.record(); ui.invited();
   });
 })();

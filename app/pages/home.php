@@ -1,32 +1,33 @@
 <?php defined('APNE') || exit;
+require_once APP . '/lib/play.php'; $kinds = daily_kinds();
 $g = games(); $by = array_column($g, null, 'slug'); $guest = !user();
 $pop = $g; usort($pop, fn($a, $b) => $b['plays'] <=> $a['plays'] ?: $a['sort'] <=> $b['sort']); $pop = array_slice($pop, 0, 6);
 $seen = array_column($pop, 'slug'); $new = array_filter($g, fn($x) => !in_array($x['slug'], $seen, true)); usort($new, fn($a, $b) => strcmp($b['created_at'], $a['created_at']) ?: $b['sort'] <=> $a['sort']);
-$mini = isset($by['2048']); $first = $mini ? $by['2048'] : ($pop[0] ?? null); $sud = $by['sudoku'] ?? null;
+$mini = isset($by['2048']); $first = $mini ? $by['2048'] : ($pop[0] ?? null); 
 $note = $guest ? 'Saved in this browser. <a href="/signup">Sign up free</a> to keep it on every device.' : 'Saved in your account, so it is ready on every device.';
 $faq = [
     ['Do I need an account to play?', 'No. Open any game and start. Your saved games, scores and streak are kept in this browser. A free account keeps the same progress on every device you log in on.'],
     ['Are the games really free?', 'Yes, all of them. There is nothing to buy, and there is no betting, entry fee or prize money.'],
     ['Can I play without the internet?', 'Yes, once a game has been opened on your device. Open it while you are online the first time, and it will also start when you are offline.'],
     ['Can I play with friends?', 'Yes, on one shared phone, tablet or computer. Ludo and Snakes & Ladders take 2 to 4 people. Carrom, Checkers and Four in a Row take 2. There is no online play against other people yet.'],
-    ['When does the daily puzzle change?', 'A new Daily Sudoku arrives at midnight, India time. Every player gets the same grid, and solving it on days in a row builds your streak.'],
+    ['When does the daily puzzle change?', 'Three new ones arrive at midnight, India time: a Sudoku, a Nonogram and a Solitaire deal that can always be won. Every player gets the same puzzles, and solving at least one on days in a row builds your streak.'],
 ];
 ob_start(); ?>
 <div class="hero"><div class="wrap">
   <div><h1>Free games, ready to play</h1>
     <p><?= $mini ? 'Slide the tiles and make 2048, or pick another game. No download, no account.' : 'Cards, puzzles and board games. No download, no account.' ?></p>
-    <div class="row"><?php if ($first): ?><a class="btn" id="playnow" href="/games/<?= e($first['slug']) ?>">Play now</a><?php endif; if ($sud): ?><a class="btn alt" href="/daily">Today's puzzle</a><?php endif; ?></div></div>
+    <div class="row"><?php if ($first): ?><a class="btn" id="playnow" href="/games/<?= e($first['slug']) ?>">Play now</a><?php endif; if ($kinds): ?><a class="btn alt" href="<?= current($kinds)[1] ?>">Today's puzzle</a><?php endif; ?></div></div>
   <?php if ($mini): ?><div class="mini needjs" id="mini"><div class="mb" id="mb" tabindex="0" role="group" aria-label="Small 2048 game. Use the arrow keys to slide the tiles."><?php for ($i = 0; $i < 16; $i++) echo '<i style="--x:' . $i % 4 . ';--y:' . intdiv($i, 4) . '"></i>'; foreach ([[0, 2, 2, '#fff3dc', '#5b2508'], [1, 2, 2, '#fff3dc', '#5b2508'], [2, 2, 4, '#ffe3a3', '#5b2508'], [0, 3, 8, '#ffc93c', '#4a1f00'], [1, 3, 16, '#ffa11f', '#3d1600']] as [$x, $y, $v, $c, $k]) echo "<b class=\"mt\" style=\"--x:$x;--y:$y;background:$c;color:$k\">$v</b>"; ?></div>
     <div class="minibar"><span id="mhint">Swipe sideways or tap to start</span><span id="mscore" hidden>Score<b>0</b></span><button type="button" id="magain" hidden>Restart</button></div><p class="sr" id="msay" role="status"></p></div><?php endif; ?>
 </div></div>
 <div class="wrap">
   <section id="contsec" hidden><div class="sec"><h2>Continue playing</h2></div><div class="wide" id="cont"></div><p class="saved"><?= $note ?></p></section>
 </div>
-<?php if ($sud): ?><section class="daily"><div class="wrap">
+<?php if ($kinds): ?><section class="daily"><div class="wrap">
   <div><h2>Daily challenges</h2>
-    <div class="dcard"><img src="<?= e(thumb($sud)) ?>" alt="" width="88" height="88"><div><h3>Daily Sudoku</h3><p><span class="state" id="dstate">Not solved yet</span></p><p>The same grid for every player.</p></div><a class="btn" id="dbtn" href="/daily">Play today's puzzle</a></div></div>
-  <div class="dside"><div class="dnums"><div><b id="dstreak">0 days</b>Current streak</div><div><b id="dcount">&nbsp;</b>Until the next puzzle</div></div>
-    <div class="week" id="week" aria-label="Your last seven days"></div><?php if ($guest): ?><p class="saved"><?= $note ?></p><?php endif; ?></div>
+    <?php foreach ($kinds as $k => $x): ?><a class="dcard" href="<?= $x[1] ?>" data-daily="<?= $k ?>"><img src="<?= e(thumb($by[$k])) ?>" alt="" width="72" height="72"><div><h3><?= $x[0] ?></h3><p><span class="state">Not solved yet</span></p></div><?= PLAY ?></a><?php endforeach; ?></div>
+  <div class="dside"><div class="dnums"><div><b id="dstreak">0 days</b>Current streak</div><div><b id="dcount">&nbsp;</b>Until the next puzzles</div></div>
+    <div class="week" id="week" aria-label="Your last seven days"></div><?php if (board_ready()): ?><p class="dboard"><a href="/leaderboard">See this week's leaderboard</a></p><?php endif; ?><?php if ($guest): ?><p class="saved"><?= $note ?></p><?php endif; ?></div>
 </div></section><?php endif; ?>
 <div class="wrap">
   <section><div class="sec"><h2>Popular games</h2><a href="/games">See all games</a></div><div class="grid lead1"><?php foreach ($pop as $i => $x) echo game_card($x, $i > 0, $i === 0); ?></div></section>
@@ -44,6 +45,6 @@ ob_start(); ?>
 </div>
 <?php
 $list = array_map(fn($x) => ['slug' => $x['slug'], 'name' => $x['name'], 'thumb' => thumb($x)], $g);
-render(['title' => setting('home_title') ?: 'Apne Games: free online card, puzzle and board games', 'full' => true, 'desc' => setting('home_desc'), 'nav' => 'home', 'ads' => true, 'js' => array_merge(['assets/home.js'], $mini ? ['assets/hero.js'] : []), 'data' => ['games' => $list, 'today' => date('Y-m-d')],
+render(['title' => setting('home_title') ?: 'Apne Games: free online card, puzzle and board games', 'full' => true, 'desc' => setting('home_desc'), 'nav' => 'home', 'ads' => true, 'js' => array_merge(['assets/home.js'], $mini ? ['assets/hero.js'] : []), 'data' => ['games' => $list, 'today' => date('Y-m-d'), 'kinds' => array_map(fn($k, $x) => [$k, $x[0], $x[1]], array_keys($kinds), $kinds)],
     'ld' => [['@type' => 'WebSite', 'name' => SITE, 'url' => url('/'), 'potentialAction' => ['@type' => 'SearchAction', 'target' => url('/games?q={search_term_string}'), 'query-input' => 'required name=search_term_string']], ['@type' => 'Organization', 'name' => SITE, 'url' => url('/'), 'logo' => url('/assets/icons/icon-512.png')],
         ['@type' => 'FAQPage', 'mainEntity' => array_map(fn($x) => ['@type' => 'Question', 'name' => $x[0], 'acceptedAnswer' => ['@type' => 'Answer', 'text' => $x[1]]], $faq)]]], ob_get_clean());

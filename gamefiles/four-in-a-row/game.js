@@ -41,5 +41,5 @@
     restart() { ui.ask('<h2>Restart this game?</h2><p>The board is cleared. The level stays the same.</p>', [['Restart', () => begin(s.mode, s.first)], ['Keep playing']]); }, create });
   ui.board.innerHTML = '<div class="col"><p class="say" role="status"></p><div class="area"><div class="fb" role="group" aria-label="Board with seven columns"></div></div></div>';
   say = ui.board.querySelector('.say'); el = ui.board.querySelector('.fb'); grid = Apne.cells(el, 7, 42, i => { if (mine() && !ui.busy) play(i % 7); }); Apne.fit(el.parentNode, el, 7 / 6, 600);
-  Apne.ready.then(() => { const v = Apne.load(ID); if (v && Array.isArray(v.moves) && !v.over) { const { m = {}, ...rest } = v; s = rest; ui.unpack(m); ui.clock = true; draw(); reply(); } else { begin('easy', 1); if (!v) create(); } ui.record(); });
+  Apne.ready.then(() => { const v = Apne.load(ID); if (v && Array.isArray(v.moves) && !v.over) { const { m = {}, ...rest } = v; s = rest; ui.unpack(m); ui.clock = true; draw(); reply(); } else { begin('easy', 1); if (!v) create(); } ui.record(); ui.invited(); });
 })();

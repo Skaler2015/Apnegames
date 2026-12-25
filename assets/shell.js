@@ -15,9 +15,9 @@
       tool: id => $(`.tools [data-a="${id}"]`),
       get busy() { return ui.paused || dlg.open; },
       /* one round of play */
-      fresh(variant) { const m = ui.meta; if (m.started && !m.ended) { m.ended = true; Apne.finished(o.id, m.variant, { won: false, seconds: ui.secs, ...(o.partial?.() || {}) }); } ui.secs = 0; ui.meta = { variant, started: false, ended: false }; ui.wake(); },
+      fresh(variant) { const m = ui.meta; if (m.started && !m.ended) { m.ended = true; Apne.finished(o.id, m.variant, { won: false, seconds: ui.secs, ...(o.partial?.() || {}) }); } ui.secs = 0; ui.meta = { variant, started: false, ended: false, vs: m.vs }; ui.last = null; target(); ui.wake(); },
       touch() { if (!ui.meta.started) { ui.meta.started = true; Apne.started(o.id, ui.meta.variant); } },
-      end(r) { if (ui.meta.ended) return { record: false }; ui.touch(); ui.meta.ended = true; ui.clock = false; const x = Apne.finished(o.id, ui.meta.variant, { seconds: ui.secs, ...r }); ui.record(); if (r.won) ui.cheer(); return x; },
+      end(r) { if (ui.meta.ended) return { record: false }; ui.touch(); ui.meta.ended = true; ui.clock = false; const { hints = 0, ...rest } = r, x = Apne.finished(o.id, ui.meta.variant, { seconds: ui.secs, ...rest }); judge(r, hints); ui.record(); if (r.won) ui.cheer(); return x; },
       /* winning: bright game pieces fly out from the middle of the board */
       cheer() {
         if (Apne.still()) return; const n = document.createElement('div'); n.className = 'win'; n.setAttribute('aria-hidden', 'true'); const K = ['#ffb52e', '#e5484d', '#1fa79a', '#fff', '#5b8cff'], R = Math.min(root.clientWidth, 700);
@@ -25,7 +25,7 @@
         root.append(n); try { n.popover = 'manual'; n.showPopover(); } catch {} setTimeout(() => n.remove(), 1600);
       },
       pack: () => ({ secs: ui.secs, ...ui.meta }),
-      unpack(m) { ui.secs = m.secs || 0; ui.meta = { variant: m.variant || '', started: !!m.started, ended: !!m.ended }; ui.wake(); },
+      unpack(m) { ui.secs = m.secs || 0; ui.meta = { variant: m.variant || '', started: !!m.started, ended: !!m.ended, vs: m.vs }; ui.wake(); target(); },
       wake() { ui.paused = false; cover.hidden = true; ui.set('time', Apne.time(ui.secs)); },
       pause(on = !ui.paused) { if (on && !ui.clock) return; ui.paused = on; cover.hidden = !on; o.onPause?.(on); if (on) { o.store(); cover.querySelector('button').focus({ preventScroll: true }); } },
       ask(html, buttons, esc = true) {
@@ -41,9 +41,41 @@
         d.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { v[b.closest('[data-g]').dataset.g] = b.dataset.v; paint(); }); paint(); return d;
       },
       close() { if (dlg.open) dlg.close(); },
-      result(title, text, stats, again) { setTimeout(() => ui.ask(`<h2>${title}</h2><p>${text}</p><div class="stats">${stats.map(([v, l]) => `<div><b>${v}</b>${l}</div>`).join('')}</div>`, [...again, ['Close', null, 'alt']]), o.resultDelay ?? 700); },
-      record: () => Apne.record(document.getElementById('rec'), o.id, o.only)
+      result(title, text, stats, again) { const vs = ui.verdict, dare = ui.last ? [['Challenge a friend', share, 'alt']] : []; ui.verdict = ''; setTimeout(() => ui.ask(`<h2>${title}</h2><p>${text}</p>${vs ? `<p class="vs">${vs}</p>` : ''}<div class="stats">${stats.map(([v, l]) => `<div><b>${v}</b>${l}</div>`).join('')}</div>`, [...again, ...dare, ['Close', null, 'alt']]), o.resultDelay ?? 700); },
+      record: () => Apne.record(document.getElementById('rec'), o.id, o.only),
+      /* called once by each game after its saved state is on screen: opens a challenge that came with the link */
+      invited() {
+        const c = link(); if (!c) return; if (P.today && c.d !== P.today) return Apne.toast('That challenge was for an earlier puzzle. Today there is a new one for everyone.');
+        const name = Apne.esc(P.name || ''), l = label(c.v), goal = c.s ? `Score to beat: <b>${c.s.toLocaleString('en-IN')}</b>` : `Time to beat: <b>${Apne.time(c.t)}</b>`;
+        const take = () => {
+          if (P.today) { ui.meta.vs = c; target(); o.store(); return; }
+          pending = c; if (o.deal) { if (!o.deal(c.p, c.v)) { pending = null; Apne.toast('This challenge link is not complete, so here is a normal game.'); } } else o.create();
+        };
+        if (P.today && ui.meta.ended) return Apne.toast('You have already solved this one. Challenge your friend back!');
+        ui.ask(`<h2>A friend challenges you</h2><p>${name}${l ? ', ' + l : ''}. ${goal}.</p><p>${P.today || c.p ? 'You play exactly the same puzzle.' : o.deal ? 'You start with an empty board.' : `Choose ${l || 'a new game'} to accept.`}${!P.today && ui.meta.started && !ui.meta.ended ? ' Your saved game here will end.' : ''}</p>`, [['Accept', take], ['Not now', null, 'alt']]);
+      }
     };
+    /* ---------- challenge a friend: the link itself carries the puzzle and the result, nothing is stored on the server ---------- */
+    const P = window.APNE || {}, label = v => { const l = Apne.LABELS[o.id]?.[v]; return !l || v === 'daily' ? '' : l; }; let pending = null;
+    const link = () => {
+      const m = location.hash.match(/^#c=([\w-]{4,900})$/); if (!m) return null; history.replaceState(null, '', location.pathname + location.search);
+      try { const c = JSON.parse(atob(m[1].replace(/-/g, '+').replace(/_/g, '/'))), n = (x, max) => Number.isInteger(x) && x > 0 && x <= max ? x : 0, r = { v: typeof c.v === 'string' && (c.v === '' || Object.hasOwn(Apne.LABELS[o.id] || {}, c.v)) ? c.v : null, s: n(c.s, 1e9), t: n(c.t, 86400), p: typeof c.p === 'string' ? c.p : '', d: typeof c.d === 'string' ? c.d : '' }; return r.v === null || !r.s && !r.t ? null : r; } catch { return null; }
+    };
+    const target = () => { const m = ui.meta; if (pending && pending.v === m.variant) { m.vs = pending; pending = null; } const n = document.getElementById('dareinfo'), c = mine(); if (n) { n.hidden = !c; n.textContent = c ? `Challenge from a friend. ${c.s ? 'Score to beat: ' + c.s.toLocaleString('en-IN') : 'Time to beat: ' + Apne.time(c.t)}` : ''; } };
+    const mine = () => { const c = ui.meta.vs; return c && c.v === ui.meta.variant && (P.today ? c.d === P.today : !c.p || !o.puzzle || c.p === o.puzzle()) ? c : null; };
+    const judge = (r, hints) => {
+      const score = Math.round(r.score || 0), good = ui.meta.variant !== 'friends' && (r.won || r.keepScore && score > 0), c = mine(); ui.last = good ? { v: ui.meta.variant, s: P.today ? 0 : score, t: ui.secs, h: hints } : null; ui.verdict = ''; if (!c) return;
+      const a = c.s ? score - c.s : r.won ? c.t - ui.secs : -1, own = c.s ? c.s.toLocaleString('en-IN') + ' points' : Apne.time(c.t); if (!r.won && !r.keepScore) return;
+      ui.verdict = a > 0 ? `You beat your friend's ${own}!` : a === 0 ? `Exactly level with your friend: ${own}.` : `Your friend's ${own} is still ahead.`; if (a > 0) ui.meta.vs = null;
+    };
+    function share() {
+      const L = ui.last, name = P.name || document.title, l = L ? label(L.v) : '', full = name + (L?.v === 'cpu' ? ' against the computer' : l ? ` (${l})` : ''), p = L && !P.today && o.puzzle?.() || '';
+      const text = !L ? `I am playing ${name} on Apne Games. It is free and opens in the browser. Can you beat me?` : P.today ? `I solved today's ${name} in ${Apne.time(L.t)}${L.h ? ` with ${L.h} ${L.h === 1 ? 'hint' : 'hints'}` : ' without a hint'}. You get the same puzzle. Can you beat my time?` : L.s ? `I scored ${L.s.toLocaleString('en-IN')} in ${full} on Apne Games. ${p ? 'You get the same puzzle. ' : ''}Can you beat me?` : `I won ${full} in ${Apne.time(L.t)} on Apne Games. Can you do it faster?`;
+      const url = location.origin + location.pathname + (L ? '#c=' + btoa(JSON.stringify({ v: L.v, ...(L.s ? { s: L.s } : { t: Math.max(1, L.t) }), ...(p ? { p } : {}), ...(P.today ? { d: P.today } : {}) })).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '') : '');
+      const copy = async () => { try { await navigator.clipboard.writeText(text + ' ' + url); Apne.toast('Copied. Paste it in any chat.'); } catch { ui.ask('<h2>Copy this link</h2><input readonly class="copy" aria-label="Challenge link">', [['Close']]); const i = dlg.querySelector('input'); i.value = url; i.select(); } };
+      ui.ask(`<h2>Challenge a friend</h2><p class="quote">${Apne.esc(text)}</p>`, [['Send on WhatsApp', () => open('https://wa.me/?text=' + encodeURIComponent(text + ' ' + url), '_blank', 'noopener')], ...(navigator.share ? [['More apps', () => navigator.share({ title: name, text, url }).catch(() => {}), 'alt']] : []), ['Copy link', copy, 'alt'], ['Close', null, 'alt']]);
+    }
+    document.getElementById('dare')?.addEventListener('click', () => { if (ui.clock && !ui.paused && ui.meta.started) o.store(); share(); });
     const sound = () => { const b = $('[data-a="sound"]'); b.innerHTML = Apne.ico(Apne.sound ? 'on' : 'off'); b.setAttribute('aria-label', Apne.canBuzz ? 'Sound and vibration' : Apne.sound ? 'Turn sound off' : 'Turn sound on'); };
     const mute = () => { Apne.sound = !Apne.sound; sound(); Apne.play('move'); };
     const act = {

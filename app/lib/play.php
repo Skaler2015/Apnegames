@@ -47,6 +47,7 @@ final class SudokuMaker {
         return [implode('', $g), implode('', $sol)];
     }
 }
+require_once __DIR__ . '/board.php';
 function today(): string { return date('Y-m-d'); }
 function daily_puzzle(string $day): array {
     $r = row('SELECT puzzle, solution FROM daily WHERE day = ?', [$day]);
@@ -56,15 +57,15 @@ function daily_puzzle(string $day): array {
 
 /* ---------- score checks ---------- */
 const SUDOKU_POINTS = ['easy' => [1000, 900], 'medium' => [2000, 1500], 'hard' => [3500, 2400], 'expert' => [5000, 3600], 'daily' => [2000, 1500]];
-const NONO_POINTS = ['5' => [100, 120, 2], '10' => [500, 900, 10], '15' => [1500, 2700, 30]];
+const NONO_POINTS = ['5' => [100, 120, 2], '10' => [500, 900, 10], '15' => [1500, 2700, 30], 'daily' => [500, 900, 15]];
 const LEVEL_POINTS = ['minesweeper' => ['easy' => [500, 300, 2], 'medium' => [1500, 900, 6], 'hard' => [3000, 1800, 12]], 'memory-match' => ['easy' => [300, 120, 5], 'medium' => [700, 240, 8], 'hard' => [1200, 420, 12]],
     'word-search' => ['easy' => [300, 240, 4], 'medium' => [800, 480, 8], 'hard' => [1500, 900, 12]], 'water-sort' => ['easy' => [300, 180, 5], 'medium' => [700, 360, 10], 'hard' => [1200, 600, 15]]];
 /** Variants, fastest believable win in seconds, highest possible score for that time. */
 function rules(string $game): ?array {
     return match ($game) {
-        'solitaire' => ['v' => ['draw1', 'draw3'], 'min' => fn($v) => 25, 'max' => fn($v, $s) => 745 + max(0, 600 - $s)],
+        'solitaire' => ['v' => ['draw1', 'draw3', 'daily'], 'min' => fn($v) => 25, 'max' => fn($v, $s) => 745 + max(0, 600 - $s)],
         'sudoku' => ['v' => array_keys(SUDOKU_POINTS), 'min' => fn($v) => 25, 'max' => fn($v, $s) => SUDOKU_POINTS[$v][0] + max(0, SUDOKU_POINTS[$v][1] - $s)],
-        'nonogram' => ['v' => ['5', '10', '15'], 'min' => fn($v) => NONO_POINTS[$v][2], 'max' => fn($v, $s) => NONO_POINTS[$v][0] + max(0, NONO_POINTS[$v][1] - $s)],
+        'nonogram' => ['v' => ['5', '10', '15', 'daily'], 'min' => fn($v) => NONO_POINTS[$v][2], 'max' => fn($v, $s) => NONO_POINTS[$v][0] + max(0, NONO_POINTS[$v][1] - $s)],
         '2048' => ['v' => [''], 'min' => fn($v) => 60, 'max' => fn($v, $s) => min(3932156, 400 * ($s + 1)), 'need' => 18432, 'keep' => true],
         'ludo' => ['v' => ['cpu', 'friends'], 'min' => fn($v) => 25, 'max' => fn($v, $s) => 0],
         'chess' => ['v' => ['easy', 'medium', 'hard'], 'min' => fn($v) => 4, 'max' => fn($v, $s) => 0],
@@ -100,6 +101,7 @@ function apply_event(int $uid, array $ev): bool {
        ON DUPLICATE KEY UPDATE won = won + VALUES(won), played = GREATEST(played, won), best_score = GREATEST(best_score, VALUES(best_score)),
        best_time = IF(VALUES(best_time) = 0, best_time, IF(best_time = 0, VALUES(best_time), LEAST(best_time, VALUES(best_time)))), total_time = total_time + VALUES(total_time)',
       [$uid, $game, $v, (int)$won, $best, $won ? $sec : 0, $sec]);
+    week_result($uid, $game, $v, $won, $best, $sec);
     return true;
 }
 /** Adds progress made before signing in. Impossible rows are skipped. */
@@ -120,22 +122,23 @@ function merge_stats(int $uid, array $all): void {
     }
 }
 function put_save(int $uid, string $game, mixed $data, mixed $at): bool {
-    if (!rules($game === 'daily' ? 'sudoku' : $game) || !is_int($at) || $at < 1) return false;
+    if (!rules($game === 'daily' ? 'sudoku' : preg_replace('/^daily-(nonogram|solitaire)$/', '$1', $game)) || !is_int($at) || $at < 1) return false;
     $j = json_encode($data, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE); if ($j === false || strlen($j) > 200000) return false;
     $at = min($at, (int)(microtime(true) * 1000));
     q('INSERT INTO saves (user_id, game, data, saved_at) VALUES (?, ?, ?, ?) ON DUPLICATE KEY UPDATE data = IF(VALUES(saved_at) >= saved_at, VALUES(data), data), saved_at = GREATEST(saved_at, VALUES(saved_at))', [$uid, $game, $j, $at]);
     return true;
 }
-function put_daily(int $uid, mixed $day, mixed $grid, mixed $sec): bool {
+function put_daily(int $uid, mixed $day, mixed $grid, mixed $sec, mixed $hints = 0): bool {
     if (!is_string($day) || !preg_match('/^\d{4}-\d\d-\d\d$/', $day) || $day > today() || !is_string($grid) || int_in($sec, 25, 86400) === null) return false;
     $sol = val('SELECT solution FROM daily WHERE day = ?', [$day]);
     if (!$sol || !hash_equals($sol, $grid)) return false;
-    q('INSERT IGNORE INTO daily_done (user_id, day, seconds) VALUES (?, ?, ?)', [$uid, $day, $sec]); return true;
+    q('INSERT IGNORE INTO daily_done (user_id, day, seconds) VALUES (?, ?, ?)', [$uid, $day, $sec]); put_result($uid, 'sudoku', $day, $grid, $sec, $hints); return true;
 }
 /** Everything the browser needs to show an account. */
 function account_data(int $uid): array {
     $st = []; foreach (rows('SELECT * FROM stats WHERE user_id = ?', [$uid]) as $r) $st[$r['game']][$r['variant']] = ['played' => (int)$r['played'], 'won' => (int)$r['won'], 'bestScore' => (int)$r['best_score'], 'bestTime' => (int)$r['best_time'], 'time' => (int)$r['total_time']];
     $sv = []; foreach (rows('SELECT game, data, saved_at FROM saves WHERE user_id = ?', [$uid]) as $r) $sv[$r['game']] = ['at' => (int)$r['saved_at'], 'data' => json_decode($r['data'], true)];
     $dd = []; foreach (rows('SELECT day, seconds FROM daily_done WHERE user_id = ? ORDER BY day', [$uid]) as $r) $dd[$r['day']] = ['s' => (int)$r['seconds']];
-    return ['stats' => $st ?: new stdClass, 'saves' => $sv ?: new stdClass, 'daily' => $dd ?: new stdClass];
+    $dm = []; if (board_ready()) foreach (rows("SELECT day, kind, seconds FROM daily_results WHERE user_id = ? AND kind <> 'sudoku' ORDER BY day", [$uid]) as $r) $dm[$r['kind']][$r['day']] = ['s' => (int)$r['seconds']];
+    return ['stats' => $st ?: new stdClass, 'saves' => $sv ?: new stdClass, 'daily' => $dd ?: new stdClass, 'dailies' => $dm ?: new stdClass, 'more' => board_ready()];
 }

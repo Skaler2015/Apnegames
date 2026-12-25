@@ -23,7 +23,7 @@ if (setting('maintenance') === '1' && !admin_peek()) {
 }
 if (str_starts_with($p, '/api/')) { require APP . '/api.php'; exit; }
 
-$pages = ['/' => 'home', '/games' => 'games', '/daily' => 'daily', '/profile' => 'profile', '/contact' => 'contact', '/login' => 'auth', '/signup' => 'auth', '/verify' => 'auth', '/forgot' => 'auth', '/reset' => 'auth', '/logout' => 'auth', '/settings' => 'settings',
+$pages = ['/' => 'home', '/games' => 'games', '/daily' => 'daily', '/daily/nonogram' => 'daily', '/daily/solitaire' => 'daily', '/leaderboard' => 'leaderboard', '/profile' => 'profile', '/contact' => 'contact', '/login' => 'auth', '/signup' => 'auth', '/verify' => 'auth', '/forgot' => 'auth', '/reset' => 'auth', '/logout' => 'auth', '/settings' => 'settings',
     '/sitemap.xml' => 'files', '/robots.txt' => 'files', '/ads.txt' => 'files', '/manifest.webmanifest' => 'files', '/sw.js' => 'files', '/offline' => 'files'];
 if (isset($pages[$p])) { require APP . "/pages/{$pages[$p]}.php"; exit; }
 if (preg_match('#^/games/([a-z0-9-]{1,40})$#', $p, $m) && ($game = game($m[1])) && $game['visible']) { require APP . '/pages/game.php'; exit; }

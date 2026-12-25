@@ -84,10 +84,9 @@
   function done() { draw(); if (!s.over && s.g.every((v, i) => v === s.sol[i])) finish(); else { store(); if (!s.g.includes(0) && !check) Apne.toast('The grid is full, but something is not right yet.'); } }
   function finish() {
     s.over = true; past = []; const [base, lim] = PTS[s.level], score = Math.max(100, base - s.miss * 50 - s.hints * 100 + Math.max(0, lim - ui.secs));
-    if (DAILY) Apne.dailyDone(P.today, ui.secs, s.sol.join('')); const r = ui.end({ won: true, score }); store(); draw(); Apne.play('win');
-    cells.forEach((b, i) => { b.style.animationDelay = (ROW(i) + COL(i)) * 35 + 'ms'; b.classList.add('pop'); }); Apne.redraw?.();
-    const streak = DAILY ? Apne.streak(P.today).now : 0;
-    ui.result('Solved!', DAILY ? `Your streak is ${streak} ${streak === 1 ? 'day' : 'days'}. Come back tomorrow for a new puzzle.` : r.record ? 'A new personal best for this level.' : 'Every row, column and box is complete.', [[score, 'Score'], [Apne.time(ui.secs), 'Time'], [s.miss, 'Mistakes']], DAILY ? [['See my profile', () => location.href = '/profile']] : [[`New ${NAME[s.level]} puzzle`, () => begin(s.level)]]);
+    const r = ui.end({ won: true, score, hints: s.hints }), d = DAILY && Apne.dailyDone(P.today, ui.secs, s.sol.join(''), 'sudoku', s.hints + s.miss); store(); draw(); Apne.play('win');
+    cells.forEach((b, i) => { b.style.animationDelay = (ROW(i) + COL(i)) * 35 + 'ms'; b.classList.add('pop'); });
+    ui.result('Solved!', DAILY ? d.text : r.record ? 'A new personal best for this level.' : 'Every row, column and box is complete.', [[score, 'Score'], [Apne.time(ui.secs), 'Time'], [s.miss, 'Mistakes']], DAILY ? d.next : [[`New ${NAME[s.level]} puzzle`, () => begin(s.level)]]);
   }
   const act = {
     undo() { if (s.over || !past.length) return; [s.g, s.n] = past.pop(); Apne.play('draw'); store(); draw(); },
@@ -110,7 +109,9 @@
       if (d) { sel = Math.abs(d) === 1 ? ROW(sel) * 9 + (COL(sel) + d + 9) % 9 : (sel + d + 81) % 81; draw(); if (area.contains(document.activeElement)) cells[sel].focus(); return true; }
       if (/^[1-9]$/.test(k)) { put(+k); return true; } if (k === 't') { note(); return true; } if (['backspace', 'delete', '0'].includes(k)) { act.erase(); return true; }
     },
-    restart() { if (DAILY && s.over) return Apne.toast('You have solved today\'s puzzle. A new one arrives at midnight.'); ui.ask('<h2>Restart this puzzle?</h2><p>Your numbers and notes are cleared.</p>', [['Restart', () => { const p = s.p, l = s.level; begin(l, p); }], ['Keep playing']]); },
+    puzzle: () => s.p.join(''),
+    deal(c, v) { if (!WANT[v] || !/^\d{81}$/.test(c)) return false; const g = [...c].map(Number); if (g.filter(Boolean).length < 20 || search(g, 2).n !== 1) return false; begin(v, g); return true; },
+    restart() { if (DAILY && s.over) return Apne.toast('You have solved today\'s puzzle. A new one arrives at midnight.'); ui.ask(`<h2>Restart this puzzle?</h2><p>Your numbers and notes are cleared.${DAILY ? ' The clock keeps running, so the daily result stays fair.' : ''}</p>`, [['Restart', () => { if (DAILY) { s.g = [...s.p]; s.n = Array(81).fill(0); past = []; store(); draw(); return; } const p = s.p, l = s.level; begin(l, p); }], ['Keep playing']]); },
     create: DAILY ? null : () => ui.ask('<h2>New puzzle</h2><p>How hard should it be?</p>', [...['easy', 'medium', 'hard', 'expert'].map(l => [NAME[l], () => { ui.set('level', '...'); setTimeout(() => begin(l), 30); }, '']), ['Keep playing', null, 'alt']])
   });
   ui.board.innerHTML = `<div class="area"><div class="g" role="group" aria-label="Sudoku grid">${'<button></button>'.repeat(81)}</div></div><div class="two"><button data-n aria-pressed="false">${Apne.ico('notes')}Notes</button><button data-e>${Apne.ico('erase')}Erase</button></div><div class="pad">${[1,2,3,4,5,6,7,8,9].map(d => `<button aria-label="${d}">${d}<small></small></button>`).join('')}</div>`;
@@ -122,6 +123,6 @@
     const v = Apne.load(KEY), day = Apne.peek('daily')?.data?.day, ok = v && v.g?.length === 81 && (DAILY ? day === P.today && v.p.join('') === P.puzzle : !v.over);
     if (ok) { const { past: p = [], m = {}, ...rest } = v; s = rest; past = p; sel = Math.max(0, s.p.indexOf(0)); ui.unpack(m); ui.clock = !s.over; draw(); }
     else if (DAILY) begin('daily', [...P.puzzle].map(Number)); else begin(v?.level && NAME[v.level] ? v.level : 'easy');
-    ui.record();
+    ui.record(); ui.invited();
   });
 })();
