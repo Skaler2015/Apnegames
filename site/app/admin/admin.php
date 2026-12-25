@@ -67,7 +67,7 @@ case 'games':
         }
         if ($do === 'delete' && $g['type'] === 'upload') {
             require APP . '/admin/zip.php'; if (post('sure') !== '1') $go('/admin/game?id=' . $g['id'], 'Tick the box to confirm.', 'bad');
-            q('DELETE FROM games WHERE id = ?', [$g['id']]); foreach (['stats', 'saves', 'plays'] as $t) q("DELETE FROM $t WHERE game = ?", [$g['slug']]); drop_thumb($g['thumb']); if (preg_match('/^[a-z0-9]+(-[a-z0-9]+)*$/', $g['slug'])) wipe_dir(ROOT . '/gamefiles/' . $g['slug']); $go('/admin/games', $g['name'] . ' has been deleted.');
+            q('DELETE FROM games WHERE id = ?', [$g['id']]); foreach (['stats', 'saves', 'plays'] as $t) q("DELETE FROM $t WHERE game = ?", [$g['slug']]); drop_thumb($g['thumb']); if (preg_match('/^[a-z0-9]+(-[a-z0-9]+)*$/', $g['slug'])) { wipe_dir(ROOT . '/gamefiles/' . $g['slug']); wipe_dir(DATA . '/games/' . $g['slug']); } $go('/admin/games', $g['name'] . ' has been deleted.');
         }
         redirect('/admin/games');
     }

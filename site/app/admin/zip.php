@@ -4,8 +4,8 @@ defined('APNE') || exit;
 const ZIP_OK = ['html', 'htm', 'css', 'js', 'mjs', 'json', 'map', 'txt', 'md', 'xml', 'csv', 'svg', 'png', 'jpg', 'jpeg', 'gif', 'webp', 'avif', 'ico', 'bmp', 'mp3', 'ogg', 'oga', 'wav', 'm4a', 'aac', 'mp4', 'webm', 'woff', 'woff2', 'ttf', 'otf', 'eot', 'fnt', 'wasm', 'atlas', 'glb', 'gltf', 'bin', 'dat', 'data', 'pck', 'plist', 'tmx', 'tsx', 'webmanifest'];
 
 function wipe_dir(string $d): void { /* only ever used below storage/tmp and gamefiles */
-    $real = realpath($d); $a = realpath(ROOT . '/storage'); $b = realpath(ROOT . '/gamefiles');
-    if (!$real || !(str_starts_with($real, $a . DIRECTORY_SEPARATOR) || str_starts_with($real, $b . DIRECTORY_SEPARATOR))) return;
+    $real = realpath($d); $a = realpath(ROOT . '/storage'); $b = realpath(ROOT . '/gamefiles'); $c = realpath(DATA . '/games');
+    if (!$real || !(str_starts_with($real, $a . DIRECTORY_SEPARATOR) || str_starts_with($real, $b . DIRECTORY_SEPARATOR) || ($c && str_starts_with($real, $c . DIRECTORY_SEPARATOR)))) return;
     foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($real, FilesystemIterator::SKIP_DOTS), RecursiveIteratorIterator::CHILD_FIRST) as $f) $f->isDir() && !$f->isLink() ? rmdir($f->getPathname()) : unlink($f->getPathname());
     rmdir($real);
 }
@@ -57,11 +57,12 @@ function unpack_game(array $file): string {
 function place_game(string $tmp, string $slug): void {
     $to = ROOT . "/gamefiles/$slug"; $old = null; if (is_dir($to)) { $old = ROOT . '/storage/tmp/old-' . bin2hex(random_bytes(6)); if (!rename($to, $old)) throw new RuntimeException('The old game files could not be replaced.'); }
     if (!rename($tmp, $to)) { if ($old) rename($old, $to); throw new RuntimeException('The game files could not be saved.'); } if ($old) wipe_dir($old);
+    if (OUTSIDE) { wipe_dir(DATA . "/games/$slug"); copy_tree($to, DATA . "/games/$slug"); touch(ROOT . '/gamefiles/.restored'); }
 }
 function save_thumb(array $f, string $slug): string {
     if ($e = upload_error($f, 3 << 20)) throw new RuntimeException('Thumbnail: ' . $e);
     $i = @getimagesize($f['tmp_name']); $ext = [IMAGETYPE_PNG => 'png', IMAGETYPE_JPEG => 'jpg', IMAGETYPE_WEBP => 'webp'][$i[2] ?? 0] ?? null;
     if (!$ext) throw new RuntimeException('The thumbnail must be a PNG, JPG or WebP picture.'); if ($i[0] < 200 || $i[1] < 200 || $i[0] > 4000 || $i[1] > 4000) throw new RuntimeException('The thumbnail must be between 200 and 4,000 pixels wide and high.');
-    $dir = ROOT . '/gamefiles/_thumbs'; if (!is_dir($dir)) mkdir($dir, 0755); $n = "$slug-" . bin2hex(random_bytes(4)) . ".$ext"; if (!move_uploaded_file($f['tmp_name'], "$dir/$n")) throw new RuntimeException('The thumbnail could not be saved.'); chmod("$dir/$n", 0644); return "gamefiles/_thumbs/$n";
+    $dir = ROOT . '/gamefiles/_thumbs'; if (!is_dir($dir)) mkdir($dir, 0755); $n = "$slug-" . bin2hex(random_bytes(4)) . ".$ext"; if (!move_uploaded_file($f['tmp_name'], "$dir/$n")) throw new RuntimeException('The thumbnail could not be saved.'); chmod("$dir/$n", 0644); if (OUTSIDE) copy_tree("$dir/$n", DATA . "/games/_thumbs/$n"); return "gamefiles/_thumbs/$n";
 }
-function drop_thumb(string $t): void { if (preg_match('#^gamefiles/_thumbs/[a-z0-9-]+\.(png|jpg|webp)$#', $t)) @unlink(ROOT . "/$t"); }
+function drop_thumb(string $t): void { if (preg_match('#^gamefiles/_thumbs/[a-z0-9-]+\.(png|jpg|webp)$#', $t)) { @unlink(ROOT . "/$t"); if (OUTSIDE) @unlink(DATA . '/games/_thumbs/' . basename($t)); } }

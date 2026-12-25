@@ -4,16 +4,26 @@ defined('APNE') || exit;
 
 const APP = __DIR__ . '/..';
 const ROOT = __DIR__ . '/../..';
-const CONFIG = ROOT . '/app/config.php';
 const SITE = 'Apne Games';
 const VERSION = '1.0.0';
+
+/* Everything the live site creates (config, logins, uploaded games) is kept in a folder beside public_html,
+   so a new deploy from GitHub cannot remove it. If the server does not allow that, app/ and storage/ are used. */
+define('DATA', (function (): string {
+    $in = realpath(ROOT); $out = dirname($in) . '/apnegames-data';
+    if ((@is_dir($out) || @mkdir($out, 0700)) && @is_writable($out)) return $out;
+    return $in . '/storage';
+})());
+define('OUTSIDE', !str_starts_with(DATA, realpath(ROOT) . '/'));
+define('CONFIG', OUTSIDE ? DATA . '/config.php' : ROOT . '/app/config.php');
+if (OUTSIDE && !is_file(CONFIG) && is_file(ROOT . '/app/config.php') && @copy(ROOT . '/app/config.php', CONFIG)) @chmod(CONFIG, 0600);
 
 date_default_timezone_set('Asia/Kolkata');
 mb_internal_encoding('UTF-8');
 error_reporting(E_ALL);
 ini_set('display_errors', '0');
 ini_set('log_errors', '1');
-ini_set('error_log', ROOT . '/storage/error.log');
+ini_set('error_log', DATA . '/error.log');
 set_exception_handler(function (Throwable $e) {
     error_log((string)$e);
     if (!headers_sent()) http_response_code($e instanceof PDOException ? 503 : 500);
@@ -79,7 +89,7 @@ function unseal(string $s): string {
 function session_open(string $name = 'apne_sid'): void {
     if (session_status() === PHP_SESSION_ACTIVE) { if (session_name() === $name) return; session_write_close(); }
     ini_set('session.use_strict_mode', '1'); ini_set('session.use_only_cookies', '1'); ini_set('session.gc_maxlifetime', '2592000'); ini_set('session.gc_probability', '1'); ini_set('session.gc_divisor', '200');
-    $dir = ROOT . '/storage/sessions'; if (!is_dir($dir)) @mkdir($dir, 0700, true); if (is_writable($dir)) session_save_path($dir);
+    $dir = DATA . '/sessions'; if (!is_dir($dir)) @mkdir($dir, 0700, true); if (is_writable($dir)) session_save_path($dir);
     session_name($name);
     session_set_cookie_params(['lifetime' => $name === 'apne_sid' ? 2592000 : 0, 'path' => '/', 'secure' => is_https(), 'httponly' => true, 'samesite' => $name === 'apne_sid' ? 'Lax' : 'Strict']);
     if (isset($_COOKIE[$name]) && preg_match('/^[a-zA-Z0-9,-]{20,}$/', (string)$_COOKIE[$name])) session_id($_COOKIE[$name]); else session_id(session_create_id());
@@ -166,3 +176,19 @@ function faq_items(string $t): array { /* "Q: ..." then "A: ..." */
 }
 function clock(int $s): string { return $s >= 3600 ? sprintf('%d:%02d:%02d', $s / 3600, $s / 60 % 60, $s % 60) : sprintf('%d:%02d', $s / 60, $s % 60); }
 function span(int $s): string { return $s >= 3600 ? floor($s / 3600) . 'h ' . floor($s / 60 % 60) . 'm' : floor($s / 60) . 'm'; }
+
+/* ---------- uploaded games: a second copy is kept in DATA and put back if a deploy removed the first ---------- */
+function copy_tree(string $from, string $to): void {
+    if (is_file($from)) { if (!is_dir(dirname($to))) mkdir(dirname($to), 0755, true); copy($from, $to); return; }
+    if (!is_dir($to)) mkdir($to, 0755, true);
+    foreach (scandir($from) as $x) if ($x !== '.' && $x !== '..') copy_tree("$from/$x", "$to/$x");
+}
+function restore_games(): void {
+    $mark = ROOT . '/gamefiles/.restored'; if (!OUTSIDE || is_file($mark) || !is_dir(DATA . '/games')) return;
+    $lock = fopen(DATA . '/restore.lock', 'c'); flock($lock, LOCK_EX); clearstatcache();
+    if (!is_file($mark)) {
+        foreach (scandir(DATA . '/games') as $g) { if ($g[0] === '.') continue; if ($g === '_thumbs') { foreach (scandir(DATA . '/games/_thumbs') as $f) if ($f[0] !== '.' && !is_file(ROOT . "/gamefiles/_thumbs/$f")) copy_tree(DATA . "/games/_thumbs/$f", ROOT . "/gamefiles/_thumbs/$f"); } elseif (!is_dir(ROOT . "/gamefiles/$g")) copy_tree(DATA . "/games/$g", ROOT . "/gamefiles/$g"); }
+        touch($mark);
+    }
+    fclose($lock);
+}

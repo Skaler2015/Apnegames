@@ -2,3 +2,4 @@ site/app/config.php
 site/storage/sessions/*
 site/storage/tmp/*
 *.log
+site/gamefiles/.restored

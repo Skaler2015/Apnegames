@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 defined('APNE') || exit;
-/* First-time setup. index.php only opens this file while app/config.php does not exist. */
+/* First-time setup. index.php only opens this file while the config file does not exist. */
 session_open(); require APP . '/lib/mail.php';
 $in = fn(string $k, int $n = 190) => post($k, $n);
 $dbc = fn() => ['db_host' => $in('db_host') ?: 'localhost', 'db_name' => $in('db_name'), 'db_user' => $in('db_user'), 'db_pass' => secret_post('db_pass')];
@@ -36,7 +36,7 @@ if (is_post()) {
             $host = preg_match('/^[a-z0-9.-]+(:\d+)?$/i', $_SERVER['HTTP_HOST'] ?? '') ? $_SERVER['HTTP_HOST'] : 'apnegames.com';
             $conf = $dbc() + ['app_key' => $key, 'site_url' => (is_https() || $host === 'apnegames.com' ? 'https://' : 'http://') . $host, 'installed_at' => date('c')];
             /* writing this file is what locks the installer */
-            $tmp = CONFIG . '.tmp'; if (file_put_contents($tmp, "<?php\ndefined('APNE') || exit;\nreturn " . var_export($conf, true) . ";\n", LOCK_EX) === false || !rename($tmp, CONFIG)) throw new RuntimeException('Could not write app/config.php.');
+            $tmp = CONFIG . '.tmp'; if (file_put_contents($tmp, "<?php\ndefined('APNE') || exit;\nreturn " . var_export($conf, true) . ";\n", LOCK_EX) === false || !rename($tmp, CONFIG)) throw new RuntimeException('Could not write the config file.');
             @chmod(CONFIG, 0600); if (function_exists('opcache_invalidate')) @opcache_invalidate(CONFIG, true); $_SESSION = []; session_destroy();
             render(['title' => 'Installed', 'noindex' => true, 'bare' => true, 'nojs' => true], '<div class="wrap narrow center"><img src="' . asset('assets/logo.svg') . '" width="96" height="96" alt=""><h1>Your site is ready</h1><p>The installer is now locked. Log in to the admin panel with the email and password you just chose.</p><div class="row mid"><a class="btn" href="/">Open the site</a><a class="btn alt" href="/admin">Admin panel</a></div></div>');
         } catch (PDOException $e) { error_log((string)$e); $fail = $dbError($e); } catch (RuntimeException $e) { $fail = $e->getMessage(); }
