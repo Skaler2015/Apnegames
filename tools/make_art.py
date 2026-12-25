@@ -146,6 +146,13 @@ logo = '<rect width="64" height="64" rx="17" fill="#ffb52e"/><g transform="trans
 out('assets/logo.svg', logo, 64, 64)
 out('assets/mark.svg', MARK.format('#ffb52e'), 64, 64)
 
+# --- loose pieces for the home page scene ---
+out('assets/pieces/knight.svg', knight(0, 0, 1.2, '#23c99b', '#0f8768'), 280, 316)
+out('assets/pieces/cards.svg', card('K', 's', 112, 142, 1.12, -13) + card('A', 'h', 206, 152, 1.12, 10), 330, 300)
+out('assets/pieces/pawn-red.svg', pawn(62, 90, 1.25, '#ff4d63', '#b81c3b'), 150, 180)
+out('assets/pieces/pawn-blue.svg', pawn(62, 90, 1.25, '#3d85ff', '#1a4fc0'), 150, 180)
+out('assets/pieces/die.svg', die(74, 62, 1.15), 170, 150)
+
 # --- share picture: game pieces on a table in evening light ---
 import random; random.seed(4)
 b = '<g fill="#ffe3b0">' + ''.join(f'<circle cx="{random.randint(0,1200)}" cy="{random.randint(0,300)}" r="{random.choice((1.5,2,3))}" opacity="{random.choice((.4,.6,.9))}"/>' for _ in range(70)) + '</g>'

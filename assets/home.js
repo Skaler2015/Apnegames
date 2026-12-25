@@ -25,6 +25,7 @@
       if ($('stitle') && s.total) $('stitle').textContent = s.now ? `Your streak: ${days(s.now)}` : 'Start a new streak today';
       if (s.total && $('dtext')) $('dtext').textContent = s.done ? `Today is marked. Your best streak is ${days(s.best)}. New puzzles arrive at midnight.` : s.now ? `${days(s.now)} in a row so far. Solve one of today's puzzles to keep it going.` : `Your best streak is ${days(s.best)}.`;
       if ($('dstreak')) $('dstreak').textContent = days(s.now);
+      if ($('dring')) { const k = P.kinds.map(x => x[0]), n = k.filter(x => Apne.daily(x)[P.today]).length; $('dcnt').textContent = n; $('dring').style.setProperty('--p', n / k.length); }
       const tick = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg>';
       for (const n of document.querySelectorAll('[data-daily]')) {
         const r = Apne.daily(n.dataset.daily)[P.today], t = n.querySelector('.state'); n.classList.toggle('done', !!r);
@@ -34,5 +35,23 @@
   };
   /* time left until midnight in India (UTC+5:30, no summer time) */
   const cd = $('dcount'); if (cd) { const tick = () => { const s = 86400 - Math.floor((Date.now() / 1000 + 19800) % 86400), z = n => String(n).padStart(2, '0'); cd.textContent = `${z(Math.floor(s / 3600))}:${z(Math.floor(s / 60) % 60)}:${z(s % 60)}`; }; tick(); setInterval(tick, 1000); }
+  /* the die picks one game: the light runs along the shelf and stops */
+  const roll = $('roll'), shelf = $('shelf');
+  if (roll) {
+    let busy = false, last = -1; const all = [...shelf.children], label = roll.querySelector('b');
+    const show = i => { for (const a of all) a.classList.toggle('lit', a === all[i]); const a = all[i]; if (shelf.scrollWidth > shelf.clientWidth) shelf.scrollLeft = a.offsetLeft - shelf.offsetLeft - (shelf.clientWidth - a.offsetWidth) / 2; };
+    roll.onclick = () => {
+      if (busy || !all.length) return; busy = true; roll.parentNode.querySelector('a')?.remove(); label.textContent = 'Rolling';
+      let to; do to = Math.floor(Math.random() * all.length); while (to === last && all.length > 1); last = to;
+      const end = () => { show(to); const a = document.createElement('a'), name = all[to].textContent; a.className = 'btn'; a.href = all[to].href; a.textContent = 'Play ' + name; roll.after(a); label.textContent = 'Roll again'; $('rolled').textContent = 'The die picked ' + name; Apne.play('good'); busy = false; };
+      if (Apne.still()) return end();
+      roll.classList.add('go'); Apne.play('move'); let n = 0; const hop = () => { if (++n > 9) { roll.classList.remove('go'); return end(); } show((to + 27 - n * 3 + all.length * 9) % all.length); setTimeout(hop, 45 + n * 9); }; hop();
+    };
+  }
+  /* pieces lean a little with the mouse */
+  const sc = $('scene'); if (sc && matchMedia('(hover:hover) and (pointer:fine)').matches && !Apne.still()) { const box = sc.closest('.hero'); let f = 0; box.addEventListener('pointermove', e => { if (f) return; f = requestAnimationFrame(() => { f = 0; const r = box.getBoundingClientRect(); sc.style.setProperty('--mx', ((e.clientX - r.left) / r.width - .5).toFixed(3)); sc.style.setProperty('--my', ((e.clientY - r.top) / r.height - .5).toFixed(3)); }); }); }
+  /* the featured game plays its small animation once when it comes into view */
+  const art = document.querySelector('.lead1 .game [data-play]');
+  if (art && 'IntersectionObserver' in window && !Apne.still() && !navigator.connection?.saveData) { const io = new IntersectionObserver(l => { if (!l[0].isIntersecting) return; io.disconnect(); const i = new Image(); i.className = 'live'; i.alt = ''; i.onload = () => { if (art.querySelector('.live')) return; art.append(i); setTimeout(() => i.remove(), 4600); }; i.src = art.dataset.play; }, { threshold: .6 }); io.observe(art); }
   draw(); Apne.ready.then(draw); Apne.redraw = draw;
 })();

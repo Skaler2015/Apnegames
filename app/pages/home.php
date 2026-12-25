@@ -14,26 +14,30 @@ $faq = [
 ];
 ob_start(); ?>
 <div class="hero"><div class="wrap">
-  <div><h1>Free games, ready to play</h1>
+  <div class="say"><h1>Free games, ready to play</h1>
     <p><?= $mini ? 'Slide the tiles and make 2048, or pick another game. No download, no account.' : 'Cards, puzzles and board games. No download, no account.' ?></p>
     <div class="row"><?php if ($first): ?><a class="btn" id="playnow" href="/games/<?= e($first['slug']) ?>">Play now</a><?php endif; if ($kinds): ?><a class="btn alt" href="<?= current($kinds)[1] ?>">Today's puzzle</a><?php endif; ?></div></div>
+  <div class="scene" id="scene"><?php foreach ([['cards', 330, 300], ['knight', 280, 316], ['pawn-blue', 150, 180], ['pawn-red', 150, 180]] as [$n, $w, $hh]): ?><img class="pc <?= $n ?>" src="<?= asset("assets/pieces/$n.svg") ?>" alt="" width="<?= $w ?>" height="<?= $hh ?>"><?php endforeach; ?>
   <?php if ($mini): ?><div class="mini needjs" id="mini"><div class="mb" id="mb" tabindex="0" role="group" aria-label="Small 2048 game. Use the arrow keys to slide the tiles."><?php for ($i = 0; $i < 16; $i++) echo '<i style="--x:' . $i % 4 . ';--y:' . intdiv($i, 4) . '"></i>'; foreach ([[0, 2, 2, '#fff3dc', '#5b2508'], [1, 2, 2, '#fff3dc', '#5b2508'], [2, 2, 4, '#ffe3a3', '#5b2508'], [0, 3, 8, '#ffc93c', '#4a1f00'], [1, 3, 16, '#ffa11f', '#3d1600']] as [$x, $y, $v, $c, $k]) echo "<b class=\"mt\" style=\"--x:$x;--y:$y;background:$c;color:$k\">$v</b>"; ?></div>
-    <div class="minibar"><span id="mhint">Swipe sideways or tap to start</span><span id="mscore" hidden>Score<b>0</b></span><button type="button" id="magain" hidden>Restart</button></div><p class="sr" id="msay" role="status"></p></div><?php endif; ?>
+    <div class="minibar"><span id="mhint">Swipe sideways or tap to start</span><span id="mscore" hidden>Score<b>0</b></span><button type="button" id="magain" hidden>Restart</button></div><p class="sr" id="msay" role="status"></p></div><?php endif; ?></div>
 </div></div>
 <div class="wrap">
+  <div class="shelf"><div class="roll needjs"><button type="button" id="roll"><img src="<?= asset('assets/pieces/die.svg') ?>" alt="" width="85" height="75"><b>Roll for a game</b></button><p class="sr" id="rolled" role="status"></p></div>
+    <nav id="shelf" aria-label="Games"><?php foreach (array_slice($g, 0, 16) as $x): ?><a href="/games/<?= e($x['slug']) ?>" style="--c:<?= e($x['color']) ?>"><img src="<?= e(thumb($x)) ?>" alt="" width="76" height="76"><span><?= e($x['name']) ?></span></a><?php endforeach; ?></nav></div>
   <section id="contsec" hidden><div class="sec"><h2>Continue playing</h2></div><div class="wide" id="cont"></div><p class="saved"><?= $note ?></p></section>
 </div>
-<?php if ($kinds): ?><section class="daily"><div class="wrap">
-  <div><h2>Daily challenges</h2>
-    <?php foreach ($kinds as $k => $x): ?><a class="dcard" href="<?= $x[1] ?>" data-daily="<?= $k ?>"><img src="<?= e(thumb($by[$k])) ?>" alt="" width="72" height="72"><div><h3><?= $x[0] ?></h3><p><span class="state">Not solved yet</span></p></div><?= PLAY ?></a><?php endforeach; ?></div>
-  <div class="dside"><div class="dnums"><div><b id="dstreak">0 days</b>Current streak</div><div><b id="dcount">&nbsp;</b>Until the next puzzles</div></div>
-    <div class="week" id="week" aria-label="Your last seven days"></div><?php if (board_ready()): ?><p class="dboard"><a href="/leaderboard">See this week's leaderboard</a></p><?php endif; ?><?php if ($guest): ?><p class="saved"><?= $note ?></p><?php endif; ?></div>
+<?php if ($kinds): ?><section class="daily dhome"><div class="wrap">
+  <div class="dhead"><h2>Daily challenges</h2><p>New puzzles in <b id="dcount">&nbsp;</b></p></div>
+  <div class="dcards"><?php foreach ($kinds as $k => $x): ?><a class="dcard" href="<?= $x[1] ?>" data-daily="<?= $k ?>" style="--c:<?= e($by[$k]['color']) ?>"><img src="<?= e(thumb($by[$k])) ?>" alt="" width="400" height="400"><div><h3><?= $x[0] ?></h3><p><span class="state">Not solved yet</span></p></div><?= PLAY ?></a><?php endforeach; ?></div>
+  <div class="dfoot"><div class="ring" id="dring"><b id="dcnt">0</b></div><p class="dsum"><b>of <?= count($kinds) ?> solved today</b><span>Streak: <span id="dstreak">0 days</span></span></p>
+    <div class="week" id="week" role="group" aria-label="Your last seven days"></div></div>
+  <div class="dlinks"><?php if (board_ready()): ?><p class="dboard"><a href="/leaderboard">See this week's leaderboard</a></p><?php endif; ?><?php if ($guest): ?><p class="saved"><?= $note ?></p><?php endif; ?></div>
 </div></section><?php endif; ?>
 <div class="wrap">
-  <section><div class="sec"><h2>Popular games</h2><a href="/games">See all games</a></div><div class="grid lead1"><?php foreach ($pop as $i => $x) echo game_card($x, $i > 0, $i === 0); ?></div></section>
+  <section><div class="sec"><h2>Popular games</h2><a href="/games">See all games</a></div><div class="grid lead1"><?php foreach ($pop as $i => $x) echo game_card($x, false, $i === 0); ?></div></section>
   <?= ad('home') ?>
-  <section><div class="sec"><h2>Categories</h2></div><div class="cats"><?php foreach (CATS as $k => $c): $n = count(in_cat($k)); if (!$n) continue; ?><a href="/category/<?= $k ?>" style="--c:<?= $c['c'] ?>;--d:<?= $c['d'] ?>"><h3><?= $c['name'] ?></h3><?php if ($n >= 4): ?><span><?= $n ?> games</span><?php endif; ?><svg viewBox="0 0 100 100" aria-hidden="true"><path d="<?= $c['art'] ?>"/></svg></a><?php endforeach; ?></div></section>
-  <?php if ($new): ?><section><div class="sec"><h2>New games</h2></div><div class="wide"><?php foreach (array_slice($new, 0, 3) as $x) echo game_slim($x); ?></div></section><?php endif; ?>
+  <section><div class="sec"><h2>Categories</h2></div><div class="cats fan"><?php foreach (CATS as $k => $c): $in = in_cat($k); $n = count($in); if (!$n) continue; ?><a href="/category/<?= $k ?>" style="--c:<?= $c['c'] ?>;--d:<?= $c['d'] ?>"><h3><?= $c['name'] ?></h3><?php if ($n >= 4): ?><span><?= $n ?> games</span><?php endif; ?><div class="fanned"><?php foreach (array_slice($in, 0, 3) as $x): ?><img src="<?= e(thumb($x)) ?>" alt="" width="96" height="96"><?php endforeach; ?></div></a><?php endforeach; ?></div></section>
+  <?php if ($new): ?><section><div class="sec"><h2>New games</h2></div><div class="wide posters"><?php foreach (array_slice($new, 0, 3) as $x) echo game_slim($x, false); ?></div></section><?php endif; ?>
   <?php if ($gd = array_slice(guides(), 0, 3, true)): ?><section><div class="sec"><h2>Play better</h2><a href="/guides">See all guides</a></div><div class="gcards"><?php foreach ($gd as $k => $x) echo guide_card((string)$k, $x); ?></div></section><?php endif; ?>
   <div class="about2">
     <section><h2>Familiar games, made with care</h2>
@@ -46,6 +50,6 @@ ob_start(); ?>
 </div>
 <?php
 $list = array_map(fn($x) => ['slug' => $x['slug'], 'name' => $x['name'], 'thumb' => thumb($x)], $g);
-render(['title' => setting('home_title') ?: 'Apne Games: free online card, puzzle and board games', 'full' => true, 'desc' => setting('home_desc'), 'nav' => 'home', 'ads' => true, 'js' => array_merge(['assets/home.js'], $mini ? ['assets/hero.js'] : []), 'data' => ['games' => $list, 'today' => date('Y-m-d'), 'kinds' => array_map(fn($k, $x) => [$k, $x[0], $x[1]], array_keys($kinds), $kinds)],
+render(['title' => setting('home_title') ?: 'Apne Games: free online card, puzzle and board games', 'full' => true, 'desc' => setting('home_desc'), 'nav' => 'home', 'class' => 'home', 'ads' => true, 'js' => array_merge(['assets/home.js'], $mini ? ['assets/hero.js'] : []), 'data' => ['games' => $list, 'today' => date('Y-m-d'), 'kinds' => array_map(fn($k, $x) => [$k, $x[0], $x[1]], array_keys($kinds), $kinds)],
     'ld' => [['@type' => 'WebSite', 'name' => SITE, 'url' => url('/'), 'potentialAction' => ['@type' => 'SearchAction', 'target' => url('/games?q={search_term_string}'), 'query-input' => 'required name=search_term_string']], ['@type' => 'Organization', 'name' => SITE, 'url' => url('/'), 'logo' => url('/assets/icons/icon-512.png')],
         ['@type' => 'FAQPage', 'mainEntity' => array_map(fn($x) => ['@type' => 'Question', 'name' => $x[0], 'acceptedAnswer' => ['@type' => 'Answer', 'text' => $x[1]]], $faq)]]], ob_get_clean());
