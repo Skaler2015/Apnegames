@@ -357,7 +357,7 @@ header{position:static}body:has(#stage){--nav:0px}body:has(#stage) .menu{positio
 .btab td,.btab th{padding:8px 14px 8px 0}.btab tbody th{font-weight:600;white-space:normal;overflow-wrap:anywhere;width:99%}.btab tbody th span{display:flex;align-items:center;gap:9px}.btab small{background:var(--raise);border-radius:8px;padding:2px 7px;font-size:13px}
 .btab td:nth-child(n+3),.btab thead th:nth-child(n+3){text-align:right;padding-right:0;padding-left:12px}.btab thead th{white-space:normal}
 .btab .me th,.btab .me td{background:var(--raise)}
-.pl{display:inline-grid;place-items:center;min-width:34px;height:34px;border-radius:50%;font:750 17px/1 var(--head)}.p1{background:#ffb52e;color:#2a1800}.p2{background:#cfd8d4;color:#17231f}.p3{background:#e0935a;color:#2a1200}
+table .pl{display:inline-grid;place-items:center;min-width:34px;height:34px;border-radius:50%;font:750 17px/1 var(--head)}.p1{background:#ffb52e;color:#2a1800}.p2{background:#cfd8d4;color:#17231f}.p3{background:#e0935a;color:#2a1200}
 #dare{margin-top:14px}.dareinfo{font-weight:700;margin-top:12px}
 .shell dialog .vs{font-weight:700;color:var(--ink)}.shell dialog .quote{text-align:left;background:var(--raise);border-radius:14px;padding:12px 14px;color:var(--ink)}.shell dialog .copy{width:100%;margin-bottom:12px}
 #dtotals small{display:block;font-size:13px}#bcount{font-size:17px;font-weight:600}
@@ -403,16 +403,16 @@ header{position:static}body:has(#stage){--nav:0px}body:has(#stage) .menu{positio
 .scene{position:relative;width:min(100%,360px);display:grid;justify-items:center;--mx:0;--my:0}
 .scene:before{content:"";position:absolute;z-index:-1;left:50%;top:-14px;width:270px;aspect-ratio:1;border-radius:50%;translate:-50% 0;background:var(--disc);box-shadow:0 0 0 34px var(--halo)}
 .scene .mini{width:236px;z-index:2}.home .mt{font-size:calc(var(--k,1)*24px)}
-.pc{position:absolute;height:auto;transform:translate(calc(var(--mx)*var(--far)*1px),calc(var(--my)*var(--far)*.6px));transition:transform .25s ease-out;pointer-events:none}
-.pc.cards{--far:-16;width:146px;right:-14px;top:-4px;rotate:12deg}.pc.knight{--far:-22;width:128px;left:-10px;top:92px}.pc.pawn-blue{--far:26;width:62px;right:14px;top:174px;z-index:3}.pc.pawn-red{--far:20;width:58px;left:-2px;top:196px;z-index:3}
-@media(max-width:359px){.pc.cards,.pc.pawn-blue{display:none}}
+.home .pc{position:absolute;height:auto;transform:translate(calc(var(--mx)*var(--far)*1px),calc(var(--my)*var(--far)*.6px));transition:transform .25s ease-out;pointer-events:none}
+.home .pc.cards{--far:-16;width:146px;right:-14px;top:-4px;rotate:12deg}.home .pc.knight{--far:-22;width:128px;left:-10px;top:92px}.home .pc.pawn-blue{--far:26;width:62px;right:14px;top:174px;z-index:3}.home .pc.pawn-red{--far:20;width:58px;left:-2px;top:196px;z-index:3}
+@media(max-width:359px){.home .pc.cards,.home .pc.pawn-blue{display:none}}
 @media(min-width:800px){
   .home .hero .wrap{padding-block:34px 122px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
   .home .hero:after{height:400px;bottom:-170px}
   .scene{width:100%;max-width:600px;justify-self:end}
   .scene:before{width:min(430px,94%);top:-6px;box-shadow:0 0 0 56px var(--halo)}
   .scene .mini{width:min(328px,72%)}.home .mt{font-size:calc(var(--k,1)*clamp(24px,2.9vw,33px))}.home .mb{rotate:0deg}
-  .pc.cards{width:47%;right:-3%;top:-1%;rotate:12deg}.scene .mini{margin-right:5%}.pc.knight{width:39%;left:0;top:27%}.pc.pawn-blue{width:17%;right:7%;top:52%}.pc.pawn-red{width:16%;left:2%;top:62%}
+  .home .pc.cards{width:47%;right:-3%;top:-1%;rotate:12deg}.scene .mini{margin-right:5%}.home .pc.knight{width:39%;left:0;top:27%}.home .pc.pawn-blue{width:17%;right:7%;top:52%}.home .pc.pawn-red{width:16%;left:2%;top:62%}
 }
 /* shelf with every game, and the die */
 .shelf{position:relative;z-index:5;margin-top:-64px;background:var(--card);border-radius:24px;box-shadow:0 0 0 1px var(--hair),0 14px 34px var(--shade);padding:14px;display:grid;gap:12px}
