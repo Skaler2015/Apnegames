@@ -110,7 +110,7 @@ function put_result(int $uid, string $kind, mixed $day, mixed $proof, mixed $sec
 }
 
 /* ---------- leaderboard ---------- */
-const WIN_POINTS = ['easy' => 1, 'medium' => 2, 'hard' => 3, 'cpu' => 1]; /* for games that have no score */
+const WIN_POINTS = ['easy' => 1, 'casual' => 1, 'medium' => 2, 'club' => 2, 'hard' => 3, 'expert' => 4, 'master' => 5, 'cpu' => 1]; /* for games that have no score */
 const WIN_GAMES = ['ludo', 'chess', 'carrom', 'checkers', 'four-in-a-row', 'rummy', 'snakes-ladders'];
 const LEVELS3 = ['easy' => 'Easy', 'medium' => 'Medium', 'hard' => 'Hard'];
 const BOARDS = ['solitaire' => ['draw1' => 'Draw 1', 'draw3' => 'Draw 3'], 'sudoku' => LEVELS3 + ['expert' => 'Expert', 'master' => 'Master', 'killer' => 'Killer'], 'nonogram' => ['5' => '5×5', '10' => '10×10', '15' => '15×15'], '2048' => ['' => ''], 'block-puzzle' => ['' => ''], 'minesweeper' => LEVELS3, 'memory-match' => LEVELS3, 'word-search' => LEVELS3, 'water-sort' => LEVELS3];
@@ -126,7 +126,7 @@ function week_result(int $uid, string $game, string $v, bool $won, int $score, i
 function board_rows(string $game, string $v, bool $week, int $me = 0): array {
     $from = week_of(today()); $who = "JOIN users u ON u.id = r.user_id AND u.status = 'active' JOIN board_players b ON b.user_id = u.id AND b.hidden = 0";
     if ($game === 'daily') $l = rows("SELECT b.user_id, b.name, u.avatar, SUM(r.points) points, COUNT(*) extra FROM daily_results r $who" . ($week ? ' WHERE r.day >= ?' : '') . ' GROUP BY b.user_id, b.name, u.avatar ORDER BY points DESC, extra DESC, MAX(r.created_at) LIMIT 1000', $week ? [$from] : []);
-    elseif (in_array($game, WIN_GAMES, true)) $l = rows("SELECT b.user_id, b.name, u.avatar, SUM(r.wins * CASE r.variant WHEN 'hard' THEN 3 WHEN 'medium' THEN 2 ELSE 1 END) points, SUM(r.wins) extra FROM week_results r $who WHERE r.game = ?" . ($week ? ' AND r.week = ?' : '') . ' GROUP BY b.user_id, b.name, u.avatar ORDER BY points DESC, extra, MAX(r.updated_at) LIMIT 1000', $week ? [$game, $from] : [$game]);
+    elseif (in_array($game, WIN_GAMES, true)) $l = rows("SELECT b.user_id, b.name, u.avatar, SUM(r.wins * CASE r.variant WHEN 'master' THEN 5 WHEN 'expert' THEN 4 WHEN 'hard' THEN 3 WHEN 'medium' THEN 2 WHEN 'club' THEN 2 ELSE 1 END) points, SUM(r.wins) extra FROM week_results r $who WHERE r.game = ?" . ($week ? ' AND r.week = ?' : '') . ' GROUP BY b.user_id, b.name, u.avatar ORDER BY points DESC, extra, MAX(r.updated_at) LIMIT 1000', $week ? [$game, $from] : [$game]);
     else $l = rows("SELECT b.user_id, b.name, u.avatar, MAX(r.score) points, CAST(SUBSTRING_INDEX(GROUP_CONCAT(r.seconds ORDER BY r.score DESC, r.seconds), ',', 1) AS UNSIGNED) extra FROM week_results r $who WHERE r.game = ? AND r.variant = ?" . ($week ? ' AND r.week = ?' : '') . ' GROUP BY b.user_id, b.name, u.avatar ORDER BY points DESC, extra LIMIT 1000', $week ? [$game, $v, $from] : [$game, $v]);
     $p = 0; $last = null; foreach ($l as $i => &$r) { if ($r['points'] !== $last) { $p = $i + 1; $last = $r['points']; } $r['place'] = $p; } unset($r);
     return array_values(array_filter($l, fn($r) => $r['place'] <= 50 || (int)$r['user_id'] === $me));
