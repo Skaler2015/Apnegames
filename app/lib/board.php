@@ -113,7 +113,7 @@ function put_result(int $uid, string $kind, mixed $day, mixed $proof, mixed $sec
 const WIN_POINTS = ['easy' => 1, 'casual' => 1, 'medium' => 2, 'club' => 2, 'hard' => 3, 'expert' => 4, 'master' => 5, 'cpu' => 1]; /* for games that have no score */
 const WIN_GAMES = ['ludo', 'chess', 'carrom', 'checkers', 'four-in-a-row', 'rummy', 'snakes-ladders'];
 const LEVELS3 = ['easy' => 'Easy', 'medium' => 'Medium', 'hard' => 'Hard'];
-const BOARDS = ['solitaire' => ['draw1' => 'Draw 1', 'draw3' => 'Draw 3'], 'sudoku' => LEVELS3 + ['expert' => 'Expert', 'master' => 'Master', 'killer' => 'Killer'], 'nonogram' => ['5' => '5×5', '10' => '10×10', '15' => '15×15'], '2048' => ['' => ''], 'block-puzzle' => ['' => ''], 'minesweeper' => LEVELS3, 'memory-match' => LEVELS3, 'word-search' => LEVELS3, 'water-sort' => LEVELS3];
+const BOARDS = ['solitaire' => ['draw1' => 'Draw 1', 'draw3' => 'Draw 3'], 'sudoku' => LEVELS3 + ['expert' => 'Expert', 'master' => 'Master', 'killer' => 'Killer'], 'nonogram' => ['5' => '5×5', '10' => '10×10', '15' => '15×15'], '2048' => ['' => ''], 'block-puzzle' => ['' => ''], 'minesweeper' => LEVELS3 + ['expert' => 'Expert', 'master' => 'Master'], 'memory-match' => LEVELS3, 'word-search' => LEVELS3, 'water-sort' => LEVELS3];
 function week_of(string $day): string { return date('Y-m-d', strtotime($day . ' -' . ((int)date('N', strtotime($day)) - 1) . ' days')); }
 /** Called for every accepted result of a signed-in player. Nothing is shown to others unless the player joins the board. */
 function week_result(int $uid, string $game, string $v, bool $won, int $score, int $sec): void {

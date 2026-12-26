@@ -23,6 +23,7 @@ if ($what === 'play') { /* anonymous counter behind "Popular" and the admin dash
     json_out(['ok' => true]);
 }
 if ($what === 'chess') { require APP . '/lib/chess.php'; chess_api($in); }
+if ($what === 'minesweeper') { require APP . '/lib/mines.php'; mines_api($in); }
 if ($what === 'sudoku') { require APP . '/lib/sudoku.php'; sudoku_api($in); }
 if ($what === 'ludo') { require APP . '/lib/ludo.php'; ludo_api($in); } /* rooms work without an account: the key given to each seat is the proof */
 $u = user(); if (!$u) json_out(['ok' => false, 'error' => 'Please log in', 'code' => 'login'], 401);
