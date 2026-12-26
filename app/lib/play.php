@@ -73,7 +73,8 @@ function rules(string $game): ?array {
         'ludo' => ['v' => ['cpu', 'friends', 'quick', 'team', 'online'], 'min' => fn($v) => $v === 'quick' ? 8 : 20, 'max' => fn($v, $s) => 0],
         'chess' => ['v' => ['beginner', 'easy', 'casual', 'medium', 'club', 'hard', 'expert', 'master', 'odds', 'x960', 'xhill', 'xthree', 'xmini', 'cup', 'friend', 'online'], 'min' => fn($v) => 4, 'max' => fn($v, $s) => 0],
         'minesweeper', 'memory-match', 'word-search', 'water-sort' => ['v' => array_keys(LEVEL_POINTS[$game]), 'min' => fn($v) => LEVEL_POINTS[$game][$v][2], 'max' => fn($v, $s) => LEVEL_POINTS[$game][$v][0] + max(0, LEVEL_POINTS[$game][$v][1] - $s)],
-        'carrom', 'checkers', 'four-in-a-row' => ['v' => ['easy', 'medium', 'hard', 'friends'], 'min' => fn($v) => ['carrom' => 15, 'checkers' => 8, 'four-in-a-row' => 3][$game], 'max' => fn($v, $s) => 0],
+        'carrom' => ['v' => ['beginner', 'easy', 'medium', 'hard', 'expert', 'master', 'quick', 'point', 'free', 'cup', 'team', 'friends', 'online', 'five', 'trip', 'shot', 'rush', 'solo'], 'min' => fn($v) => ['trip' => 1, 'shot' => 1, 'five' => 5, 'rush' => 100, 'solo' => 15, 'online' => 1][$v] ?? 8, 'max' => fn($v, $s) => 0],
+        'checkers', 'four-in-a-row' => ['v' => ['easy', 'medium', 'hard', 'friends'], 'min' => fn($v) => ['checkers' => 8, 'four-in-a-row' => 3][$game], 'max' => fn($v, $s) => 0],
         'rummy' => ['v' => ['easy', 'medium', 'hard'], 'min' => fn($v) => 2, 'max' => fn($v, $s) => 0],
         'snakes-ladders' => ['v' => ['cpu', 'friends'], 'min' => fn($v) => 4, 'max' => fn($v, $s) => 0],
         /* this one has no win: only the best score counts */
