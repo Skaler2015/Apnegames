@@ -70,7 +70,7 @@ function render(array $m, string $body): never {
     $data = ($m['data'] ?? []) + ['uid' => $u ? 'u' . $u['id'] : null, 'fresh' => time()];
     if ($live && empty($m['bare'])) $data['all'] = array_map(fn($g) => ['s' => $g['slug'], 'n' => $g['name'], 'd' => $g['tagline'], 'c' => cat_names($g), 't' => thumb($g), 'w' => find_words($g)], games());
     ?><!DOCTYPE html>
-<html lang="en">
+<html lang="<?= $lg = $m['lang'] ?? 'en' ?>">
 <head>
 <meta charset="utf-8">
 <title><?= e($title) ?></title>
@@ -78,7 +78,8 @@ function render(array $m, string $body): never {
 <?php if ($desc): ?><meta name="description" content="<?= e($desc) ?>">
 <?php endif; if (!empty($m['noindex'])): ?><meta name="robots" content="noindex">
 <?php else: ?><link rel="canonical" href="<?= e($canon) ?>">
-<meta property="og:site_name" content="<?= SITE ?>"><meta property="og:type" content="<?= $m['og'] ?? 'website' ?>"><meta property="og:locale" content="en_IN"><meta property="og:title" content="<?= e($title) ?>"><meta property="og:description" content="<?= e($desc) ?>"><meta property="og:url" content="<?= e($canon) ?>"><meta property="og:image" content="<?= e($img) ?>"><?php if (str_contains($img, '/assets/og/')): ?><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><?php endif; ?><meta property="og:image:alt" content="<?= e($m['title']) ?>"><meta name="twitter:card" content="summary_large_image">
+<?php foreach ($m['langs'] ?? [] as $k => $h): ?><link rel="alternate" hreflang="<?= $k ?>" href="<?= e(url($h)) ?>">
+<?php endforeach; ?><meta property="og:site_name" content="<?= SITE ?>"><meta property="og:type" content="<?= $m['og'] ?? 'website' ?>"><meta property="og:locale" content="<?= $lg ?>_IN"><meta property="og:title" content="<?= e($title) ?>"><meta property="og:description" content="<?= e($desc) ?>"><meta property="og:url" content="<?= e($canon) ?>"><meta property="og:image" content="<?= e($img) ?>"><?php if (str_contains($img, '/assets/og/')): ?><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><?php endif; ?><meta property="og:image:alt" content="<?= e($m['title']) ?>"><meta name="twitter:card" content="summary_large_image">
 <?php endif; ?>
 <meta name="theme-color" content="#0E1916">
 <script nonce="<?= $n ?>">(d=>{d.classList.add('js');try{const t=JSON.parse(localStorage.getItem('apne.theme'));if(t==='light'||t==='dark')d.dataset.theme=t}catch{}const l=d.dataset.theme?d.dataset.theme==='light':matchMedia('(prefers-color-scheme:light)').matches;if(l)document.querySelector('[name=theme-color]').content='#FFFFFF'})(document.documentElement)</script>
@@ -98,7 +99,7 @@ function render(array $m, string $body): never {
 <?php if (empty($m['bare'])):
     if ($live && setting('notice_on') === '1' && setting('notice_text') !== '' && empty($m['play'])): ?><p class="note"><?= setting('notice_link') !== '' ? '<a href="' . e(setting('notice_link')) . '">' . e(setting('notice_text')) . '</a>' : e(setting('notice_text')) ?></p>
 <?php endif; ?>
-<header><div class="wrap">
+<header<?= $lg === 'en' ? '' : ' lang="en"' ?>><div class="wrap">
   <a class="brand" href="/" aria-label="Apne Games, home"><img src="<?= asset('assets/logo.svg') ?>" alt="" width="38" height="38"><span><?= SITE ?></span></a>
   <nav class="toplinks" aria-label="Main"><a href="/games"<?= $on === 'games' ? ' aria-current="page"' : '' ?>>Games</a><a href="/daily"<?= $on === 'daily' ? ' aria-current="page"' : '' ?>>Daily</a><?php if ($live && (int)setting('schema') >= 3): ?><a href="/leaderboard"<?= $on === 'board' ? ' aria-current="page"' : '' ?>>Leaderboard</a><?php endif; ?></nav>
   <a class="round" id="opensearch" href="/games" aria-label="Search games"><?= icon('search') ?></a>
@@ -108,12 +109,12 @@ function render(array $m, string $body): never {
 <?php endif; ?>
 <main id="main"><?php if ($f = flash()): ?><div class="wrap"><p class="msg <?= e($f[1]) ?>" role="status"><?= e($f[0]) ?></p></div><?php endif; ?><?= $body ?></main>
 <?php if (empty($m['bare'])): ?>
-<footer><div class="wrap">
+<footer<?= $lg === 'en' ? '' : ' lang="en"' ?>><div class="wrap">
   <a class="brand" href="/"><img src="<?= asset('assets/logo.svg') ?>" alt="" width="38" height="38" loading="lazy"><?= SITE ?></a>
   <nav aria-label="Footer"><a href="/games">All games</a><a href="/daily">Daily puzzles</a><a href="/guides">Guides</a><?php if ($live && (int)setting('schema') >= 3): ?><a href="/leaderboard">Leaderboard</a><?php endif; ?><a href="/profile">Your progress</a><a href="/about">About</a><a href="/contact">Contact</a><a href="/privacy">Privacy Policy</a><a href="/terms">Terms</a><a href="/disclaimer">Disclaimer</a><button type="button" id="install" hidden>Add to Home Screen</button></nav>
   <p>Always free. No payments, no betting, no cash prizes.</p>
 </div></footer>
-<nav class="menu" aria-label="Main menu"><?php foreach ($nav as [$h, $i, $t]): ?><a href="<?= $h ?>"<?= $on === $i ? ' aria-current="page"' : '' ?>><?= icon($i) . $t ?></a><?php endforeach; ?></nav>
+<nav<?= $lg === 'en' ? '' : ' lang="en"' ?> class="menu" aria-label="Main menu"><?php foreach ($nav as [$h, $i, $t]): ?><a href="<?= $h ?>"<?= $on === $i ? ' aria-current="page"' : '' ?>><?= icon($i) . $t ?></a><?php endforeach; ?></nav>
 <dialog id="finder" aria-label="Search games"><div class="findtop"><form class="search" action="/games" role="search"><?= icon('search') ?><input name="q" type="search" placeholder="Name, category or word" aria-label="Search games" autocomplete="off" maxlength="60"></form><button class="round" type="button" aria-label="Close search"><?= icon('close') ?></button></div><p role="status"></p><div class="wide"></div></dialog>
 <?php endif; ?>
 <div id="toast" role="status"></div>

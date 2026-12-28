@@ -152,6 +152,8 @@ function password_problem(string $p, string $p2): ?string {
 
 /* ---------- content helpers ---------- */
 function asset(string $p): string { static $c = []; return $c[$p] ??= '/' . $p . '?v=' . base_convert((string)(@filemtime(ROOT . '/' . $p) ?: 0), 10, 36); }
+/** The scripts of one game in loading order. A game only has some of them, so missing files are left out. */
+function game_scripts(string $dir, array $more): array { return array_values(array_filter(array_map(fn($n) => "$dir/$n.js", ['engine', ...$more]), fn($f) => is_file(ROOT . '/' . $f))); }
 function url(string $p = '/'): string { return rtrim((string)(config('site_url') ?: 'https://apnegames.com'), '/') . $p; }
 /** Small safe formatter: "## heading", "- item", "1. item", **bold**, [text](link), blank line = paragraph. */
 function md(string $t): string {

@@ -58,7 +58,7 @@ function daily_puzzle(string $day): array {
 /* ---------- score checks ---------- */
 /* base score, seconds with a time bonus, fastest believable time */
 const SUDOKU_POINTS = ['easy' => [1000, 900, 25], 'medium' => [2000, 1500, 25], 'hard' => [3500, 2400, 25], 'expert' => [5000, 3600, 25], 'daily' => [2000, 1500, 25], 'beginner' => [600, 600, 20], 'master' => [7000, 5400, 40], 'mini4' => [100, 120, 4], 'mini6' => [300, 300, 10], 'diag' => [3000, 2400, 40], 'jig' => [3000, 2400, 40], 'killer' => [4000, 3600, 50]];
-const NONO_POINTS = ['5' => [100, 120, 2], '10' => [500, 900, 10], '15' => [1500, 2700, 30], 'daily' => [500, 900, 15], '20' => [3000, 5400, 60], 'color' => [700, 900, 8], 'picture' => [600, 900, 8]];
+const NONO_POINTS = ['25' => [5000, 9000, 120], '5' => [100, 120, 2], '10' => [500, 900, 10], '15' => [1500, 2700, 30], 'daily' => [500, 900, 15], '20' => [3000, 5400, 60], 'color' => [700, 900, 8], 'picture' => [600, 900, 8]];
 /* Klondike: 745 for the cards. Spider: 500 and 100 for each run. FreeCell: 10 a card. Pyramid: 280 + 50 + 150 + 5 for each stock card. TriPeaks: one streak of 28, three peaks, unused stock. */
 const SOLO_POINTS = ['draw1' => [745, 600, 25], 'draw3' => [745, 600, 25], 'daily' => [745, 600, 25], 'limit' => [745, 600, 25], 'level' => [745, 600, 25], 'spider1' => [1300, 0, 40], 'spider2' => [1300, 0, 45], 'spider4' => [1300, 0, 50], 'freecell' => [520, 600, 15], 'pyramid' => [600, 300, 10], 'tripeaks' => [4935, 0, 12]];
 const LEVEL_POINTS = ['minesweeper' => ['easy' => [500, 300, 2], 'medium' => [1500, 900, 6], 'hard' => [3000, 1800, 12], 'beginner' => [200, 150, 1], 'expert' => [6000, 3600, 25], 'master' => [10000, 6000, 45], 'hearts' => [400, 300, 1], 'hex' => [1200, 700, 2], 'wrap' => [1200, 700, 2], 'shape' => [1200, 700, 2], 'double' => [1800, 900, 2], 'trip' => [800, 600, 1], 'daily' => [1000, 600, 3], 'rush' => [6000, 0, 170], 'friends' => [0, 0, 2], 'online' => [0, 0, 3], 'coop' => [0, 0, 1]], 'memory-match' => ['easy' => [300, 120, 5], 'medium' => [700, 240, 8], 'hard' => [1200, 420, 12]],
@@ -68,7 +68,7 @@ function rules(string $game): ?array {
     return match ($game) {
         'solitaire' => ['v' => array_keys(SOLO_POINTS), 'min' => fn($v) => SOLO_POINTS[$v][2], 'max' => fn($v, $s) => SOLO_POINTS[$v][0] + max(0, SOLO_POINTS[$v][1] - $s)],
         'sudoku' => ['v' => array_keys(SUDOKU_POINTS), 'min' => fn($v) => SUDOKU_POINTS[$v][2], 'max' => fn($v, $s) => SUDOKU_POINTS[$v][0] + max(0, SUDOKU_POINTS[$v][1] - $s)],
-        'nonogram' => ['v' => array_map('strval', array_keys(NONO_POINTS)), 'min' => fn($v) => NONO_POINTS[$v][2], 'max' => fn($v, $s) => NONO_POINTS[$v][0] + max(0, NONO_POINTS[$v][1] - $s)],
+        'nonogram' => ['v' => array_map('strval', array_keys(NONO_POINTS)), 'min' => fn($v) => NONO_POINTS[$v][2], 'max' => fn($v, $s) => (int)(NONO_POINTS[$v][0] * 1.5) + max(0, NONO_POINTS[$v][1] - $s)],
         '2048' => ['v' => [''], 'min' => fn($v) => 60, 'max' => fn($v, $s) => min(3932156, 400 * ($s + 1)), 'need' => 18432, 'keep' => true],
         'ludo' => ['v' => ['cpu', 'friends', 'quick', 'team', 'online'], 'min' => fn($v) => $v === 'quick' ? 8 : 20, 'max' => fn($v, $s) => 0],
         'chess' => ['v' => ['beginner', 'easy', 'casual', 'medium', 'club', 'hard', 'expert', 'master', 'odds', 'x960', 'xhill', 'xthree', 'xmini', 'cup', 'friend', 'online'], 'min' => fn($v) => 4, 'max' => fn($v, $s) => 0],
@@ -105,6 +105,9 @@ function apply_event(int $uid, array $ev): bool {
        ON DUPLICATE KEY UPDATE won = won + VALUES(won), played = GREATEST(played, won), best_score = GREATEST(best_score, VALUES(best_score)),
        best_time = IF(VALUES(best_time) = 0, best_time, IF(best_time = 0, VALUES(best_time), LEAST(best_time, VALUES(best_time)))), total_time = total_time + VALUES(total_time)',
       [$uid, $game, $v, (int)$won, $best, $won ? $sec : 0, $sec]);
+    if ($game === 'nonogram') { /* only a checked puzzle counts for the boards, and only the first time it is solved */
+        require_once APP . '/lib/nonogram.php'; if (nono_ready()) { if (!$won || !($best = nono_solve($uid, $v, $ev['proof'] ?? null, $score, $sec))) return true; }
+    }
     week_result($uid, $game, $v, $won, $best, $sec);
     return true;
 }
@@ -129,6 +132,7 @@ function put_save(int $uid, string $game, mixed $data, mixed $at): bool {
     if (!rules($game === 'daily' ? 'sudoku' : preg_replace('/^daily-(nonogram|solitaire)$/', '$1', $game)) || !is_int($at) || $at < 1) return false;
     $j = json_encode($data, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE); if ($j === false || strlen($j) > 200000) return false;
     $at = min($at, (int)(microtime(true) * 1000));
+    if ($game === 'nonogram') { if (!is_array($data['s'] ?? null)) return true; require_once APP . '/lib/nonogram.php'; $data = nono_join($uid, $data, $at); $j = json_encode($data, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE); }
     q('INSERT INTO saves (user_id, game, data, saved_at) VALUES (?, ?, ?, ?) ON DUPLICATE KEY UPDATE data = IF(VALUES(saved_at) >= saved_at, VALUES(data), data), saved_at = GREATEST(saved_at, VALUES(saved_at))', [$uid, $game, $j, $at]);
     return true;
 }

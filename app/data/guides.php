@@ -230,7 +230,9 @@ A heart. We never had to try something and hope.
 The first is forgetting the gap between two blocks. The second is filling a square because the picture seems to want it. The shapes can surprise you, so trust the numbers. The third is losing count in a wide row. On ours, thicker lines mark every five squares to help.
 
 ## Where to play
-Our [Nonogram](/games/nonogram) page starts at 5×5 and goes up to 15×15. Each puzzle is solved by a program using line logic only before you see it, so a guess is never needed. There is also a new 10×10 picture each day in the [Daily Nonogram](/daily/nonogram)."],
+Our [Nonogram](/games/nonogram) page starts at 5×5 and goes up to 25×25. Each puzzle is solved by a program using line logic only before you see it, so a guess is never needed. There is also a new 10×10 picture each day in the [Daily Nonogram](/daily/nonogram).
+
+To practise one step at a time, begin with the [easy puzzles](/games/nonogram/easy) and go on to [medium](/games/nonogram/medium) and [hard](/games/nonogram/hard). The method also works on paper: here are [printable sheets](/games/nonogram/printable) with answers."],
 
 '2048' => ['how-to-win-2048', 'How to reach the 2048 tile', 'How to win 2048: the corner method explained', 'Reach the 2048 tile with one clear plan: keep the largest tile in a corner, build a chain along the edge, and know what to do when the board fills up.', 'The corner method, step by step', '2026-12-25',
 "Swiping at random often ends around 128. People who reach 2048 are not faster. They keep the board in order, and they protect that order even when a tempting join appears elsewhere. One plan is enough for it.

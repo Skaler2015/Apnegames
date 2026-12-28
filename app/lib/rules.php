@@ -49,8 +49,8 @@ function rule_scenes(string $g): array {
         default => [],
     };
 }
-function rule_pics(string $g, string $bg): string {
+function rule_pics(string $g, string $bg, array $ui = []): string {
     if (!$l = rule_scenes($g)) return ''; $h = '<ol class="steps">';
-    foreach ($l as $i => [$svg, $say]) $h .= '<li><svg viewBox="0 0 140 80" style="background:' . e($bg) . '" aria-hidden="true">' . ($i ? '' : '<defs><marker id="ra" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0 10 5 0 10Z" fill="#ffb52e"/></marker></defs>') . $svg . '</svg><b>' . ($i + 1) . '</b><span>' . e($say) . '</span></li>';
+    foreach ($l as $i => [$svg, $say]) $h .= '<li><svg viewBox="0 0 140 80" style="background:' . e($bg) . '" aria-hidden="true">' . ($i ? '' : '<defs><marker id="ra" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0 10 5 0 10Z" fill="#ffb52e"/></marker></defs>') . $svg . '</svg><b>' . ($i + 1) . '</b><span>' . e($ui[$say] ?? $say) . '</span></li>';
     return $h . '</ol>';
 }

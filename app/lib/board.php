@@ -113,7 +113,7 @@ function put_result(int $uid, string $kind, mixed $day, mixed $proof, mixed $sec
 const WIN_POINTS = ['easy' => 1, 'casual' => 1, 'medium' => 2, 'club' => 2, 'hard' => 3, 'expert' => 4, 'master' => 5, 'cpu' => 1]; /* for games that have no score */
 const WIN_GAMES = ['ludo', 'chess', 'carrom', 'checkers', 'four-in-a-row', 'rummy', 'snakes-ladders'];
 const LEVELS3 = ['easy' => 'Easy', 'medium' => 'Medium', 'hard' => 'Hard'];
-const BOARDS = ['solitaire' => ['draw1' => 'Draw 1', 'draw3' => 'Draw 3'], 'sudoku' => LEVELS3 + ['expert' => 'Expert', 'master' => 'Master', 'killer' => 'Killer'], 'nonogram' => ['5' => '5×5', '10' => '10×10', '15' => '15×15'], '2048' => ['' => ''], 'block-puzzle' => ['' => ''], 'minesweeper' => LEVELS3 + ['expert' => 'Expert', 'master' => 'Master'], 'memory-match' => LEVELS3, 'word-search' => LEVELS3, 'water-sort' => LEVELS3];
+const BOARDS = ['solitaire' => ['draw1' => 'Draw 1', 'draw3' => 'Draw 3'], 'sudoku' => LEVELS3 + ['expert' => 'Expert', 'master' => 'Master', 'killer' => 'Killer'], 'nonogram' => ['5' => '5×5', '10' => '10×10', '15' => '15×15', '20' => '20×20', '25' => '25×25', 'color' => 'Colour', 'picture' => 'Pictures'], '2048' => ['' => ''], 'block-puzzle' => ['' => ''], 'minesweeper' => LEVELS3 + ['expert' => 'Expert', 'master' => 'Master'], 'memory-match' => LEVELS3, 'word-search' => LEVELS3, 'water-sort' => LEVELS3];
 function week_of(string $day): string { return date('Y-m-d', strtotime($day . ' -' . ((int)date('N', strtotime($day)) - 1) . ' days')); }
 /** Called for every accepted result of a signed-in player. Nothing is shown to others unless the player joins the board. */
 function week_result(int $uid, string $game, string $v, bool $won, int $score, int $sec): void {
@@ -122,10 +122,13 @@ function week_result(int $uid, string $game, string $v, bool $won, int $score, i
        ON DUPLICATE KEY UPDATE wins = wins + VALUES(wins), seconds = IF(VALUES(score) > score OR VALUES(score) = score AND VALUES(seconds) < seconds, VALUES(seconds), seconds), score = GREATEST(score, VALUES(score))',
       [$uid, week_of(today()), $game, $v, (int)$won, $win ? 0 : $score, $sec]);
 }
-/** All rows of one board, best first: user_id, name, avatar, points, extra, place. Only players who chose to be shown. */
-function board_rows(string $game, string $v, bool $week, int $me = 0): array {
-    $from = week_of(today()); $who = "JOIN users u ON u.id = r.user_id AND u.status = 'active' JOIN board_players b ON b.user_id = u.id AND b.hidden = 0";
-    if ($game === 'daily') $l = rows("SELECT b.user_id, b.name, u.avatar, SUM(r.points) points, COUNT(*) extra FROM daily_results r $who" . ($week ? ' WHERE r.day >= ?' : '') . ' GROUP BY b.user_id, b.name, u.avatar ORDER BY points DESC, extra DESC, MAX(r.created_at) LIMIT 1000', $week ? [$from] : []);
+/** Daily puzzles, and Nonogram once its table is there, also have boards for today and for this month. */
+function board_times(string $game): array { return $game === 'daily' || $game === 'nonogram' && setting('nonogram_solves') === '1' ? ['day' => 'Today', 'week' => 'This week', 'month' => 'This month', 'all' => 'All time'] : ['week' => 'This week', 'all' => 'All time']; }
+/** All rows of one board, best first: user_id, name, avatar, points, extra, place. Only players who chose to be shown. $time is a key of board_times(). */
+function board_rows(string $game, string $v, string $time, int $me = 0): array {
+    $week = $time !== 'all'; $from = match ($time) { 'day' => today(), 'month' => substr(today(), 0, 8) . '01', default => week_of(today()) }; $who = "JOIN users u ON u.id = r.user_id AND u.status = 'active' JOIN board_players b ON b.user_id = u.id AND b.hidden = 0";
+    if ($game === 'nonogram' && in_array($time, ['day', 'month'], true)) { require_once APP . '/lib/nonogram.php'; $l = nono_rows($v, $from); }
+    elseif ($game === 'daily') $l = rows("SELECT b.user_id, b.name, u.avatar, SUM(r.points) points, COUNT(*) extra FROM daily_results r $who" . ($week ? ' WHERE r.day >= ?' : '') . ' GROUP BY b.user_id, b.name, u.avatar ORDER BY points DESC, extra DESC, MAX(r.created_at) LIMIT 1000', $week ? [$from] : []);
     elseif (in_array($game, WIN_GAMES, true)) $l = rows("SELECT b.user_id, b.name, u.avatar, SUM(r.wins * CASE r.variant WHEN 'master' THEN 5 WHEN 'expert' THEN 4 WHEN 'hard' THEN 3 WHEN 'medium' THEN 2 WHEN 'club' THEN 2 ELSE 1 END) points, SUM(r.wins) extra FROM week_results r $who WHERE r.game = ?" . ($week ? ' AND r.week = ?' : '') . ' GROUP BY b.user_id, b.name, u.avatar ORDER BY points DESC, extra, MAX(r.updated_at) LIMIT 1000', $week ? [$game, $from] : [$game]);
     else $l = rows("SELECT b.user_id, b.name, u.avatar, MAX(r.score) points, CAST(SUBSTRING_INDEX(GROUP_CONCAT(r.seconds ORDER BY r.score DESC, r.seconds), ',', 1) AS UNSIGNED) extra FROM week_results r $who WHERE r.game = ? AND r.variant = ?" . ($week ? ' AND r.week = ?' : '') . ' GROUP BY b.user_id, b.name, u.avatar ORDER BY points DESC, extra LIMIT 1000', $week ? [$game, $v, $from] : [$game, $v]);
     $p = 0; $last = null; foreach ($l as $i => &$r) { if ($r['points'] !== $last) { $p = $i + 1; $last = $r['points']; } $r['place'] = $p; } unset($r);

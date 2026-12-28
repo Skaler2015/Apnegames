@@ -35,6 +35,9 @@ $pages = ['/' => 'home', '/games' => 'games', '/daily' => 'daily', '/daily/nonog
     '/sitemap.xml' => 'files', '/robots.txt' => 'files', '/ads.txt' => 'files', '/manifest.webmanifest' => 'files', '/sw.js' => 'files', '/offline' => 'files'];
 if (isset($pages[$p])) { require APP . "/pages/{$pages[$p]}.php"; exit; }
 if (preg_match('#^/games/([a-z0-9-]{1,40})$#', $p, $m) && ($game = game($m[1])) && $game['visible']) { require APP . '/pages/game.php'; exit; }
+if (preg_match('#^/games/nonogram/([a-z]{1,20})$#', $p, $m)) { require APP . '/pages/nonogram.php'; exit; }
+if ($p === '/hi/games/nonogram' && ($game = game('nonogram')) && $game['visible']) { $lang = 'hi'; require APP . '/pages/game.php'; exit; }
+if ($p === '/guides/nonogram') redirect('/guides/how-to-solve-nonograms', 301);
 if (preg_match('#^/category/([a-z]+)$#', $p, $m) && isset(CATS[$m[1]])) { $cat = $m[1]; require APP . '/pages/games.php'; exit; }
 if (preg_match('#^/guides/([a-z0-9-]{1,60})$#', $p, $m)) { require APP . '/pages/guides.php'; exit; }
 if (preg_match('#^/(about|privacy|terms|disclaimer)$#', $p, $m)) { require APP . '/pages/info.php'; exit; }

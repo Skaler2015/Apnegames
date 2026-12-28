@@ -5,7 +5,7 @@
   const page = window.APNE || {}, mem = {};
   const raw = {
     get(k) { try { return localStorage.getItem('apne.' + k); } catch { return mem[k] ?? null; } },
-    set(k, v) { mem[k] = v; try { v === null ? localStorage.removeItem('apne.' + k) : localStorage.setItem('apne.' + k, v); } catch {} },
+    set(k, v) { mem[k] = v; try { v === null ? localStorage.removeItem('apne.' + k) : localStorage.setItem('apne.' + k, v); return true; } catch { return false; } },
     keys() { try { return Object.keys(localStorage).filter(k => k.startsWith('apne.')).map(k => k.slice(5)); } catch { return Object.keys(mem).filter(k => mem[k] !== null); } }
   };
   const get = (k, d) => { try { return JSON.parse(raw.get(k)) ?? d; } catch { return d; } };
@@ -79,18 +79,20 @@
     /* saved games */
     load(game) { opened = game; return get('save.' + game, null)?.data?.s ?? null; },
     peek: game => get('save.' + game, null),
+    get owner() { return get('owner', 'guest'); },
     save(game, state, meta = {}) {
-      set('save.' + game, { at: Date.now(), data: state === null ? null : { ...meta, s: state } });
+      const kept = set('save.' + game, { at: Date.now(), data: state === null ? null : { ...meta, s: state } });
       if (get('owner', 'guest') !== 'guest') { const d = get('dirty', []); if (!d.includes(game)) set('dirty', [...d, game]); later(); }
+      return kept; /* false: the browser has no room left */
     },
     /* results */
     stats: game => get('stats', {})[game] || {},
     allStats: () => get('stats', {}),
     started(game, variant = '') { if (variant !== 'own') this._event({ t: 'start', game, variant }); if (online()) fetch('/api/play', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json', 'X-Apne': '1' }, body: JSON.stringify({ game }) }).catch(() => {}); },
-    finished(game, variant = '', { won = false, score = 0, seconds = 0, keepScore = false } = {}) {
+    finished(game, variant = '', { won = false, score = 0, seconds = 0, keepScore = false, proof } = {}) {
       if (variant === 'own') return { record: false }; /* puzzles made by players are not counted */
       const before = this.stats(game)[variant] || blank(), sec = Math.min(86400, Math.round(seconds)), pts = Math.round(score);
-      this._event({ t: 'end', game, variant, won: !!won, score: pts, seconds: sec, keepScore });
+      this._event({ t: 'end', game, variant, won: !!won, score: pts, seconds: sec, keepScore, ...(proof ? { proof } : {}) });
       return { record: (won || keepScore) && pts > before.bestScore || won && (!before.bestTime || sec < before.bestTime) };
     },
     _event(ev) {
@@ -140,7 +142,7 @@
     toast(msg) { const el = document.getElementById('toast'); (document.fullscreenElement || document.body).append(el); el.textContent = msg; el.classList.add('on'); clearTimeout(this._t); this._t = setTimeout(() => el.classList.remove('on'), Math.max(2400, msg.length * 60)); },
     time: s => s >= 3600 ? Math.floor(s / 3600) + ':' + String(Math.floor(s / 60) % 60).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0') : Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'),
     esc: s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';'),
-    LABELS: { solitaire: { draw1: 'Draw 1', draw3: 'Draw 3', daily: 'Daily', limit: 'Limited', level: 'Levels', spider1: 'Spider 1', spider2: 'Spider 2', spider4: 'Spider 4', freecell: 'FreeCell', pyramid: 'Pyramid', tripeaks: 'TriPeaks' }, ludo: { cpu: 'Computer', quick: 'Short', team: 'Teams', friends: 'Friends', online: 'Online' }, sudoku: { beginner: 'Beginner', easy: 'Easy', medium: 'Medium', hard: 'Hard', expert: 'Expert', master: 'Master', mini4: '4×4', mini6: '6×6', diag: 'Diagonal', killer: 'Killer', jig: 'Jigsaw', daily: 'Daily' }, nonogram: { 5: '5×5', 10: '10×10', 15: '15×15', 20: '20×20', color: 'Colour', picture: 'Picture', daily: 'Daily' }, chess: { beginner: 'Beginner', easy: 'Easy', casual: 'Casual', medium: 'Medium', club: 'Club', hard: 'Hard', expert: 'Expert', master: 'Master', odds: 'Handicap', x960: 'Chess960', xhill: 'King of the Hill', xthree: 'Three checks', xmini: 'Small 5×5', cup: 'Cup', friend: '2 players', online: 'Online' }, minesweeper: { beginner: 'Beginner', easy: 'Easy', medium: 'Medium', hard: 'Hard', expert: 'Expert', master: 'Master', hearts: '3 hearts', hex: 'Honeycomb', wrap: 'Joined edges', shape: 'Shapes', double: 'Double mines', trip: 'Journey', daily: 'Daily', rush: 'Rush', friends: '2 players', online: 'Race', coop: 'Together' }, ...Object.fromEntries(['memory-match', 'word-search', 'water-sort', 'rummy'].map(g => [g, { easy: 'Easy', medium: 'Medium', hard: 'Hard' }])), carrom: { beginner: 'Beginner', easy: 'Easy', medium: 'Medium', hard: 'Hard', expert: 'Expert', master: 'Master', quick: 'Quick', point: 'Points', free: 'Freestyle', cup: 'Cup', team: 'Teams', friends: 'Friends', online: 'Online', five: 'Five shots', trip: 'Levels', shot: 'Shot of the day', rush: 'Rush', solo: 'Solo' }, ...Object.fromEntries(['checkers', 'four-in-a-row'].map(g => [g, { easy: 'Easy', medium: 'Medium', hard: 'Hard', friends: 'Friends' }])), 'snakes-ladders': { cpu: 'Computer', friends: 'Friends' } },
+    LABELS: { solitaire: { draw1: 'Draw 1', draw3: 'Draw 3', daily: 'Daily', limit: 'Limited', level: 'Levels', spider1: 'Spider 1', spider2: 'Spider 2', spider4: 'Spider 4', freecell: 'FreeCell', pyramid: 'Pyramid', tripeaks: 'TriPeaks' }, ludo: { cpu: 'Computer', quick: 'Short', team: 'Teams', friends: 'Friends', online: 'Online' }, sudoku: { beginner: 'Beginner', easy: 'Easy', medium: 'Medium', hard: 'Hard', expert: 'Expert', master: 'Master', mini4: '4×4', mini6: '6×6', diag: 'Diagonal', killer: 'Killer', jig: 'Jigsaw', daily: 'Daily' }, nonogram: { 5: '5×5', 10: '10×10', 15: '15×15', 20: '20×20', 25: '25×25', color: 'Colour', picture: 'Picture', daily: 'Daily' }, chess: { beginner: 'Beginner', easy: 'Easy', casual: 'Casual', medium: 'Medium', club: 'Club', hard: 'Hard', expert: 'Expert', master: 'Master', odds: 'Handicap', x960: 'Chess960', xhill: 'King of the Hill', xthree: 'Three checks', xmini: 'Small 5×5', cup: 'Cup', friend: '2 players', online: 'Online' }, minesweeper: { beginner: 'Beginner', easy: 'Easy', medium: 'Medium', hard: 'Hard', expert: 'Expert', master: 'Master', hearts: '3 hearts', hex: 'Honeycomb', wrap: 'Joined edges', shape: 'Shapes', double: 'Double mines', trip: 'Journey', daily: 'Daily', rush: 'Rush', friends: '2 players', online: 'Race', coop: 'Together' }, ...Object.fromEntries(['memory-match', 'word-search', 'water-sort', 'rummy'].map(g => [g, { easy: 'Easy', medium: 'Medium', hard: 'Hard' }])), carrom: { beginner: 'Beginner', easy: 'Easy', medium: 'Medium', hard: 'Hard', expert: 'Expert', master: 'Master', quick: 'Quick', point: 'Points', free: 'Freestyle', cup: 'Cup', team: 'Teams', friends: 'Friends', online: 'Online', five: 'Five shots', trip: 'Levels', shot: 'Shot of the day', rush: 'Rush', solo: 'Solo' }, ...Object.fromEntries(['checkers', 'four-in-a-row'].map(g => [g, { easy: 'Easy', medium: 'Medium', hard: 'Hard', friends: 'Friends' }])), 'snakes-ladders': { cpu: 'Computer', friends: 'Friends' } },
     record(el, game, only) {
       if (!el) return; const st = this.stats(game), lab = this.LABELS[game] || { '': 'All games' };
       const keys = Object.keys(lab).filter(k => st[k] && (!only || k === only)), score = !['ludo', 'chess', 'carrom', 'checkers', 'four-in-a-row', 'rummy', 'snakes-ladders'].includes(game), wins = game !== 'block-puzzle';
