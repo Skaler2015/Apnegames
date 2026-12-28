@@ -230,7 +230,7 @@ A heart. We never had to try something and hope.
 The first is forgetting the gap between two blocks. The second is filling a square because the picture seems to want it. The shapes can surprise you, so trust the numbers. The third is losing count in a wide row. On ours, thicker lines mark every five squares to help.
 
 ## Where to play
-Our [Nonogram](/games/nonogram) page starts at 5×5 and goes up to 25×25. Each puzzle is solved by a program using line logic only before you see it, so a guess is never needed. There is also a new 10×10 picture each day in the [Daily Nonogram](/daily/nonogram).
+Our [Nonogram](/games/nonogram) page starts at 5×5 and goes up to 30×30. Each puzzle is solved by a program using line logic only before you see it, so a guess is never needed. There is also a new 10×10 picture each day in the [Daily Nonogram](/daily/nonogram).
 
 To practise one step at a time, begin with the [easy puzzles](/games/nonogram/easy) and go on to [medium](/games/nonogram/medium) and [hard](/games/nonogram/hard). The method also works on paper: here are [printable sheets](/games/nonogram/printable) with answers."],
 

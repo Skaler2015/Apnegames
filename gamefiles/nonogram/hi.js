@@ -7,13 +7,10 @@ Daily|आज का
 Picture {0}|चित्र {0}
 Puzzle of the week|इस हफ़्ते की पहेली
 A friend's puzzle|दोस्त की पहेली
-Colour level {0}|रंगीन लेवल {0}
 {0}, level {1}|{0}, लेवल {1}
 Today's picture, {0}|आज का चित्र, {0}
 This browser has no room left, so new progress may not be kept. Free some space or sign in.|इस ब्राउज़र में जगह नहीं बची, इसलिए नई प्रगति शायद न बचे। थोड़ी जगह खाली करें या लॉगिन करें।
 This round was lost. The picture stays hidden until you solve it.|यह बाज़ी हार गए। चित्र तब तक छिपा रहेगा जब तक आप इसे हल न कर लें।
-Try again|फिर कोशिश करें
-Another puzzle|दूसरी पहेली
 Opening the puzzle of {0}…|{0} की पहेली खुल रही है…
 You are offline. This day opens again when you have internet.|आप ऑफ़लाइन हैं। इंटरनेट आने पर यह दिन खुलेगा।
 This day could not be opened just now. Please try again.|यह दिन अभी नहीं खुल पाया। कृपया फिर कोशिश करें।
@@ -38,16 +35,8 @@ Zoom out|छोटा करें
 Fit the board|पूरा बोर्ड दिखाएँ
 Zoom in|बड़ा करें
 Zoom|ज़ूम
-That cross is wrong.|यह क्रॉस ग़लत है।
-That is the wrong colour.|यह रंग ग़लत है।
-That square is wrong.|यह खाना ग़लत है।
-No hearts left|कोई दिल नहीं बचा
-The round is over, but the puzzle is still yours to try.|बाज़ी ख़त्म हुई, पर आप यह पहेली फिर खेल सकते हैं।
 Keep them|इन्हें रखें
 Take them back|वापस लें
-Out of hearts|दिल ख़त्म
-That was the third mistake. You can take one extra heart and carry on from here.|यह तीसरी ग़लती थी। आप एक अतिरिक्त दिल लेकर यहीं से आगे खेल सकते हैं।
-Take the extra heart|अतिरिक्त दिल लें
 Start again|फिर से शुरू करें
 Filled|भरा
 Hints|संकेत
@@ -65,7 +54,6 @@ Score|स्कोर
 Relaxed|आराम से
 Mode|मोड
 Difficulty|कठिनाई
-Play today's {0}|आज का खेल: {0}
 More Nonograms|और नॉनोग्राम
 Explain|समझाएँ
 Show the squares|खाने दिखाएँ
@@ -73,19 +61,12 @@ Clear them|इन्हें हटाएँ
 Apply hint|संकेत लगाएँ
 Let me solve|ख़ुद हल करना है
 No mistakes so far.|अब तक कोई ग़लती नहीं।
-Nothing is left to find.|अब कुछ ढूँढना बाक़ी नहीं।
 You have solved today's puzzle. A new one arrives at midnight.|आप आज की पहेली हल कर चुके हैं। नई पहेली आधी रात को आएगी।
 Restart this puzzle?|यह पहेली फिर से शुरू करें?
-Restart this level?|यह लेवल फिर से शुरू करें?
-All squares are cleared. The clock keeps running, so the daily result stays fair.|सारे खाने साफ़ हो जाएँगे। घड़ी चलती रहेगी, ताकि आज का नतीजा सबके लिए बराबर रहे।
-All squares are cleared and the clock starts again.|सारे खाने साफ़ होंगे और घड़ी फिर शून्य से चलेगी।
 Restart|फिर शुरू
 Keep playing|खेलते रहें
 open|खुला
 crossed|क्रॉस लगा
-second colour|दूसरा रंग
-third colour|तीसरा रंग
-first colour|पहला रंग
 filled|भरा हुआ
 Space|स्पेस
 Arrows|तीर
@@ -102,8 +83,6 @@ That key cannot be changed.|यह कुंजी नहीं बदली ज
 Saved.|सहेजा गया।
 Settings|सेटिंग
 Board colour|बोर्ड का रंग
-Shape of the squares|खानों का आकार
-Playing|खेल
 On|चालू
 Off|बंद
 Time is up|समय ख़त्म
@@ -116,10 +95,7 @@ Nonogram grid. Move with the arrow keys. The clues of a line are read with the k
 Note|सूचना
 What a tap does|छूने पर क्या हो
 Your saved progress was damaged, so the copy of your last visit is used.|सहेजी हुई प्रगति ख़राब हो गई थी, इसलिए पिछली बार की कॉपी लगाई गई है।
-New here? A few short lessons show you how it works.|पहली बार आए हैं? कुछ छोटे पाठ आपको खेल सिखा देंगे।
 Show me|दिखाएँ
-No, thanks|नहीं, धन्यवाद
-New here: every puzzle now keeps its own progress. There are 25×25 levels, 14 postcards, goals, achievements and your statistics.|नया: अब हर पहेली की प्रगति अलग बचती है। साथ में 25×25 लेवल, 14 पोस्टकार्ड, लक्ष्य, उपलब्धियाँ और आपके आँकड़े भी हैं।
 Later|बाद में
 {0} heart left|{0} दिल बचा
 {0} hearts left|{0} दिल बचे
@@ -133,27 +109,20 @@ All nine in {0}: the card now has a gold frame.|{0} में नौ के न�
 The postcard is complete.|पोस्टकार्ड पूरा हो गया।
 {0} of 9 pieces are in place.|9 में से {0} भाग लग गए।
 This piece was already in place.|यह भाग पहले से लगा था।
-{0} is done.|{0} पूरा हुआ।
 You won the bronze trophy for {0}!|आपने {0} की काँस्य ट्रॉफ़ी जीती!
 You won the silver trophy for {0}!|आपने {0} की रजत ट्रॉफ़ी जीती!
 You won the gold trophy for {0}!|आपने {0} की स्वर्ण ट्रॉफ़ी जीती!
 {0} of {1} days in {2}.|{2} के {1} में से {0} दिन।
 The puzzle of the week is done. A new one arrives on Monday.|इस हफ़्ते की पहेली पूरी हुई। नई पहेली सोमवार को आएगी।
-You drew: {0}. It is now in your album.|आपने बनाया: {0}। यह अब आपके एल्बम में है।
 Your friend calls it: {0}.|आपके दोस्त ने इसका नाम रखा है: {0}।
 A puzzle made by a friend.|दोस्त की बनाई पहेली।
 A new personal best for this size.|इस आकार में आपका नया रिकॉर्ड।
 Level {0} is complete.|लेवल {0} पूरा हुआ।
 Your best time here is {0}.|यहाँ आपका सबसे अच्छा समय {0} है।
 Make one yourself|ख़ुद एक बनाएँ
-Play a level|एक लेवल खेलें
-Next piece|अगला भाग
 Play {0}|{0} खेलें
-Next picture|अगला चित्र
-Next level|अगला लेवल
 See the postcard|पोस्टकार्ड देखें
 See the calendar|कैलेंडर देखें
-See your goals|अपने लक्ष्य देखें
 Choose a puzzle|पहेली चुनें
 {0}, {1} of 9 pieces|{0}, 9 में से {1} भाग
 Piece {0}|भाग {0}
@@ -161,7 +130,6 @@ in progress|जारी है
 not solved yet|अभी हल नहीं हुआ
 Continue playing|आगे खेलें
 Recently played|हाल में खेले
-Level {0}|लेवल {0}
 best time {0}|सबसे अच्छा समय {0}
 solved on {0}|{0} को हल किया
 All|सभी
@@ -178,8 +146,6 @@ colour|रंगीन
 Puzzles you made|आपकी बनाई पहेलियाँ
 No name|बिना नाम
 draft|अधूरा
-Kind of puzzle|पहेली का प्रकार
-More pictures wait in the postcards: {0} in all.|और चित्र पोस्टकार्ड में हैं: कुल {0}।
 Card of the month|महीने का कार्ड
 You have the gold frame.|सुनहरा फ़्रेम आपको मिल चुका है।
 Solve all nine pieces in {0} for a gold frame: {1} of 9.|सुनहरे फ़्रेम के लिए {0} में नौ के नौ भाग हल करें: 9 में से {1}।
@@ -253,21 +219,14 @@ Best times|सबसे अच्छे समय
 Won|जीते
 Best time|सबसे अच्छा
 Average|औसत
-Difficulty, mode, hints and mistakes are counted since the update of December 2026. {0} hints and {1} mistakes so far.|कठिनाई, मोड, संकेत और ग़लतियाँ दिसंबर 2026 के अपडेट से गिनी जा रही हैं। अब तक {0} संकेत और {1} ग़लतियाँ।
 Nonogram sections|नॉनोग्राम के हिस्से
 Please choose a level from 1 to {0}.|कृपया 1 से {0} तक का लेवल चुनें।
 Level {0} is still locked. Here is its place on the map.|लेवल {0} अभी बंद है। नक़्शे पर इसकी जगह यहाँ है।
-How do you want to play?|कैसे खेलना चाहेंगे?
 Play|खेलें
 Make a puzzle|पहेली बनाएँ
 Lessons|पाठ
-Play {0}, piece {1}|{0}, भाग {1} खेलें
-Play {0} again|{0} फिर खेलें
-Play the puzzle of the week|हफ़्ते की पहेली खेलें
 Play the next picture|अगला चित्र खेलें
-Play colour level {0}|रंगीन लेवल {0} खेलें
 Play level {0}|लेवल {0} खेलें
-This round goes on as it is. The next puzzle is played as {0}.|यह बाज़ी ऐसे ही चलेगी। अगली पहेली इस मोड में होगी: {0}।
 The picture could not be made in this browser.|इस ब्राउज़र में चित्र नहीं बन पाया।
 Share picture|चित्र भेजें
 Save picture|चित्र सहेजें
@@ -280,8 +239,6 @@ A Nonogram for you.|आपके लिए एक नॉनोग्राम।
 {0} days left.|{0} दिन बचे।
 {0} goal reached so far.|अब तक {0} लक्ष्य पूरा।
 {0} goals reached so far.|अब तक {0} लक्ष्य पूरे।
-{0} star|{0} सितारा
-{0} stars|{0} सितारे
 Draw a picture. The numbers appear by themselves.|कोई चित्र बनाएँ। अंक अपने आप आ जाएँगे।
 This puzzle has one answer and needs no guessing. Difficulty: {0}.|इस पहेली का एक ही हल है और अंदाज़ा नहीं लगाना पड़ता। कठिनाई: {0}।
 {0} squares would still need a guess.|{0} खानों में अभी अंदाज़ा लगाना पड़ेगा।
@@ -295,7 +252,6 @@ It works!|बन गई!
 Your puzzle can be solved without guessing. Give it a name. Your friend sees it after solving.|आपकी पहेली बिना अंदाज़े के हल हो सकती है। इसे एक नाम दें। दोस्त को यह हल करने के बाद दिखेगा।
 Get the link|लिंक लें
 Save|सहेजें
-Saved. You find it under Levels, Pictures.|सहेज लिया। यह लेवल, चित्र में मिलेगी।
 Keep drawing|बनाते रहें
 Puzzle maker|पहेली मेकर
 Save as a draft|अधूरी सहेजें
@@ -349,7 +305,6 @@ Each one takes about a minute.|हर पाठ में क़रीब एक
 Finished|पूरे
 Start again from lesson 1|पाठ 1 से फिर शुरू करें
 Start lesson {0}|पाठ {0} शुरू करें
-Skip the lessons|पाठ छोड़ दें
 Row {0}|पंक्ति {0}
 Column {0}|कॉलम {0}
 With the marks on the board there is no way left to place {0} in this line. At least one mark here must be wrong.|अभी के निशानों के साथ इस लाइन में {0} रखने का कोई तरीक़ा नहीं बचा। यहाँ कम से कम एक निशान ग़लत है।
@@ -362,7 +317,6 @@ The block of {0} can move by {1} at most. Push it to one end, then to the other:
 Look at the squares you know and try to reach these squares with a block. None is long enough, so they are empty.|जो खाने पता हैं उन्हें देखें और किसी ब्लॉक से इन खानों तक पहुँचने की कोशिश करें। कोई ब्लॉक इतना लंबा नहीं, इसलिए ये ख़ाली हैं।
 The marks you have made leave few places for the block of {0}. All of them cover these squares.|आपके निशानों के बाद {0} के ब्लॉक के लिए थोड़ी ही जगहें बची हैं। सभी में ये खाने ढकते हैं।
 Compare every arrangement that still fits this line. These squares are the same in all of them.|इस लाइन में जितने तरीक़े अब भी बैठते हैं उनकी तुलना करें। ये खाने सबमें एक जैसे हैं।
-Blocks of different colours may touch. Blocks of the same colour need a gap.|अलग रंग के ब्लॉक सटे हो सकते हैं। एक ही रंग के ब्लॉक के बीच ख़ाली जगह चाहिए।
 Two of the arrangements that fit, and the squares they share|बैठने वाले दो तरीक़े और उनके साझा खाने
 All arrangements that fit, and the squares they share|बैठने वाले सभी तरीक़े और उनके साझा खाने
 Look at your marks in this line again.|इस लाइन में अपने निशान फिर देखें।
@@ -571,44 +525,26 @@ Old coin|पुराना सिक्का
 Scroll|पांडुलिपि
 Stone lion|पत्थर का शेर
 Hourglass|रेत घड़ी
-First victory|पहली जीत
 Solve a puzzle|एक पहेली हल करें
-Puzzle beginner|नई शुरुआत
 Solve 10 puzzles|10 पहेलियाँ हल करें
-Puzzle enthusiast|पहेली प्रेमी
 Solve 50 puzzles|50 पहेलियाँ हल करें
-Century solver|शतकवीर
 Solve 100 puzzles|100 पहेलियाँ हल करें
-Puzzle master|पहेली उस्ताद
 Solve 250 puzzles|250 पहेलियाँ हल करें
-Thousand puzzles|हज़ार पहेलियाँ
 Solve 1,000 puzzles|1,000 पहेलियाँ हल करें
-Logic master|तर्क के उस्ताद
 Solve 10 Expert or Master puzzles|विशेषज्ञ या उस्ताद स्तर की 10 पहेलियाँ हल करें
-Expert solver|माहिर खिलाड़ी
-Solve a 20×20 or a 25×25 puzzle|एक 20×20 या 25×25 पहेली हल करें
-Speed master|रफ़्तार के उस्ताद
 Solve a 10×10 level in 2 minutes|10×10 का लेवल 2 मिनट में हल करें
-Perfect player|बेदाग़ खिलाड़ी
 Solve 25 puzzles without hints and mistakes|25 पहेलियाँ बिना संकेत और बिना ग़लती हल करें
-No hint master|बिना संकेत के उस्ताद
 Solve 50 puzzles without a hint|50 पहेलियाँ बिना संकेत हल करें
 Colour expert|रंगों के माहिर
-Solve 20 colour levels|20 रंगीन लेवल हल करें
 Daily champion|रोज़ के विजेता
 Solve 10 Daily Nonograms|10 दैनिक नॉनोग्राम हल करें
-Seven-day streak|सात दिन की स्ट्रीक
 Solve a daily puzzle on 7 days in a row|लगातार 7 दिन दैनिक पहेली हल करें
-Thirty-day streak|तीस दिन की स्ट्रीक
 Solve a daily puzzle on 30 days in a row|लगातार 30 दिन दैनिक पहेली हल करें
-Art collector|चित्र संग्राहक
 Uncover 40 pictures|40 चित्र खोलें
 Postcard collector|पोस्टकार्ड संग्राहक
 Finish 5 postcards|5 पोस्टकार्ड पूरे करें
-Golden collector|सुनहरे संग्राहक
 Win 3 gold frames|3 सुनहरे फ़्रेम जीतें
 Star collector|सितारा संग्राहक
-Collect 300 stars|300 सितारे जुटाएँ
 Goal getter|लक्ष्य के पक्के
 Reach 30 goals|30 लक्ष्य पूरे करें
 Solve a puzzle without a mistake|बिना ग़लती एक पहेली हल करें
@@ -617,7 +553,6 @@ Solve one puzzle of today's difficulty|आज की कठिनाई की �
 Solve the Daily Nonogram|आज का नॉनोग्राम हल करें
 Solve 3 puzzles that are Hard or harder|कठिन या उससे ऊपर की 3 पहेलियाँ हल करें
 Solve 5 puzzles without a hint|5 पहेलियाँ बिना संकेत हल करें
-Solve 3 colour levels|3 रंगीन लेवल हल करें
 Uncover 9 postcard pieces|पोस्टकार्ड के 9 भाग खोलें
 Rows and columns|पंक्तियाँ और कॉलम
 The numbers on the left belong to the rows. Row 3 says 5, and the grid is 5 wide: drag across the whole row.|बाईं ओर के अंक पंक्तियों के हैं। पंक्ति 3 में 5 लिखा है और ग्रिड 5 खाने चौड़ी है: पूरी पंक्ति पर उँगली फेरें।
@@ -650,10 +585,6 @@ Working it out|सोचकर निकालना
 Row 2 says 2, and square 2 is filled. A block of 2 that covers square 2 cannot reach squares 4 and 5: cross them out.|पंक्ति 2 में 2 है और दूसरा खाना भरा है। दूसरे खाने को ढकने वाला 2 का ब्लॉक चौथे और पाँचवें खाने तक नहीं पहुँच सकता: उन पर क्रॉस लगाएँ।
 Row 4 says 2 and square 4 is crossed out. A 2 does not fit behind it, so it must cover square 2. Fill that one.|पंक्ति 4 में 2 है और चौथे खाने पर क्रॉस है। उसके बाद 2 नहीं समाता, इसलिए वह दूसरे खाने को ज़रूर ढकेगा। उसे भरें।
 Square 5 of row 4 cannot be used any more. Cross it out.|पंक्ति 4 का पाँचवाँ खाना अब काम का नहीं। उस पर क्रॉस लगाएँ।
-Colours|रंग
-In a colour puzzle every number has its own colour. Row 1 says 2 and 3. Different colours may touch, so 2 + 3 fill the whole line. Start with the first colour.|रंगीन पहेली में हर अंक का अपना रंग होता है। पंक्ति 1 में 2 और 3 हैं। अलग रंग सटे हो सकते हैं, इसलिए 2 + 3 से पूरी लाइन भरती है। पहले रंग से शुरू करें।
-Now choose the second colour and fill the other three.|अब दूसरा रंग चुनें और बाक़ी तीन भरें।
-Row 5 says 5 in the first colour. Change the colour back and fill it.|पंक्ति 5 में पहले रंग का 5 है। रंग वापस बदलें और भरें।
 Your first puzzle|आपकी पहली पहेली
 Row 2 says 5 and the grid is 5 wide, so every square is filled. Drag across the row.|पंक्ति 2 में 5 है और ग्रिड 5 चौड़ी है, इसलिए हर खाना भरा है। पंक्ति पर उँगली फेरें।
 Row 3 says 5 as well. Fill it too.|पंक्ति 3 में भी 5 है। इसे भी भरें।
@@ -663,24 +594,16 @@ Row 4 says 3. Both ends are crossed out, so the three in the middle are filled. 
 Row 1 says 1 1: two single squares with a gap between them. Only one way fits.|पंक्ति 1 में 1 1 है: दो अकेले खाने और बीच में ख़ाली जगह। एक ही तरीक़ा बैठता है।
 Column 3 says 4 and has three. Row 1 is finished, so the last one is at the bottom.|कॉलम 3 में 4 है और तीन भर चुके हैं। पंक्ति 1 पूरी है, इसलिए आख़िरी सबसे नीचे है।
 Apne Purple|अपना बैंगनी
-Purple evening|बैंगनी शाम
-Black and white|काला-सफ़ेद
 Ocean blue|समुद्री नीला
 Forest green|जंगल हरा
 Sunset orange|शाम नारंगी
 Soft pastel|हल्के रंग
 Dark|गहरा
-AMOLED black|AMOLED काला
-Rounded|गोल कोने
 Square|चौकोर
-Gem|नगीना
 Classic|क्लासिक
 3 hearts|3 दिल
-The clock counts up. Take the time you need.|घड़ी आगे चलती है। जितना समय चाहें लें।
 Race|रेस
 Finish before the time runs out.|समय ख़त्म होने से पहले पूरा करें।
-A wrong square, cross or colour is put right at once and costs a heart. You get one extra heart in each round.|ग़लत खाना, क्रॉस या रंग तुरंत ठीक हो जाता है और एक दिल घटता है। हर बाज़ी में एक अतिरिक्त दिल मिलता है।
-No clock to see and no time bonus.|न घड़ी, न समय का बोनस।
 Undo|पूर्ववत
 Redo|दोबारा
 Hint|संकेत
@@ -691,26 +614,19 @@ Read the clues|अंक सुनाएँ
 You are trying something out. New marks have a dashed frame.|आप आज़माकर देख रहे हैं। नए निशानों पर टूटी रेखा है।
 Vibration|कंपन
 Automatic crosses|अपने आप क्रॉस
-Large numbers|बड़े अंक
 High contrast|तेज़ कंट्रास्ट
 Colour-blind colours|कलर ब्लाइंड रंग
-Less movement|कम एनिमेशन
 Hold for a cross|दबाकर रखने पर क्रॉस
 Left-hand buttons|बाएँ हाथ के बटन
-First colour|पहला रंग
-Second colour, dot|दूसरा रंग, बिंदी
-Third colour, bar|तीसरा रंग, पट्टी
 Levels|लेवल
 Postcards|पोस्टकार्ड
 Goals|लक्ष्य
-Awards|इनाम
 Statistics|आँकड़े
 Open|खुले
 In progress|जारी
 Three stars|तीन सितारे
 Locked|बंद
 Colour|रंगीन
-Pictures|चित्र
 Empty line|ख़ाली लाइन
 Full line|पूरी लाइन
 Completed line|पूरी हो चुकी लाइन
@@ -723,9 +639,245 @@ A wrong mark|ग़लत निशान
 Started|शुरू किए
 Gold|सुनहरे
 Daily Sudoku|दैनिक सुडोकू
-Daily Solitaire|दैनिक सॉलिटेयर
 Daily Nonogram|दैनिक नॉनोग्राम
 14 days|14 दिन
 12 weeks|12 हफ़्ते
 12 months|12 महीने
+1,000 puzzles|1,000 पहेलियाँ
+10 puzzles|10 पहेलियाँ
+50 puzzles|50 पहेलियाँ
+100 puzzles|100 पहेलियाँ
+250 puzzles|250 पहेलियाँ
+500 puzzles|500 पहेलियाँ
+7-day streak|7 दिन लगातार
+30-day streak|30 दिन लगातार
+A calm full screen board in one colour, with eight themes.|एक रंग का शांत, पूरी स्क्रीन वाला बोर्ड और आठ थीम।
+A new look for Nonogram|नॉनोग्राम का नया रूप
+A wrong square or cross is put right at once and costs a heart.|गलत खाना या क्रॉस तुरंत ठीक हो जाता है और एक दिल कम होता है।
+AMOLED dark|AMOLED डार्क
+All collections|सभी संग्रह
+All squares are cleared, and hearts, hints and the clock start again.|सारे खाने खाली हो जाएँगे, और दिल, हिंट और घड़ी फिर से शुरू होंगे।
+All squares are cleared. The clock keeps running and earlier mistakes still count, so the daily result stays fair.|सारे खाने खाली हो जाएँगे। घड़ी चलती रहेगी और पहले की गलतियाँ भी गिनी जाएँगी, ताकि दैनिक नतीजा सबके लिए बराबर रहे।
+Also in progress|ये भी अधूरी हैं
+Another life costs {0} golden stars, and you have {1}.|एक और जीवन {0} सुनहरे सितारों में मिलता है, और आपके पास {1} हैं।
+Another life costs {0} golden stars. You have {1}.|एक और जीवन {0} सुनहरे सितारों में मिलता है। आपके पास {1} हैं।
+Any difficulty|कोई भी कठिनाई
+Back|वापस
+Back to collection|संग्रह पर वापस
+Back to puzzles|पहेलियों पर वापस
+Back to settings|सेटिंग पर वापस
+Back to the start of the game|खेल की शुरुआत पर वापस
+Beginner master|शुरुआती उस्ताद
+Big canvas|बड़ा कैनवास
+Bird on a string|तार पर चिड़िया
+Board|बोर्ड
+Bright kite|चमकीली पतंग
+Burgundy|बरगंडी
+Candy cane|कैंडी की छड़ी
+Celebration cake|जश्न का केक
+Challenges|चुनौतियाँ
+Choose another puzzle|दूसरी पहेली चुनें
+Christmas Workshop|क्रिसमस कार्यशाला
+Christmas stocking|क्रिसमस का मोज़ा
+Christmas tree|क्रिसमस का पेड़
+Christmas workshop|क्रिसमस कार्यशाला
+City tour|शहर की सैर
+Classic black|क्लासिक काला
+Coming next|आगे आने वाले
+Complete a special event|कोई एक खास इवेंट पूरा करें
+Continue|जारी रखें
+Continue for {0} golden stars|{0} सुनहरे सितारे देकर जारी रखें
+Continue with an extra life|अतिरिक्त जीवन के साथ जारी रखें
+Daily puzzle|दैनिक पहेली
+Dark mode|डार्क मोड
+Dark navy|गहरा नेवी
+Difficulty, mode, hints, mistakes and lost rounds are counted since the update of December 2026.|कठिनाई, मोड, हिंट, गलतियाँ और हारी बाज़ियाँ दिसंबर 2026 के अपडेट से गिनी जा रही हैं।
+Diwali Lights|दिवाली की रोशनी
+Door wreath|दरवाज़े की माला
+Each achievement also brings {0} golden stars, once.|हर उपलब्धि एक बार {0} सुनहरे सितारे भी देती है।
+Earn 300 rating stars|300 रेटिंग सितारे कमाएँ
+Event completed|इवेंट पूरा
+Every puzzle comes with {0} hints. One more costs {1} golden stars. You have {2}.|हर पहेली में {0} हिंट मिलते हैं। एक और हिंट {1} सुनहरे सितारों का है। आपके पास {2} हैं।
+Every puzzle has three hints. A hint explains a step before it shows it.|हर पहेली में तीन हिंट हैं। हिंट पहले कारण समझाता है, फिर खाने दिखाता है।
+Everyday life|रोज़मर्रा की चीज़ें
+Exit game|खेल से बाहर जाएँ
+Expert master|विशेषज्ञ उस्ताद
+Festival of kites|पतंगों का त्योहार
+Festivals of India|भारत के त्योहार
+Fill a square that belongs to a block. Mark one that stays empty with a cross. Drag to mark a whole row or column.|जो खाना समूह का है उसे भरें। जो खाली रहेगा उस पर क्रॉस लगाएँ। पूरी पंक्ति या स्तंभ के लिए उँगली खींचें।
+Find 100 golden stars|100 सुनहरे सितारे खोजें
+Find 15 golden stars|15 सुनहरे सितारे खोजें
+Fireworks|आतिशबाज़ी
+First puzzle|पहली पहेली
+First sunrise|पहला सूर्योदय
+Fit|पूरा दिखाएँ
+Flame flower|टेसू का फूल
+Follow the numbers, find the picture|अंकों के पीछे चलें, चित्र खोजें
+Food and sweets|खाना और मिठाइयाँ
+Full screen while playing|खेलते समय पूरी स्क्रीन
+Game|खेल
+Game over|खेल खत्म
+Get a hint for {0} golden stars|{0} सुनहरे सितारे देकर हिंट लें
+Giant wheel|बड़ा झूला
+Gingerbread man|जिंजरब्रेड गुड्डा
+Golden frames|सुनहरे फ़्रेम
+Golden star collector|सुनहरे सितारों के संग्राहक
+Golden star found.|सुनहरा सितारा मिला।
+Golden stars|सुनहरे सितारे
+Golden stars hide in the puzzles. They pay for hints, lives, themes and events.|पहेलियों में सुनहरे सितारे छिपे हैं। इनसे हिंट, जीवन, थीम और इवेंट मिलते हैं।
+Golden stars pay for hints, lives, themes and events|सुनहरे सितारों से हिंट, जीवन, थीम और इवेंट मिलते हैं
+Golden stars wait in some squares. Settle the square to collect the star. They pay for hints, lives, themes and events.|कुछ खानों में सुनहरे सितारे हैं। खाना सही सुलझाएँ और सितारा पाएँ। इनसे हिंट, जीवन, थीम और इवेंट मिलते हैं।
+Graphite|ग्रेफ़ाइट
+Guest of honour|खास मेहमान
+Gujiya sweet|गुजिया
+Hand of colour|रंग वाला हाथ
+Have a look|देखें
+Hearts left|बचे दिल
+Highlight completed lines|पूरी लाइनें दिखाएँ
+Hints used|लिए गए हिंट
+Holi|होली
+Holi colours|होली के रंग
+How to open it|यह कैसे खुलेगा
+How to play|कैसे खेलें
+In Classic, Race and Relaxed: marks a wrong square at once and counts it as a mistake.|क्लासिक, रेस और आराम मोड में: गलत खाना तुरंत दिखाता है और उसे गलती गिनता है।
+Indian objects|भारतीय चीज़ें
+Kite Festival|पतंग उत्सव
+Kite with a tail|पूँछ वाली पतंग
+Large clue numbers|बड़े अंक
+Learn it in a minute|एक मिनट में सीखें
+Left-handed controls|बाएँ हाथ के बटन
+Lesson {0}|पाठ {0}
+Level {0}|लेवल {0}
+{0} puzzles|{0} पहेलियाँ
+Midnight clock|आधी रात की घड़ी
+Mistakes|गलतियाँ
+mistakes|गलतियाँ
+Monsoon|बरसात
+Monsoon Adventure|बरसात का सफ़र
+Monuments|स्मारक
+Nature and animals|प्रकृति और जानवर
+New Year|नया साल
+New calendar|नया कैलेंडर
+New game|नया खेल
+New today, the same for everyone|आज की नई, सबके लिए एक जैसी
+New year|नया साल
+New year night|नए साल की रात
+New: 30×30 levels, picture collections, special events and four festival postcards.|नया: 30×30 लेवल, चित्र संग्रह, खास इवेंट और त्योहारों के चार पोस्टकार्ड।
+Next puzzle|अगली पहेली
+No hearts, no clock to see and no time bonus.|न दिल, न घड़ी, न समय का बोनस।
+No hearts. Finish before the time runs out.|दिल नहीं हैं। समय खत्म होने से पहले पूरा करें।
+No hearts. The clock counts up, and Check finds wrong squares.|दिल नहीं हैं। घड़ी चलती है, और जाँच गलत खाने ढूँढती है।
+No hints|बिना हिंट
+No hints left|हिंट खत्म
+No line gives a certain step right now.|अभी किसी लाइन से पक्का कदम नहीं निकलता।
+No mistakes|बिना गलती
+Now|अभी
+Ocean and summer holidays|समुद्र और गर्मी की छुट्टियाँ
+On the road|सड़क पर
+Open for {0} golden stars|{0} सुनहरे सितारे देकर खोलें
+Open the event|इवेंट खोलें
+Painted cow|रंगी हुई गाय
+Party hat|पार्टी टोपी
+Party horn|पार्टी का भोंपू
+Perfect solver|बेदाग खिलाड़ी
+Picture album|चित्र एल्बम
+Picture collections|चित्र संग्रह
+Picture collector|चित्र संग्राहक
+Piece {0} of 9|9 में से भाग {0}
+Plate of colours|रंगों की थाली
+Play {0}, level {1}|{0} खेलें, लेवल {1}
+Postcard, {0} of 9|पोस्टकार्ड, 9 में से {0}
+Pot of colour|रंग की मटकी
+Progress|प्रगति
+Puzzle completed!|पहेली पूरी!
+Rajasthan Festival|राजस्थान उत्सव
+Red cap|लाल टोपी
+Reduced motion|कम हलचल
+Reindeer|रेनडियर
+Replay|फिर खेलें
+Restart puzzle|पहेली फिर से शुरू करें
+Rooftop house|छत वाला घर
+Saved. You find it under Picture collections.|सहेजा गया। यह चित्र संग्रह में मिलेगा।
+See the challenges|चुनौतियाँ देखें
+Sesame sweets|तिल के लड्डू
+Share result|नतीजा भेजें
+Show errors|गलतियाँ दिखाएँ
+Show timer|घड़ी दिखाएँ
+Solve 25 puzzles without a mistake|25 पहेलियाँ बिना गलती हल करें
+Solve 50 Beginner puzzles|50 शुरुआती पहेलियाँ हल करें
+Solve 500 puzzles|500 पहेलियाँ हल करें
+Solve a puzzle of 20×20 or larger|20×20 या उससे बड़ी पहेली हल करें
+Solve all nine pictures of the card while the event is on. You win its medal, {0} golden stars and an achievement. Four cards only open with their event.|इवेंट के दिनों में कार्ड के सभी नौ चित्र हल करें। आपको पदक, {0} सुनहरे सितारे और एक उपलब्धि मिलेगी। चार कार्ड अपने इवेंट पर ही खुलते हैं।
+Solved 20 of the earlier colour levels|पुराने 20 रंगीन लेवल हल किए
+Solved for today|आज की हल हो गई
+Solved in {0}|{0} में हल
+Space Week|अंतरिक्ष सप्ताह
+Sparkler|फुलझड़ी
+Special events|खास इवेंट
+Speed solver|तेज़ खिलाड़ी
+Splash of colour|रंग की बौछार
+Start the lessons|पाठ शुरू करें
+Sugar cane|गन्ना
+Summer Holiday|गर्मी की छुट्टियाँ
+The finished board|पूरा बोर्ड
+The levels with several colours have ended. Their stars and records stay in your account.|कई रंगों वाले लेवल अब बंद हैं। उनके सितारे और रिकॉर्ड आपके खाते में रहेंगे।
+The numbers are blocks of filled squares, in this order, with at least one gap between them.|अंक भरे हुए खानों के समूह हैं, इसी क्रम में, और उनके बीच कम से कम एक खाली खाना होता है।
+The numbers tell you which squares to fill. A first lesson takes one minute.|अंक बताते हैं कि कौन से खाने भरने हैं। पहला पाठ एक मिनट का है।
+The picture is now in your album.|चित्र अब आपके एल्बम में है।
+The squares were too small for a finger, so the board came closer.|खाने उँगली के लिए छोटे थे, इसलिए बोर्ड पास आ गया।
+Theme|थीम
+These nine pictures open by themselves from {0} to {1}. You can also open them now, for good, with {2} golden stars. You have {3}.|ये नौ चित्र {0} से {1} तक अपने आप खुलते हैं। इन्हें अभी हमेशा के लिए {2} सुनहरे सितारे देकर भी खोल सकते हैं। आपके पास {3} हैं।
+This card belongs to a special event.|यह कार्ड एक खास इवेंट का है।
+This extra theme costs {0} golden stars. You have {1}.|यह अतिरिक्त थीम {0} सुनहरे सितारों की है। आपके पास {1} हैं।
+This square belongs to the picture.|यह खाना चित्र का हिस्सा है।
+This square stays empty.|यह खाना खाली रहेगा।
+Thread reel|चरखी
+Three hearts|तीन दिल
+Three hearts are now the usual way to play. Classic and Relaxed are still there under New game.|अब सामान्य तरीका तीन दिल वाला है। क्लासिक और आराम मोड "नया खेल" में मौजूद हैं।
+Three-star solver|तीन सितारा खिलाड़ी
+Today's picture is hidden|आज का चित्र छिपा है
+Toy train|खिलौना रेल
+Two bells|दो घंटियाँ
+Two fingers zoom and move the board. No puzzle ever needs a guess.|दो उँगलियों से बोर्ड बड़ा करें और सरकाएँ। किसी पहेली में अंदाज़ा नहीं लगाना पड़ता।
+Village life|गाँव का जीवन
+Water balloons|पानी के गुब्बारे
+Water squirter|पिचकारी
+Way of playing|खेलने का तरीका
+Weekly challenge|हफ़्ते की चुनौती
+Which picture is next?|अगला चित्र कौन सा?
+Wildlife Week|वन्यजीव सप्ताह
+Winter|सर्दी
+Winter Wonderland|सर्दियों की दुनिया
+Winter bonfire|सर्दी का अलाव
+Winter sun|सर्दी की धूप
+With three hearts, a wrong square or cross costs a heart. The first extra life is free.|तीन दिल मोड में गलत खाने या क्रॉस पर एक दिल कम होता है। पहला अतिरिक्त जीवन मुफ़्त है।
+You have no hearts left.|आपके दिल खत्म हो गए।
+You have the medal of this event.|इस इवेंट का पदक आपके पास है।
+Your finished puzzles are safe. Choose a new one below.|आपकी पूरी की हुई पहेलियाँ सुरक्षित हैं। नीचे से नई चुनें।
+Your first extra life in this puzzle is free.|इस पहेली में पहला अतिरिक्त जीवन मुफ़्त है।
+Your levels, stars, pictures and streak are all here.|आपके लेवल, सितारे, चित्र और लगातार दिन सब सुरक्षित हैं।
+Your medals|आपके पदक
+Your puzzle is waiting|आपकी पहेली इंतज़ार में है
+collections finished|पूरे संग्रह
+golden star|सुनहरा सितारा
+golden stars|सुनहरे सितारे
+golden stars found|मिले सुनहरे सितारे
+hints used|लिए गए हिंट
+in {0} day|{0} दिन बाद
+in {0} days|{0} दिन बाद
+postcards finished|पूरे पोस्टकार्ड
+rating stars|रेटिंग सितारे
+rounds lost|हारी बाज़ियाँ
+streak now / longest|लगातार: अभी / सबसे लंबा
+{0} hidden pictures in {1} collections. A picture shows its colours when you solve it. You have found {2}.|{1} संग्रहों में {0} छिपे चित्र। हल करने पर चित्र अपने रंग दिखाता है। आपने {2} खोजे हैं।
+{0} left|{0} बाकी
+{0} of {1} golden stars found|{1} में से {0} सुनहरे सितारे मिले
+First picture|पहला चित्र
+Pure logic|शुद्ध तर्क
+Full album|पूरा एल्बम
+Painter|चित्रकार
+Wish you were here|काश आप यहाँ होते
+Letter rack|चिट्ठियों का रैक
+Golden frame|सुनहरा फ़्रेम
+Day by day|दिन-ब-दिन
 `);

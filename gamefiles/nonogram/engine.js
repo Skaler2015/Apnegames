@@ -1,5 +1,5 @@
 /* Nonogram for Apne Games: the rules, the solver, the level maker, the difficulty rating, the hints and the first album.
-   Square values: 0 open, 1 filled, 2 crossed, 3 and 4 a second and a third colour. A clue of a one-colour puzzle is a list of lengths, of a colour puzzle a list of [length, colour].
+   Square values: 0 open, 1 filled, 2 crossed. A clue is a list of lengths.
    A level is the same puzzle for everybody. levels.js (made by tools/make_nono_levels.js) says which attempt of the generator makes level n, so that no two levels are the same picture, not even turned or mirrored. */
 (() => {
   'use strict';
@@ -7,8 +7,7 @@
   /* ---------- rules ---------- */
   const rng = seed => () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
   const runs = line => { const r = []; let k = 0; for (const v of line) { if (v === 1) k++; else if (k) { r.push(k); k = 0; } } if (k) r.push(k); return r.length ? r : [0]; };
-  /* Runs of one colour need a gap between them, runs of different colours may touch. */
-  const runs3 = line => { const r = []; let last = 0; for (const v of line) { const f = fillOf(v); if (f && f === last) r[r.length - 1][0]++; else if (f) r.push([1, f]); last = f; } return r; };
+  /* The line solver works with [length, value] pairs. */
   const pairs = clue => typeof clue[0] === 'number' ? clue[0] ? clue.map(v => [v, 1]) : [] : clue;
 
   /* ---------- one line ----------
@@ -38,7 +37,7 @@
 
   /* ---------- whole grids ---------- */
   const lines = (sol, n, f) => ({ r: range(n).map(r => f(sol.slice(r * n, r * n + n))), c: range(n).map(c => f(range(n).map(r => sol[r * n + c]))) });
-  const clues = (sol, n) => lines(sol, n, runs), clues3 = (sol, n) => lines(sol, n, runs3);
+  const clues = (sol, n) => lines(sol, n, runs);
   const cellsOf = (k, n) => range(n).map(i => k < n ? k * n + i : i * n + k - n), clueOf = (cl, k, n) => k < n ? cl.r[k] : cl.c[k - n];
   /* Line logic until nothing changes: only lines that got a new square are looked at again. null: the clues contradict each other. Squares that stay 0 cannot be found by line logic. */
   const solve = (cl, n, start) => {
@@ -50,12 +49,11 @@
     }
     return g;
   };
-  const solve3 = solve;
   /* Checks a puzzle that did not come from this file. Returns { ok, code, ... }: size, clue, sum, clash (impossible), many (needs a guess). */
   const validate = (cl, n) => {
     if (!Number.isInteger(n) || n < 2 || n > 30 || !Array.isArray(cl?.r) || !Array.isArray(cl?.c) || cl.r.length !== n || cl.c.length !== n) return { ok: false, code: 'size' };
     const total = {}; for (let k = 0; k < 2 * n; k++) {
-      const c = clueOf(cl, k, n), bad = { ok: false, code: 'clue', line: k }; if (!Array.isArray(c)) return bad; const p = pairs(c); if (p.some(x => !Array.isArray(x) || !Number.isInteger(x[0]) || x[0] < 1 || x[0] > n || ![1, 3, 4].includes(x[1]))) return bad;
+      const c = clueOf(cl, k, n), bad = { ok: false, code: 'clue', line: k }; if (!Array.isArray(c)) return bad; const p = pairs(c); if (p.some(x => !Array.isArray(x) || !Number.isInteger(x[0]) || x[0] < 1 || x[0] > n || x[1] !== 1)) return bad;
       if (p.reduce((a, x, i) => a + x[0] + (i && p[i - 1][1] === x[1] ? 1 : 0), 0) > n) return bad; for (const x of p) total[x[1]] = (total[x[1]] || 0) + (k < n ? x[0] : -x[0]);
     }
     if (Object.values(total).some(Boolean)) return { ok: false, code: 'sum' }; const g = solve(cl, n); if (!g) return { ok: false, code: 'clash' };
@@ -89,17 +87,6 @@
   const make = (n, level, gen = 2, from = 0) => {
     const known = gen > 1 ? hint(n, level) : null; if (known !== null) { const p = draft(n, level, known); if (p) return { ...p, tries: 1 }; }
     for (let t = from; t < from + CAP; t++) { const p = draft(n, level, t); if (good(p)) return { ...p, t, tries: t + 1 }; } return spare(n);
-  };
-  /* A colour level: a level shape whose parts are painted in two or three colours */
-  const draft3 = (level, t) => {
-    const n = 10, many = level % 2 ? 2 : 3, R = rng(77003 + level * 6151 + t * 92821), base = make(n, 5000 + level * 40 + t, 1).sol, sym = base.every((v, i) => v === base[Math.floor(i / n) * n + n - 1 - i % n]);
-    const spots = Array.from({ length: many * 2 }, (_, i) => [R() * n, R() * (sym ? n / 2 : n), [1, 3, 4][i % many]]);
-    const g = base.map((v, i) => { if (!v) return 0; const r = Math.floor(i / n), c = sym ? Math.min(i % n, n - 1 - i % n) : i % n; return spots.reduce((a, s) => { const d = (s[0] - r) ** 2 + (s[1] - c) ** 2; return d < a[0] ? [d, s[2]] : a; }, [1e9, 1])[1]; });
-    return Math.min(...[1, 3, 4].slice(0, many).map(k => g.filter(v => v === k).length)) < 8 ? null : { sol: g, cl: clues3(g, n) };
-  };
-  const make3 = (level, gen = 2, from = 0) => {
-    const known = gen > 1 ? hint('color', level) : null; if (known !== null) { const p = draft3(level, known); if (p) return { ...p, tries: 1 }; }
-    for (let t = from; t < from + CAP; t++) { const p = draft3(level, t); if (good(p)) return { ...p, t, tries: t + 1 }; } const p = spare(10); return { ...p, cl: clues3(p.sol, 10) };
   };
   /* did this level get another picture in the second generator? */
   const moved = (kind, level) => !!DATA()[kind]?.x?.includes(level);
@@ -139,15 +126,16 @@
       if (!list.length) return null; const low = Math.min(...list.map(x => x[0])), cut = low < 4 ? 3 : low < 6 ? 5 : 6, now = list.filter(x => x[0] <= cut); rounds++; if (now.length < 3) narrow++;
       for (const [, idx, w] of now) for (const i of w.cells) if (!g[idx[i]]) { g[idx[i]] = w.now[i]; left--; work += COST[w.tech]; used[w.tech] = (used[w.tech] || 0) + 1; if (rounds === 1) start++; }
     }
-    if (left) return null; const P = C.map(pairs), many = P.reduce((a, c) => a + c.length, 0) / (2 * n), fill = P.slice(0, n).flat().reduce((a, x) => a + x[0], 0) / (n * n), colours = new Set(P.flat().map(x => x[1])).size;
-    /* size, reasons, rounds, how much is given away at the start, many small runs, few ways to go on, colours */
-    const score = Math.round((Math.log2(n / 5) * 21 + (work / (n * n) - 1) * 17 + rounds * 1.7 + (1 - start / (n * n)) * 18 + (many - 1) * 5 + narrow / rounds * 9 + (colours - 1) * 3 + Math.max(0, .55 - fill) * 20) * 10) / 10;
-    return { score, level: rank(score), rounds, start: start / (n * n), fill, runs: many, used, colours };
+    if (left) return null; const P = C.map(pairs), many = P.reduce((a, c) => a + c.length, 0) / (2 * n), fill = P.slice(0, n).flat().reduce((a, x) => a + x[0], 0) / (n * n);
+    /* size, reasons, rounds, how much is given away at the start, many small runs, few ways to go on */
+    const score = Math.round((Math.log2(n / 5) * 21 + (work / (n * n) - 1) * 17 + rounds * 1.7 + (1 - start / (n * n)) * 18 + (many - 1) * 5 + narrow / rounds * 9 + Math.max(0, .55 - fill) * 20) * 10) / 10;
+    return { score, level: rank(score), rounds, start: start / (n * n), fill, runs: many, used };
   };
   const STEPS = [16, 32, 54, 76, 100], rank = s => STEPS.filter(x => s >= x).length;
   const rating = (kind, level) => { const s = DATA()[kind]?.d; return s && level <= s.length ? +s[level - 1] : null; };
   /* ---------- pictures: drawn for Apne Games, each one checked to be solvable by line logic ---------- */
-  /* # is the main colour, a and b are the second and third. */
+  /* Every sign except the dot is a filled square. The signs and the list behind a picture only colour it once it is solved:
+     the main colour, the colours of a and b, and areas [first row, first column, last row, last column, colour]. */
   const PICS = [
     ['diya', 'Diya', `
 ....#.....
@@ -159,7 +147,7 @@
 ##########
 .########.
 ..######..
-...####...`],
+...####...`, ['#a8572a'], [[0, 0, 4, 9, '#f2901e'], [2, 4, 3, 5, '#ffd76a']]],
     ['kite', 'Kite', `
 ....##....
 ...####...
@@ -170,7 +158,7 @@
 ....##....
 .....#....
 ....##....
-.....###..`],
+.....###..`, ['#d63a3f'], [[0, 5, 6, 9, '#f2b01e'], [7, 0, 9, 9, '#76818f']]],
     ['mango', 'Mango', `
 ...####...
 .#####....
@@ -181,7 +169,7 @@
 ##########
 ##########
 ##########
-.#######..`],
+.#######..`, ['#f2b01e'], [[4, 0, 9, 2, '#ee8420'], [0, 0, 1, 9, '#35a35a'], [2, 0, 2, 9, '#8b5a34']]],
     ['chai', 'Cup of chai', `
 ...#..#...
 ...#..#...
@@ -192,7 +180,7 @@
 ##########
 ########..
 .######...
-##########`],
+##########`, ['#c2543a'], [[0, 0, 1, 9, '#9fb0bb'], [3, 0, 3, 7, '#dba36b'], [9, 0, 9, 9, '#8b5a34']]],
     ['umbrella', 'Umbrella', `
 ....##....
 ..######..
@@ -203,7 +191,7 @@
 ....#.....
 ....#.....
 .#..#.....
-.####.....`],
+.####.....`, ['#2f78d4'], [[0, 2, 4, 3, '#f2b01e'], [0, 6, 4, 7, '#f2b01e'], [5, 0, 9, 9, '#7a4a2b']]],
     ['fish', 'Fish', `
 ..####....
 .######..#
@@ -214,7 +202,7 @@
 .######.##
 ..####...#
 ...##.....
-...#......`],
+...#......`, ['#ee8420'], [[0, 8, 8, 9, '#d63a3f'], [8, 0, 9, 7, '#d63a3f'], [3, 3, 5, 4, '#ffc45c']]],
     ['bell', 'Temple bell', `
 ....##....
 ...#..#...
@@ -225,7 +213,7 @@
 .########.
 ##########
 ....##....
-....##....`],
+....##....`, ['#e0a32a'], [[0, 0, 1, 9, '#8b5a34'], [7, 0, 7, 9, '#b87900'], [8, 0, 9, 9, '#8b5a34']]],
     ['house', 'House', `
 ....##..#.
 ...######.
@@ -236,7 +224,7 @@
 .##..###..
 .##..#.#..
 .##..###..
-.##..###..`],
+.##..###..`, ['#dba36b'], [[0, 0, 4, 9, '#c5313c'], [0, 8, 1, 8, '#76818f']]],
     ['cat', 'Cat', `
 #...#.....
 #####....#
@@ -247,7 +235,7 @@
 .#######..
 .#######..
 .##...##..
-.##...##..`],
+.##...##..`, ['#ee8420'], [[1, 8, 4, 9, '#c96a12'], [5, 3, 8, 5, '#ffc45c']]],
     ['boat', 'Sailing boat', `
 ....#.....
 ....##....
@@ -258,7 +246,7 @@
 ....#.....
 ##########
 .########.
-..######..`],
+..######..`, ['#8b5a34'], [[0, 0, 5, 3, '#d63a3f'], [0, 5, 5, 9, '#2f78d4'], [0, 4, 6, 4, '#5b3a22']]],
     ['elephant', 'Elephant', `
 ...............
 ....#######....
@@ -274,7 +262,7 @@
 ##.###.####....
 .#.###..###....
 .#.###..###....
-##.###..###....`],
+##.###..###....`, ['#76818f'], [[1, 5, 4, 9, '#d63a3f'], [5, 5, 5, 9, '#f2b01e']]],
     ['auto', 'Auto rickshaw', `
 ...............
 ...#########...
@@ -290,7 +278,7 @@
 ##...#####...##
 #.###.###.###.#
 ..###.....###..
-..###.....###..`],
+..###.....###..`, ['#f2b01e'], [[0, 0, 6, 14, '#1f7a4a'], [11, 2, 14, 5, '#2b2733'], [11, 9, 14, 12, '#2b2733']]],
     ['butterfly', 'Butterfly', `
 ....#.....#....
 ....##...##....
@@ -306,7 +294,7 @@
 ..##.##.##.##..
 ..#####.#####..
 ...###...###...
-....#.....#....`],
+....#.....#....`, ['#7b44b4'], [[8, 0, 14, 14, '#e0558f'], [0, 4, 1, 10, '#2b2733'], [2, 7, 13, 7, '#2b2733']]],
     ['camel', 'Camel', `
 .###...........
 ####....##.....
@@ -322,7 +310,7 @@
 .....#....#..#.
 .....#....#..#.
 .....#....#..#.
-.....##...##.##`],
+.....##...##.##`, ['#d39a5c'], [[2, 7, 4, 10, '#d63a3f'], [5, 4, 5, 11, '#f2b01e'], [14, 0, 14, 14, '#7a4a2b']]],
     ['owl', 'Owl', `
 .#...........#.
 .###.......###.
@@ -338,7 +326,7 @@
 ###..#.#.#..###
 .###.#####.###.
 ..###########..
-....###.###....`],
+....###.###....`, ['#8b5a34'], [[9, 4, 13, 10, '#dba36b'], [6, 7, 7, 7, '#ee8420'], [14, 0, 14, 14, '#ee8420']]],
     ['train', 'Steam engine', `
 ..###..........
 ....###........
@@ -354,7 +342,7 @@
 ###############
 #.##.###.##.##.
 .####.#.####...
-..##.....##....`],
+..##.....##....`, ['#1f6b46'], [[0, 0, 3, 6, '#9fb0bb'], [3, 9, 5, 14, '#d63a3f'], [12, 0, 14, 14, '#2b2733']]],
     ['tree', 'Banyan tree', `
 .....#####.....
 ...#########...
@@ -370,7 +358,7 @@
 .#....###....#.
 .#...#####...#.
 ....#######....
-###############`],
+###############`, ['#35a35a'], [[6, 0, 14, 14, '#8b5a34'], [6, 0, 6, 14, '#1f6b46'], [14, 0, 14, 14, '#1f6b46']]],
     ['rocket', 'Rocket', `
 .......#.......
 ......###......
@@ -386,7 +374,7 @@
 .#############.
 ####.#####.####
 ###...###...###
-.......#.......`],
+.......#.......`, ['#8595a5'], [[0, 0, 3, 14, '#d63a3f'], [9, 0, 13, 3, '#d63a3f'], [9, 11, 13, 14, '#d63a3f'], [14, 0, 14, 14, '#f2b01e']]],
     ['rose', 'Rose', `
 ..####....
 .######...
@@ -464,6 +452,9 @@ bbbbbbbbbbbbbbb
 .bbbbbbbbbbbbb.
 ...bbb...bbb...`, ['#c2347f','#d98a00','#0b7f5f']]
   ];
-  const art = PICS.map(([id, name, t, pal]) => { const sol = [...t.replace(/\s/g, '')].map(c => ({ '.': 0, '#': 1, a: 3, b: 4 })[c]), n = Math.sqrt(sol.length), color = sol.some(v => v > 2); return { id, name, n, color, pal, sol, cl: color ? clues3(sol, n) : clues(sol, n) }; });
-  window.ApneNonogramRules = { make, make3, draft, solve, solve3, validate, clues, clues3, lineLogic, logic3, runs, runs3, pairs, print, turns, why, arrange, analyse, rating, moved, NAMES, TECH, STEPS, CAP, art };
+  const art = PICS.map(([id, name, t, pal, areas = []]) => {
+    const l = [...t.replace(/\s/g, '')], n = Math.sqrt(l.length), sol = l.map(c => +(c !== '.')), paint = l.map(c => c === '.' ? '' : pal[{ '#': 0, a: 1, b: 2 }[c]]);
+    for (const [r0, c0, r1, c1, col] of areas) for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) if (sol[r * n + c]) paint[r * n + c] = col; return { id, name, n, sol, paint, cl: clues(sol, n) };
+  });
+  window.ApneNonogramRules = { make, draft, solve, validate, clues, lineLogic, logic3, runs, pairs, print, turns, why, arrange, analyse, rating, moved, NAMES, TECH, STEPS, CAP, art };
 })();

@@ -14,16 +14,16 @@ function nono_api(array $in): never {
 }
 
 /* ---------- results ---------- */
-/** The table exists once tools/migrations/nonogram-3.sql has been run. */
+/** The table exists once tools/migrations/nonogram-4.sql has been run. */
 function nono_ready(): bool { return setting('nonogram_solves') === '1'; }
 /** Is this the solution of that puzzle, and does the puzzle belong to this kind of round? Returns its difficulty 0 to 5, or null. */
 function nono_check(mixed $p, string $v): ?int {
-    if (!is_array($p) || !is_string($id = $p['p'] ?? null) || !is_string($g = $p['g'] ?? null) || strlen($g) > 625 || !preg_match('/^[0134]+$/', $g) || !preg_match('/^(5|10|15|20|25|c|p|d|w)-([a-z0-9-]{1,20})$/', $id, $m)) return null;
+    if (!is_array($p) || !is_string($id = $p['p'] ?? null) || !is_string($g = $p['g'] ?? null) || strlen($g) > 900 || !preg_match('/^[01]+$/', $g) || !preg_match('/^(5|10|15|20|25|30|p|d|w)-([a-z0-9-]{1,20})$/', $id, $m)) return null;
     static $D = null; $D ??= require APP . '/data/nono_levels.php'; $h = substr(hash('sha256', $g), 0, 8); [, $k, $x] = $m; $at = fn(string $s, int $i) => $i >= 0 && ($q = substr($s, $i * 8, 8)) !== '' && hash_equals($q, $h);
     if ($k === 'p') return $v === 'picture' && isset($D['pics'][$x]) && hash_equals($D['pics'][$x], $h) ? (int)$D['pd'][$x] : null;
     if ($k === 'w') { if ($v !== '15' || !nono_day($x) || $x > today() || date('N', strtotime($x)) !== '1') return null; return $at($D['weeks'], (int)round((strtotime("$x 12:00:00 UTC") - strtotime('2025-12-29 12:00:00 UTC')) / 604800)) ? 5 : null; }
     if ($k === 'd') { if ($v !== '10' || !nono_day($x) || $x >= today() || $x < nono_first()) return null; return hash_equals(NonogramMaker::make($x)['sol'], $g) ? 5 : null; }
-    $kind = $k === 'c' ? 'color' : $k; $l = ctype_digit($x) ? (int)$x : 0; return $v === $kind && $l > 0 && $at($D['sol'][$kind], $l - 1) ? (int)$D['d'][$kind][$l - 1] : null;
+    $l = ctype_digit($x) ? (int)$x : 0; return $v === $k && $l > 0 && $at($D['sol'][$k], $l - 1) ? (int)$D['d'][$k][$l - 1] : null;
 }
 /** The score by the rules of the game: base, a tenth more for each step of difficulty, a bonus for time, a tenth less for each hint or mistake. */
 function nono_score(string $v, int $d, int $sec, int $bad): int { [$b0, $l] = NONO_POINTS[$v]; $b = $b0 * (1 + $d * .1); return (int)max(10, $b + max(0, $l - $sec) - $bad * $b * .1); }
@@ -50,9 +50,12 @@ function nono_merge(array $a, array $b): array {
     $del = $arr($a, 'del') + $arr($b, 'del'); $seen = $mine = []; foreach ([...$arr($b, 'mine'), ...$arr($a, 'mine')] as $m) if (is_array($m) && isset($m[0], $m[1]) && is_scalar($m[0]) && is_scalar($m[1])) { $k = $m[0] . $m[1]; if (!isset($del[$k]) && !isset($seen[$k]) && count($mine) < 40) { $seen[$k] = 1; $mine[] = $m; } } $r['mine'] = $mine;
     if ($old) return $r;
     $r['del'] = $del; $r['old'] = $best($arr($a, 'old'), $arr($b, 'old')); $done = $arr($a, 'done');
-    foreach ($arr($b, 'done') as $id => $y) { $x = $done[$id] ?? null; if (!is_array($y)) continue; if (!is_array($x)) { $done[$id] = $y; continue; } $t = array_filter([$num($x[1] ?? 0), $num($y[1] ?? 0)]); $d = array_filter([$x[2] ?? '', $y[2] ?? ''], 'is_string'); $d = array_filter($d); sort($d); $done[$id] = [max($num($x[0] ?? 0), $num($y[0] ?? 0)), $t ? min($t) : 0, $d[0] ?? '', max($num($x[3] ?? 0), $num($y[3] ?? 0)), max($num($x[4] ?? 0), $num($y[4] ?? 0))]; } $r['done'] = $done;
+    foreach ($arr($b, 'done') as $id => $y) { $x = $done[$id] ?? null; if (!is_array($y)) continue; if (!is_array($x)) { $done[$id] = $y; continue; } $t = array_filter([$num($x[1] ?? 0), $num($y[1] ?? 0)]); $d = array_filter([$x[2] ?? '', $y[2] ?? ''], 'is_string'); $d = array_filter($d); sort($d); $done[$id] = [max($num($x[0] ?? 0), $num($y[0] ?? 0)), $t ? min($t) : 0, $d[0] ?? '', max($num($x[3] ?? 0), $num($y[3] ?? 0)), max($num($x[4] ?? 0), $num($y[4] ?? 0)), !empty($x[5]) || !empty($y[5]) ? 1 : 0]; } $r['done'] = $done;
+    /* golden stars, what was bought with them, events, and rounds of the earlier colour levels */
+    $gs = array_filter($arr($a, 'gs'), 'is_int'); foreach ($arr($b, 'gs') as $id => $m) if (is_int($m)) $gs[$id] = ($gs[$id] ?? 0) | $m; foreach ($gs as $id => $_) if (!empty($done[$id][5])) unset($gs[$id]);
+    $r['gs'] = $gs; $r['sp'] = $best($arr($a, 'sp'), $arr($b, 'sp')); $r['un'] = $arr($a, 'un') + $arr($b, 'un'); $r['arc'] = $arr($b, 'arc') + $arr($a, 'arc'); $evt = $arr($b, 'evt'); foreach ($arr($a, 'evt') as $k => $d) if (!isset($evt[$k]) || (string)$d < (string)$evt[$k]) $evt[$k] = $d; $r['evt'] = $evt;
     $runs = $arr($a, 'runs'); foreach ($arr($b, 'runs') as $id => $y) if (!($num($runs[$id]['t'] ?? 0) > $num($y['t'] ?? 0))) $runs[$id] = $y; foreach ($runs as $id => $x) if ($num($done[$id][4] ?? 0) > $num($x['t'] ?? 0)) unset($runs[$id]);
-    $r['runs'] = $runs; $sa = $arr($a, 'st'); $sb = $arr($b, 'st'); $st = ['days' => $arr($sa, 'days'), 'diff' => $best(array_values($arr($sa, 'diff')), array_values($arr($sb, 'diff'))), 'modes' => $best($arr($sa, 'modes'), $arr($sb, 'modes'))]; foreach (['lost', 'hints', 'slips', 'perfect'] as $k) $st[$k] = max($num($sa[$k] ?? 0), $num($sb[$k] ?? 0));
+    $r['runs'] = $runs; $sa = $arr($a, 'st'); $sb = $arr($b, 'st'); $st = ['days' => $arr($sa, 'days'), 'diff' => $best(array_values($arr($sa, 'diff')), array_values($arr($sb, 'diff'))), 'modes' => $best($arr($sa, 'modes'), $arr($sb, 'modes'))]; foreach (['lost', 'hints', 'slips', 'perfect', 'clean'] as $k) $st[$k] = max($num($sa[$k] ?? 0), $num($sb[$k] ?? 0));
     foreach ($arr($sb, 'days') as $d => $y) $st['days'][$d] = is_array($y) ? $best($arr($st['days'], $d), $y) : [0, 0]; $r['st'] = $st;
     $ach = $arr($b, 'ach'); foreach ($arr($a, 'ach') as $k => $d) if (!isset($ach[$k]) || (string)$d < (string)$ach[$k]) $ach[$k] = $d; $r['ach'] = $ach;
     $A = $arr($a, 'mis'); $B = $arr($b, 'mis'); $mis = ['n' => max($num($A['n'] ?? 0), $num($B['n'] ?? 0))]; foreach (['d' => 'dd', 'w' => 'ww'] as $k => $box) { $x = (string)($A[$k] ?? ''); $y = (string)($B[$k] ?? ''); $mis[$k] = max($x, $y); $mis[$box] = $x === $y ? $best($arr($A, $box), $arr($B, $box)) : $arr($x > $y ? $A : $B, $box); } $r['mis'] = $mis;

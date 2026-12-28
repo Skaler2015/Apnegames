@@ -23,6 +23,6 @@ ob_start(); ?>
 document.querySelectorAll('[data-print]').forEach(b => b.onclick = () => { const s = [...document.querySelectorAll('.nset')]; s.forEach(x => x.classList.toggle('go', x.dataset.set === b.dataset.print)); print(); });
 addEventListener('beforeprint', () => document.querySelectorAll('.nans').forEach(d => { d.was = d.open; d.open = true; })); addEventListener('afterprint', () => { document.querySelectorAll('.nans').forEach(d => d.open = d.was); document.querySelectorAll('.nset').forEach(x => x.classList.remove('go')); });
 </script><?php endif;
-$og = ['color' => 'nonogram-color', 'pictures' => 'nonogram-pictures', 'maker' => 'nonogram-maker', 'printable' => 'nonogram-printable'][$key] ?? 'nonogram';
+$og = ['pictures' => 'nonogram-pictures', 'maker' => 'nonogram-maker', 'printable' => 'nonogram-printable'][$key] ?? 'nonogram';
 render(['title' => $x['title'], 'desc' => $x['meta'], 'nav' => 'games', 'ads' => true, 'image' => "/assets/og/$og.png", 'css' => ['assets/nonopages.css'],
     'ld' => [crumbs([['Home', '/'], ['Nonogram', '/games/nonogram'], [$x['name'], $p]]), ['@type' => 'WebPage', 'name' => $x['h1'], 'description' => $x['meta'], 'url' => url($p), 'inLanguage' => 'en', 'about' => ['@type' => 'VideoGame', 'name' => 'Nonogram', 'url' => url('/games/nonogram')]], ['@type' => 'FAQPage', 'mainEntity' => array_map(fn($q) => ['@type' => 'Question', 'name' => $q[0], 'acceptedAnswer' => ['@type' => 'Answer', 'text' => $q[1]]], $x['faq'])]]], ob_get_clean());

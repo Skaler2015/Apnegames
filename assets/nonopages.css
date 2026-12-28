@@ -1,8 +1,8 @@
 /* The pages below /games/nonogram and the row of links to them */
 .nhead{display:grid;gap:22px;margin-top:4px}.nhead .row{margin-top:16px;gap:12px}.nhead .fig{margin:0;justify-self:center;width:100%;max-width:380px}
 @media(min-width:800px){.nhead{grid-template-columns:minmax(0,1fr) 380px;gap:48px;align-items:center}.nhead:not(:has(.fig)){grid-template-columns:1fr}}
-.nsvg{display:block;width:100%;height:auto;background:#fff;border-radius:10px;padding:8px}.nsvg text{font:700 12.5px Figtree,sans-serif;text-anchor:middle;fill:#17231f}.nsvg .on{fill:#fff}
-.nsvg path{fill:none;stroke:#b9a6c4;stroke-width:1}.nsvg .b{stroke:#3f0d57;stroke-width:1.8}.nsvg .f{fill:#5a1073}.nsvg .c1{fill:#7a1f9c}.nsvg .c3{fill:#b45309}.nsvg .c4{fill:#0f7a5c}
+.nsvg{display:block;width:100%;height:auto;background:#fff;border-radius:10px;padding:8px}.nsvg text{font:700 12.5px Figtree,sans-serif;text-anchor:middle;fill:#17231f}
+.nsvg path{fill:none;stroke:#b9a6c4;stroke-width:1}.nsvg .b{stroke:#3f0d57;stroke-width:1.8}.nsvg .f{fill:#5a1073}
 .npage .article{margin-top:10px}.ntext h2{margin-top:26px}.ntext p,.ntext li{font-size:17px;line-height:1.65}.nset{padding-block:14px}
 .nsheet{display:grid;gap:18px;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));margin-top:12px}.nsheet.n5{grid-template-columns:repeat(auto-fill,minmax(145px,1fr))}.nsheet.n15,.nsheet.n20{grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr))}.nsheet p{font-weight:600;margin-bottom:6px}.nmark{display:none}.nans{margin-top:14px}
 @media print{
