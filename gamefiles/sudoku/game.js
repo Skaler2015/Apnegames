@@ -202,7 +202,7 @@
   let numK = '';
   const board = compact => `<div class="secs" role="group" aria-label="Sudoku sections">${Object.entries(TABS).map(([k, [t, i]]) => `<button type="button" data-sec="${k}" aria-pressed="${k === sec}">${ico(i)}<span>${t}</span></button>`).join('')}</div>${TABS[sec][2](compact)}`;
   const wire = (box, redraw, close) => box.onclick = e => {
-    const b = e.target.closest('button'); if (!b || b.disabled) return; const d = b.dataset, foc = q => box.querySelector(q)?.focus({ preventScroll: true }), go = f => { close?.(); f(); ui.root.scrollIntoView({ block: 'nearest' }); };
+    const b = e.target.closest('button'); if (!b || b.disabled) return; const d = b.dataset, foc = q => box.querySelector(q)?.focus({ preventScroll: true }), go = f => { close?.(); f(); ui.front({ block: 'nearest' }); };
     if (d.sec) { sec = d.sec; redraw(); foc(`[data-sec=${sec}]`); } else if (d.k) { prog.view = d.k; page = null; redraw(); foc(`[data-k=${d.k}]`); } else if (d.pg) { page = +d.pg; redraw(); foc('[data-pg]:not(:disabled)'); } else if (d.num) { numK = d.num; redraw(); foc(`[data-num=${d.num}]`); }
     else if (d.mon) { const [y, m] = month.split('-').map(Number); month = new Date(Date.UTC(y, m - 1 + +d.mon, 1)).toISOString().slice(0, 7); redraw(); foc(`[data-mon="${d.mon}"]:not(:disabled),[data-mon]:not(:disabled)`); } else if (d.month) { month = d.month; redraw(); foc('[data-sec=days]'); }
     else if (d.lv) go(() => begin(prog.view, { no: +d.lv })); else if (d.day) go(() => beginDay(d.day)); else if (d.tut) go(learn); else if (d.tech) go(() => school(d.tech)); else if (d.own) go(() => { if (side) leaveSide(); beginOwn([...prog.mine[+d.own]].map(Number)); }); else if (d.send) sendOwn(prog.mine[+d.send]); else if (d.trip) picture(+d.trip);

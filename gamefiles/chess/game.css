@@ -99,3 +99,6 @@
 @media(orientation:landscape) and (min-height:521px) and (max-height:820px){.chs .board{padding:12px 16px 12px 8px;gap:10px 16px}.chs .coach{font-size:15.5px}}
 @media(orientation:landscape) and (max-height:520px){.shell.chs:not(.full) .bar b.long{font-size:12px}.shell.chs .bar .ib,.shell.chs .bar button{min-height:44px}.chs .reel [data-mark],.chs .reel [data-turn]{display:none}.chs.told .up:not(:has(time)){display:none}.chs.told .coach{grid-area:1/2/4/3}.chs.told:has(time) .coach{grid-area:2/2}}
 @media(min-width:1100px){.chs .coach,.chs .side,.chs .reel{max-width:max(var(--s,300px),420px)}}
+/* phone held sideways: the board takes the whole height, the cards get what is left */
+@media(orientation:landscape) and (max-height:520px){.shell.chs .board{grid-template-columns:minmax(0,1fr) clamp(184px,calc(100% - 100svh),300px)}.shell.chs .bar b.long{font-size:12px}}
+@media(orientation:landscape) and (max-height:520px) and (max-width:860px){.shell.chs .side q{white-space:normal;right:0;font-size:12.5px;line-height:1.25}.shell.chs .reel{font-size:12.5px}}

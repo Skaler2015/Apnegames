@@ -33,5 +33,5 @@ ob_start(); ?>
 </div>
 <?php
 render(['title' => $T[0], 'desc' => $T[1], 'nav' => 'daily', 'play' => true, 'class' => 'gamepage dailypage', 'ads' => true, 'image' => "/assets/og/daily-$kind.png",
-    'ld' => [crumbs([['Home', '/'], [$name, $path]])], 'css' => ["$dir/game.css"], 'js' => array_merge(['assets/shell.js', 'assets/plus.js'], game_scripts($dir, ['levels', 'art', 'store', 'lang', 'view', 'hints']), ["$dir/game.js", 'assets/home.js']),
+    'ld' => [crumbs([['Home', '/'], [$name, $path]])], 'css' => ["$dir/game.css"], 'js' => array_merge(['assets/wide.js', 'assets/shell.js', 'assets/plus.js'], game_scripts($dir, ['levels', 'art', 'store', 'lang', 'view', 'hints']), ["$dir/game.js", 'assets/home.js']),
     'data' => $data + ['name' => $name, 'thumb' => thumb(game($kind)), 'today' => $day, 'kinds' => array_map(fn($k, $x) => [$k, $x[0], $x[1]], array_keys($kinds), $kinds), 'files' => array_map(fn($f) => asset("$dir/" . basename($f)), glob(ROOT . "/$dir/*.{js,css}", GLOB_BRACE))]], ob_get_clean());

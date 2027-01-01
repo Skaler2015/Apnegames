@@ -16,15 +16,17 @@
     const dress = () => { const t = THEMES[look.t] || THEMES.classic, own = o.skin?.(), c = own || (t[1] ? [t[1], t[2]] : o.color); ui.color = c; ui.theme = !own && t[1] ? look.t : 'classic'; root.style.setProperty('--felt', c[0]); root.style.setProperty('--bar', c[1]); root.classList.toggle('cb', !!look.cb); root.classList.toggle('left', !!look.left); o.onLook?.(); };
     const tools = [...o.tools, { id: 'restart', icon: 'restart', label: tr('Restart'), key: 'r', run: () => o.restart() }, ...(o.create ? [{ id: 'new', icon: 'add', label: tr('New'), key: 'n', run: () => o.create() }] : [])];
     root.innerHTML = `<div class="bar"><button data-a="pause" aria-label="${tr('Pause')}">${Apne.ico('pause')}</button>${o.info.map(([k, l]) => `<div><b data-t="${k}"></b><span>${l}</span></div>`).join('')}<button data-a="look" aria-label="${tr('Board settings')}">${Apne.ico('look')}</button><button data-a="sound"></button><button data-a="full" aria-label="${tr('Full screen')}">${Apne.ico('full')}</button></div><div class="board"></div><div class="tools" style="--n:${tools.length}">${tools.map(t => `<button data-a="${t.id}">${Apne.ico(t.icon)}<span>${t.label}</span></button>`).join('')}</div><div class="cover" hidden><h2>${tr('Game paused')}</h2><button class="btn" data-a="pause">${tr('Resume')}</button></div><dialog></dialog>`;
-    const $ = s => root.querySelector(s), dlg = $('dialog'), cover = $('.cover'), board = $('.board');
-    const clock = () => o.time ? o.time(ui.secs) : Apne.time(ui.secs);
+    let wide = null; const $ = s => root.querySelector(s), dlg = $('dialog'), cover = $('.cover'), board = $('.board');
+    let must = false, held = false; const clock = () => o.time ? o.time(ui.secs) : Apne.time(ui.secs);
     const ui = {
       root, board, look, dress: () => dress(), sound: () => sound(), secs: 0, clock: false, paused: false, meta: { variant: '', started: false, ended: false },
       set(k, v) { const n = $(`[data-t="${k}"]`); if (n && n.textContent !== String(v)) { n.textContent = v; n.classList.toggle('long', String(v).length > 6); } },
       tool: id => $(`.tools [data-a="${id}"]`),
-      get busy() { return ui.paused || dlg.open; },
+      get busy() { return ui.paused || dlg.open || held; },
       /* one round of play */
-      fresh(variant) { const m = ui.meta; if (m.started && !m.ended) { m.ended = true; Apne.finished(o.id, m.variant, { won: false, seconds: ui.secs, ...(o.partial?.() || {}) }); } ui.secs = 0; ui.meta = { variant, started: false, ended: false, vs: m.vs }; ui.last = null; target(); ui.wake(); },
+      fresh(variant) { const m = ui.meta; if (m.started && !m.ended) { m.ended = true; Apne.finished(o.id, m.variant, { won: false, seconds: ui.secs, ...(o.partial?.() || {}) }); } ui.secs = 0; ui.meta = { variant, started: false, ended: false, vs: m.vs }; ui.last = null; target(); ui.wake(); wide?.paint(); if (navigator.userActivation?.isActive) wide?.show(); },
+      /* a game was chosen beside the board: bring the board to the front */
+      front(how) { if (wide?.phone) wide.show(); else root.scrollIntoView(how); },
       touch() { if (!ui.meta.started) { ui.meta.started = true; Apne.started(o.id, ui.meta.variant); } },
       end(r) { if (ui.meta.ended) return { record: false }; ui.touch(); ui.meta.ended = true; ui.clock = false; const { hints = 0, ...rest } = r, x = Apne.finished(o.id, ui.meta.variant, { seconds: ui.secs, ...rest }); judge(r, hints); ui.news = Apne.log?.(o.id, ui.meta.variant, { won: r.won, score: r.score || 0, secs: ui.secs, hints: 'hints' in r ? hints : -1 }) || []; ui.record(); if (r.won) ui.cheer(); return x; },
       /* winning: bright game pieces fly out from the middle of the board */
@@ -34,13 +36,15 @@
         root.append(n); try { n.popover = 'manual'; n.showPopover(); } catch {} setTimeout(() => n.remove(), 1600);
       },
       pack: () => ({ secs: ui.secs, ...ui.meta }),
-      unpack(m) { ui.secs = m.secs || 0; ui.meta = { variant: m.variant || '', started: !!m.started, ended: !!m.ended, vs: m.vs }; ui.wake(); target(); },
+      unpack(m) { ui.secs = m.secs || 0; ui.meta = { variant: m.variant || '', started: !!m.started, ended: !!m.ended, vs: m.vs }; ui.wake(); target(); wide?.paint(); },
       wake() { ui.paused = false; cover.hidden = true; ui.set('time', clock()); },
       pause(on = !ui.paused) { if (on && !ui.clock) return; ui.paused = on; cover.hidden = !on; o.onPause?.(on); if (on) { o.store(); cover.querySelector('button').focus({ preventScroll: true }); } },
       ask(html, buttons, esc = true) {
-        if (dlg.open) dlg.close(); dlg.className = ''; dlg.innerHTML = html;
+        if (dlg.open) dlg.close(); must = !esc; dlg.className = ''; dlg.innerHTML = html;
         buttons.forEach(([t, fn, cls], i) => { const b = document.createElement('button'); b.className = 'btn ' + (cls ?? (i ? 'alt' : '')); b.innerHTML = t; b.onclick = () => { dlg.close(); fn?.(); }; dlg.append(b); });
-        dlg.oncancel = e => { if (!esc) e.preventDefault(); }; dlg.showModal(); return dlg;
+        dlg.oncancel = e => { if (!esc) e.preventDefault(); }; 
+        /* a window that the game opens by itself waits until the player has pressed Play */
+        held = !!wide?.away && !navigator.userActivation?.isActive; if (!held) dlg.showModal(); return dlg;
       },
       /* new-game window: groups of choices [key, heading, [[value, label], ...], chosen] */
       setup(title, groups, start, note = '') {
@@ -49,7 +53,7 @@
         const paint = () => { d.querySelectorAll('[data-v]').forEach(b => b.setAttribute('aria-pressed', String(v[b.closest('[data-g]').dataset.g]) === b.dataset.v)); for (const g of groups) if (g[4]) d.querySelector(`[data-g="${g[0]}"]`).hidden = !g[4](v); };
         d.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { v[b.closest('[data-g]').dataset.g] = b.dataset.v; paint(); }); paint(); return d;
       },
-      close() { if (dlg.open) dlg.close(); },
+      close() { held = false; if (dlg.open) dlg.close(); },
       result(title, text, stats, again, top = '') {
         const vs = ui.verdict, news = ui.news || [], L = ui.last, more = L ? [[tr('Challenge a friend'), share, 'alt half'], [tr('Result picture'), () => picture(title, stats, L), 'alt half']] : []; ui.verdict = ''; ui.news = [];
         setTimeout(() => ui.ask(`${top}<h2>${title}</h2><p>${text}</p>${vs ? `<p class="vs">${vs}</p>` : ''}${news.map(n => `<p class="vs new">${Apne.ico('star')}${tr('New badge')}: ${tr(n)}</p>`).join('')}<div class="stats">${stats.map(([v, l]) => `<div><b>${v}</b>${l}</div>`).join('')}</div>`, [...again, ...more, [tr('Close'), null, 'alt']]).classList.add('res'), typeof o.resultDelay === 'function' ? o.resultDelay() : o.resultDelay ?? 700);
@@ -57,6 +61,7 @@
       record: () => Apne.record(document.getElementById('rec'), o.id, o.only),
       /* called once by each game after its saved state is on screen: opens a challenge that came with the link */
       invited() {
+        setTimeout(() => { if (wide?.away && ui.meta.started && !held) ui.pause(true); });
         const c = link(); if (!c) return; if (P.today && c.d !== P.today) return Apne.toast(tr('That challenge was for an earlier puzzle. Today there is a new one for everyone.'));
         const name = Apne.esc(P.name || ''), l = label(c.v), goal = c.s ? `${tr('Score to beat')}: <b>${c.s.toLocaleString('en-IN')}</b>` : `${tr('Time to beat')}: <b>${Apne.time(c.t)}</b>`;
         const take = () => {
@@ -124,7 +129,7 @@
         sw.forEach((b, i) => { b.onclick = () => { look.t = b.dataset.th; put(); mark(); }; b.onkeydown = e => { const m = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (m) { e.preventDefault(); const n = sw[(i + m + sw.length) % sw.length]; n.click(); n.focus(); } }; });
       },
       mute: () => mute(),
-      full() { if (o.full) return o.full(); const on = root.classList.toggle('full'); document.documentElement.classList.toggle('noscroll', on); if (on) root.requestFullscreen?.()?.catch?.(() => {}); else if (document.fullscreenElement) document.exitFullscreen(); },
+      full() { if (o.full) return o.full(); if (wide.on) return wide.leave(); if (wide.phone) return wide.show(); const on = root.classList.toggle('full'); document.documentElement.classList.toggle('noscroll', on); if (on) root.requestFullscreen?.()?.catch?.(() => {}); else if (document.fullscreenElement) document.exitFullscreen(); },
       ...Object.fromEntries(tools.map(t => [t.id, t.run]))
     };
     root.addEventListener('click', e => { const a = e.target.closest('[data-a]')?.dataset.a; if (a && act[a] && (!ui.paused || ['pause', 'sound', 'full', 'look'].includes(a))) act[a](); });
@@ -137,12 +142,15 @@
     });
     /* without this the browser reads a quick swipe as a scroll and swallows the next tap */
     board.addEventListener('touchmove', e => { if (e.cancelable && getComputedStyle(board).touchAction === 'none' && !e.target.closest('.log')) e.preventDefault(); }, { passive: false });
-    document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) { root.classList.remove('full'); document.documentElement.classList.remove('noscroll'); } });
+    document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && !wide?.on) { root.classList.remove('full'); document.documentElement.classList.remove('noscroll'); } });
     document.addEventListener('visibilitychange', () => { if (document.hidden) { if (ui.clock && !ui.paused && ui.meta.started && !dlg.open) ui.pause(true); else o.store(); } });
     addEventListener('pagehide', () => o.store());
-    setInterval(() => { if (ui.clock && !ui.paused && !dlg.open && !document.hidden && ui.meta.started) { ui.secs++; ui.set('time', clock()); if (ui.secs % 10 === 0) o.store(); o.tick?.(ui.secs); } }, 1000);
+    setInterval(() => { if (ui.clock && !ui.paused && !dlg.open && !document.hidden && ui.meta.started && !wide?.away) { ui.secs++; ui.set('time', clock()); if (ui.secs % 10 === 0) o.store(); o.tick?.(ui.secs); } }, 1000);
     const help = document.getElementById('keys'); if (help) { document.getElementById('keysec').hidden = false; help.innerHTML = [...(o.keys || []), ...tools.filter(t => t.key).map(t => [t.key.toUpperCase(), t.label]), ['P', tr('Pause')], ['M', tr('Sound')], ['F', tr('Full screen')]].map(([k, l]) => `<span><kbd>${k}</kbd>${l}</span>`).join(' '); }
     document.getElementById('look')?.addEventListener('click', () => act.look());
+    /* a game with a play screen of its own (o.full) looks after this itself */
+    const cross = on => { const b = $('[data-a="full"]'); if (b) { b.innerHTML = Apne.ico(on ? 'cross' : 'full'); b.setAttribute('aria-label', tr(on ? 'Close full screen' : 'Full screen')); } };
+    if (!o.full) wide = Apne.wide({ root, going: () => ui.meta.started && !ui.meta.ended, show: () => { cross(true); if (ui.paused) ui.pause(false); if (held) { held = false; dlg.showModal(); } }, hide: () => { cross(false); if (dlg.open) { held = must; dlg.close(); } ui.pause(true); } });
     dress(); sound(); ui.wake(); ui.record(); return ui;
   };
 

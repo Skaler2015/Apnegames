@@ -9,10 +9,10 @@
   /* ---------- full window ---------- */
   const size = on => { full = on; box.classList.toggle('full', on); document.documentElement.classList.toggle('sandfull', on); document.body.style.overflow = on ? 'hidden' : ''; for (const n of document.querySelectorAll('header,.skip,.gtop,.gside,.stagewrap~*,body>footer,body>nav,main~*')) if (!n.contains(box)) n.inert = on; dress(); };
   const dress = () => frame?.contentDocument?.documentElement?.classList.toggle('full', full);
-  const bigger = () => { if (!pushed) { history.pushState({ sand: 1 }, ''); pushed = true; } size(true); frame?.focus(); };
+  const bigger = () => { if (!pushed) { history.pushState({ sand: 1 }, ''); pushed = true; } size(true); if (phone.matches && !document.fullscreenElement) document.documentElement.requestFullscreen?.({ navigationUI: 'hide' })?.catch?.(() => {}); frame?.focus(); };
   const leave = () => pushed ? history.back() : closeGame();
   const closeGame = () => { size(false); if (!frame) return; try { win()?.ui?.checkpoint(); } catch {} frame.remove(); frame = null; cover.hidden = false; bar.hidden = true; paint(); cover.querySelector('button').focus({ preventScroll: true }); rec(); };
-  addEventListener('popstate', () => { if (!pushed) return; pushed = false; if (phone.matches) closeGame(); else size(false); });
+  addEventListener('popstate', () => { if (!pushed) return; pushed = false; if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); if (phone.matches) closeGame(); else size(false); });
 
   /* ---------- what the game may ask for ---------- */
   window.SandHost = {
