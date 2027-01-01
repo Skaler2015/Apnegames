@@ -39,6 +39,7 @@ if ($p === '/games/nonogram/color') redirect('/games/nonogram', 301); /* the lev
 if (preg_match('#^/games/nonogram/([a-z]{1,20})$#', $p, $m)) { require APP . '/pages/nonogram.php'; exit; }
 if ($p === '/hi/games/nonogram' && ($game = game('nonogram')) && $game['visible']) { $lang = 'hi'; require APP . '/pages/game.php'; exit; }
 if ($p === '/guides/nonogram') redirect('/guides/how-to-solve-nonograms', 301);
+if ($p === '/games/sand-rangoli/play' && ($game = game('sand-rangoli')) && $game['visible']) { require APP . '/pages/sand.php'; exit; }
 if (preg_match('#^/category/([a-z]+)$#', $p, $m) && isset(CATS[$m[1]])) { $cat = $m[1]; require APP . '/pages/games.php'; exit; }
 if (preg_match('#^/guides/([a-z0-9-]{1,60})$#', $p, $m)) { require APP . '/pages/guides.php'; exit; }
 if (preg_match('#^/(about|privacy|terms|disclaimer)$#', $p, $m)) { require APP . '/pages/info.php'; exit; }

@@ -1,0 +1,20 @@
+/* The place of Sand Rangoli on its page. The game itself has its own app.css inside the frame. */
+.sandbox.shell{position:relative;display:block;background:#a92f50;height:min(74svh,620px);min-height:440px;max-height:none;overflow:hidden}
+.sandbox iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#c23a5f}
+.sandbox.full{position:fixed;height:100%;min-height:0;z-index:60;background:#a92f50}
+.sandbox.full iframe{inset:env(safe-area-inset-top,0) env(safe-area-inset-right,0) env(safe-area-inset-bottom,0) env(safe-area-inset-left,0);width:calc(100% - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px));height:calc(100% - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
+.sandcover{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:18px;padding:20px;text-align:center;color:#fff}
+.sandcover[hidden]{display:none}
+.sandcover .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.sandcover .pic{position:relative;width:min(56vw,34svh,270px);height:auto;border-radius:26px;border:9px solid #ffc02b;box-shadow:0 14px 30px #0007}
+.sandcover p{position:relative;margin:0;max-width:22em;font-size:19px;line-height:1.35;font-weight:700;background:#4a0f27e6;border-radius:14px;padding:8px 16px}
+.sandcover button{position:relative;display:grid;gap:2px;justify-items:center;min-width:250px;min-height:68px;padding:10px 28px;border:0;border-radius:20px;background:#ffb52e;color:#17231f;font:inherit;cursor:pointer;box-shadow:0 6px 0 #a35f00;transition:transform .16s,background .16s}
+.sandcover button:hover{background:#ffc55c}.sandcover button:active{transform:translateY(4px)}.sandcover button:disabled{cursor:default}
+.sandcover button b{font-size:25px;line-height:1.1}.sandcover button span{font-size:16px;font-weight:600}
+.sandcover button:focus-visible{outline:3px solid #fff;outline-offset:4px}
+@media(min-width:1100px){.sandbox.shell:not(.full){height:calc(100svh - 196px);min-height:540px;max-height:860px}}
+@media(orientation:landscape) and (max-height:560px){.sandbox.shell:not(.full){height:calc(100svh - 24px);min-height:280px}.sandcover{grid-template-columns:auto auto;gap:12px 24px}.sandcover .pic{grid-row:1/3;width:auto;height:min(54svh,220px)}.sandcover p{font-size:16px}}
+@media(prefers-reduced-motion:reduce){.sandcover button{transition:none}}
+/* nothing of the site stays above the game while it covers the window */
+.sandfull header,.sandfull nav.menu,.sandfull .skip{visibility:hidden}.sandfull .gmain{position:static}
+.tp p+h2,.tp ul+h2{margin-top:24px}

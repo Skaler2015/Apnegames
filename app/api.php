@@ -32,6 +32,8 @@ $u = user(); if (!$u) json_out(['ok' => false, 'error' => 'Please log in', 'code
 csrf_check(); $uid = (int)$u['id']; session_write_close();
 if (!allow("api:$uid", 1200, 3600)) json_out(['ok' => false, 'error' => 'Too many requests'], 429);
 
+if ($what === 'sand') { require APP . '/lib/sand.php'; sand_api($uid, $in); }
+
 $more = function (array $in, int $max = 40) use ($uid) { /* Daily Nonogram and Daily Solitaire */
     foreach (['nonogram', 'solitaire'] as $k) foreach (array_slice(is_array($in['dailies'][$k] ?? null) ? $in['dailies'][$k] : [], 0, $max, true) as $d => $s) if (is_array($s)) put_result($uid, $k, (string)$d, $s['g'] ?? '', $s['s'] ?? 0, $s['h'] ?? 0);
 };

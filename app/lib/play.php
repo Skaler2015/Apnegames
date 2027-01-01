@@ -77,6 +77,7 @@ function rules(string $game): ?array {
         'checkers', 'four-in-a-row' => ['v' => ['easy', 'medium', 'hard', 'friends'], 'min' => fn($v) => ['checkers' => 8, 'four-in-a-row' => 3][$game], 'max' => fn($v, $s) => 0],
         'rummy' => ['v' => ['easy', 'medium', 'hard'], 'min' => fn($v) => 2, 'max' => fn($v, $s) => 0],
         'snakes-ladders' => ['v' => ['cpu', 'friends'], 'min' => fn($v) => 4, 'max' => fn($v, $s) => 0],
+        'sand-rangoli' => ['v' => ['level', 'daily', 'weekly', 'ten', 'gallery', 'mode'], 'min' => fn($v) => 5, 'max' => fn($v, $s) => 3000000],
         /* this one has no win: only the best score counts */
         'block-puzzle' => ['v' => [''], 'min' => fn($v) => 86401, 'max' => fn($v, $s) => min(5000000, 150 * ($s + 2)), 'keep' => true],
         default => val("SELECT 1 FROM games WHERE slug = ? AND type = 'upload'", [$game]) ? ['v' => [''], 'min' => fn($v) => 0, 'max' => fn($v, $s) => 1000000000, 'keep' => true] : null,
@@ -108,7 +109,7 @@ function apply_event(int $uid, array $ev): bool {
     if ($game === 'nonogram') { /* only a checked puzzle counts for the boards, and only the first time it is solved */
         require_once APP . '/lib/nonogram.php'; if (nono_ready()) { if (!$won || !($best = nono_solve($uid, $v, $ev['proof'] ?? null, $score, $sec))) return true; }
     }
-    week_result($uid, $game, $v, $won, $best, $sec);
+    if ($game !== 'sand-rangoli') week_result($uid, $game, $v, $won, $best, $sec); /* its board only takes games that lib/sand.php has replayed */
     return true;
 }
 /** Adds progress made before signing in. Impossible rows are skipped. */
@@ -130,9 +131,10 @@ function merge_stats(int $uid, array $all): void {
 }
 function put_save(int $uid, string $game, mixed $data, mixed $at): bool {
     if (!rules($game === 'daily' ? 'sudoku' : preg_replace('/^daily-(nonogram|solitaire)$/', '$1', $game)) || !is_int($at) || $at < 1) return false;
-    $j = json_encode($data, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE); if ($j === false || strlen($j) > 200000) return false;
+    $j = json_encode($data, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE); if ($j === false || strlen($j) > ($game === 'sand-rangoli' ? 600000 : 200000)) return false;
     $at = min($at, (int)(microtime(true) * 1000));
     if ($game === 'nonogram') { if (!is_array($data['s'] ?? null)) return true; require_once APP . '/lib/nonogram.php'; $data = nono_join($uid, $data, $at); $j = json_encode($data, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE); }
+    if ($game === 'sand-rangoli') { if (!is_array($data['s'] ?? null)) return true; require_once APP . '/lib/sand.php'; $data = sand_join($uid, $data, $at); $j = json_encode($data, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE); }
     q('INSERT INTO saves (user_id, game, data, saved_at) VALUES (?, ?, ?, ?) ON DUPLICATE KEY UPDATE data = IF(VALUES(saved_at) >= saved_at, VALUES(data), data), saved_at = GREATEST(saved_at, VALUES(saved_at))', [$uid, $game, $j, $at]);
     return true;
 }
