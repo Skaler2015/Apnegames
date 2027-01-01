@@ -46,6 +46,7 @@ function admin_peek(): bool {
     session_open('apne_admin'); $ok = !empty($_SESSION['admin']) && !empty($_SESSION['ok2']); session_write_close(); $_SESSION = []; return $ok;
 }
 function ads_on(): bool { return setting('ads_on') === '1'; }
+function apnecolor(): bool { return is_file(ROOT . '/apnecolor/storage/private/installed.lock'); }
 function ad(string $slot): string { $c = ads_on() ? trim(setting("ad_$slot")) : ''; return $c === '' ? '' : '<aside class="ad" aria-label="Advertisement"><small>Advertisement</small>' . $c . '</aside>'; }
 function nonce(): string { static $n = null; return $n ??= base64_encode(random_bytes(12)); }
 function count_visit(): void {

@@ -33,6 +33,7 @@ ob_start(); ?>
     <div class="week" id="week" role="group" aria-label="Your last seven days"></div></div>
   <div class="dlinks"><?php if (board_ready()): ?><p class="dboard"><a href="/leaderboard">See this week's leaderboard</a></p><?php endif; ?><?php if ($guest): ?><p class="saved"><?= $note ?></p><?php endif; ?></div>
 </div></section><?php endif; ?>
+<?php /* ApneColor is a game of its own in the folder /apnecolor/. Its card shows once it has been set up there. */ if (apnecolor()): ?><div class="wrap"><section><a class="acard" href="/apnecolor/"><img src="<?= asset('assets/apnecolor.webp') ?>" alt="" width="900" height="507" loading="lazy"><div><h2>ApneColor</h2><p>Color flowers, mandalas, rangoli and landscapes by number. Calm, free and with new pictures every day.</p><span class="btn">Start coloring</span></div></a></section></div><?php endif; ?>
 <div class="wrap">
   <section><div class="sec"><h2>Popular games</h2><a href="/games">See all games</a></div><div class="grid lead1"><?php foreach ($pop as $i => $x) echo game_card($x, false, $i === 0); ?></div></section>
   <?= ad('home') ?>

@@ -2,7 +2,7 @@
 switch ($p) {
 case '/robots.txt':
     header('Content-Type: text/plain; charset=utf-8');
-    exit("User-agent: *\nDisallow: /admin\nDisallow: /api/\nDisallow: /settings\nDisallow: /verify\n\nSitemap: " . url('/sitemap.xml') . "\n");
+    exit("User-agent: *\nDisallow: /admin\nDisallow: /api/\nDisallow: /settings\nDisallow: /verify\n\nSitemap: " . url('/sitemap.xml') . "\n" . (apnecolor() ? 'Sitemap: ' . url('/apnecolor/sitemap.xml') . "\n" : ''));
 case '/ads.txt':
     $t = trim(setting('ads_txt')); if ($t === '') not_found(); header('Content-Type: text/plain; charset=utf-8'); exit($t . "\n");
 case '/sitemap.xml':
